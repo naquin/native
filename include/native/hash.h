@@ -122,7 +122,7 @@ struct basic_fnv1_hasher
     typename std::enable_if<is_string_class<String>::value, size_type>::type
     operator()(const String& s)
     {
-        return *this(s.data(), s.size());
+        return (*this)(s.data(), s.size());
     }
 };
 
@@ -185,7 +185,7 @@ struct basic_fnv1a_hasher
     typename std::enable_if<is_string_class<String>::value, size_type>::type
     operator()(const String& s)
     {
-        return *this(s.data(), s.size());
+        return (*this)(s.data(), s.size());
     }
 };
 
@@ -277,11 +277,11 @@ fnv1(const String& s)
 }
 
 // fnv1a (size_t)
-inline size_t fnv1a(const char* s) { return fnv1_hasher()(s); }
+inline size_t fnv1a(const char* s) { return fnv1a_hasher()(s); }
 
 inline size_t fnv1a(const void* buf, size_t size)
 {
-    return fnv1_hasher()(buf, size);
+    return fnv1a_hasher()(buf, size);
 }
 
 template <typename String>

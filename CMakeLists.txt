@@ -58,6 +58,7 @@ if(NATIVE_BUILD_TESTS)
 
   set(NATIVE_TEST_SOURCES
     test/main.cpp
+    test/concurrency_test.cpp
     test/hash_test.cpp
     test/json_any_test.cpp
     test/json_parser_test.cpp
@@ -67,6 +68,8 @@ if(NATIVE_BUILD_TESTS)
     test/string_test.cpp
   )
 
+  find_package(Threads REQUIRED)
+
   add_executable(native_tests ${NATIVE_TEST_SOURCES})
   target_include_directories(native_tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/test
@@ -74,6 +77,7 @@ if(NATIVE_BUILD_TESTS)
   target_link_libraries(native_tests PRIVATE
     native::native
     GTest::gtest
+    Threads::Threads
   )
 
   # GoogleTest 1.15 requires C++14 to compile against its headers; the library

@@ -105,3 +105,27 @@ TEST(StringBuilder, str)
     EXPECT_EQ("foobar", s);
     EXPECT_EQ("", sb.slice());
 }
+
+TEST(StringBuilder, copy)
+{
+    string_builder original;
+    original << "copy-me-"
+             << "and-make-this-long-enough-for-dynamic-storage";
+
+    string_builder copied(original);
+    EXPECT_EQ(original.slice(), copied.slice());
+    EXPECT_EQ("copy-me-and-make-this-long-enough-for-dynamic-storage",
+              copied.slice());
+
+    // Mutating the copy must not change the original.
+    copied << "-suffix";
+    EXPECT_EQ("copy-me-and-make-this-long-enough-for-dynamic-storage",
+              original.slice());
+    EXPECT_EQ("copy-me-and-make-this-long-enough-for-dynamic-storage-suffix",
+              copied.slice());
+
+    // Copy from istring
+    istring as_istring = original.str();
+    string_builder from_istring(as_istring);
+    EXPECT_EQ(as_istring, from_istring.slice());
+}

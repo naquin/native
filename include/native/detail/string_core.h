@@ -106,18 +106,26 @@ struct string_core_base {
             std::copy(first, last, head);
         }
 
-        // move
+        // move — transfer ownership; leave source disengaged
         dynamic_data(dynamic_data&& right) :
             type(right.type),
             length(right.length),
             head(right.head)
-        { }
+        {
+            right.head = nullptr;
+            right.length = 0;
+        }
 
         dynamic_data& operator=(dynamic_data&& right)
         {
-            type   = right.type;
-            length = right.length;
-            head   = right.head;
+            if (this != &right)
+            {
+                type   = right.type;
+                length = right.length;
+                head   = right.head;
+                right.head = nullptr;
+                right.length = 0;
+            }
             return *this;
         }
 
@@ -254,9 +262,10 @@ struct string_core_base {
         };
 
         value_type head[max_size];
-        mutable size_type _hash;
+        // Atomic so concurrent hash() on shared small istring copies is race-free.
+        mutable std::atomic<size_type> _hash;
 
-        inline small_data(size_type length = 0) : _hash{}
+        inline small_data(size_type length = 0) : _hash{0}
         {
             attribs.type   = static_cast<unsigned char>(storage::small);
             attribs.length = length;
@@ -282,15 +291,36 @@ struct string_core_base {
             std::copy(first, last, &head[0]);
         }
 
+        small_data(const small_data& other)
+            : _hash(other._hash.load(std::memory_order_relaxed))
+        {
+            padding = other.padding;
+            raw_copy(&other.head[0], &other.head[0] + max_size, &head[0]);
+        }
+
+        small_data& operator=(const small_data& other)
+        {
+            if (this != &other)
+            {
+                padding = other.padding;
+                raw_copy(&other.head[0], &other.head[0] + max_size, &head[0]);
+                _hash.store(other._hash.load(std::memory_order_relaxed),
+                            std::memory_order_relaxed);
+            }
+            return *this;
+        }
+
         inline size_type hash() const
         {
-            if (!_hash)
+            size_type value = _hash.load(std::memory_order_relaxed);
+            if (!value)
             {
-                _hash = ::native::hash(head, attribs.length  * sizeof(value_type));
+                value = ::native::hash(head, attribs.length * sizeof(value_type));
+                _hash.store(value, std::memory_order_relaxed);
             }
-            return _hash;
+            return value;
         }
-        
+
         inline void null_terminate()
         {
             head[attribs.length] = 0;
@@ -442,12 +472,12 @@ struct string_core : string_core_base<Ch> {
 
     string_core(string_core&& rhs) : _small{}
     {
-        copy(rhs);
+        move_from(std::move(rhs));
     }
 
-    string_core& operator= (string_core&& rhs)
+    string_core& operator=(string_core&& rhs)
     {
-        copy(rhs);
+        move_from(std::move(rhs));
         return *this;
     }
 
@@ -481,6 +511,33 @@ struct string_core : string_core_base<Ch> {
             _dynamic.copy(rhs._dynamic);
             break;
         }
+    }
+
+    // Transfer ownership of dynamic buffers; leave rhs as an empty small string.
+    inline void move_from(string_core&& rhs)
+    {
+        if (this == &rhs)
+        {
+            return;
+        }
+        free();
+        switch (rhs.type())
+        {
+        case storage::static_:
+            _static = rhs._static;
+            break;
+        case storage::small:
+            _small = rhs._small;
+            break;
+        case storage::dynamic:
+            // Steal the buffer without touching the refcount.
+            _dynamic.type = rhs._dynamic.type;
+            _dynamic.length = rhs._dynamic.length;
+            _dynamic.head = rhs._dynamic.head;
+            break;
+        }
+        // Valid moved-from state: empty small string (no owned heap buffer).
+        rhs._small = small_data{};
     }
 
     inline void free()

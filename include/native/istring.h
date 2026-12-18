@@ -1080,9 +1080,9 @@ template <typename Ch>
 inline std::basic_istream<Ch>& operator>>(std::basic_istream<Ch>& istr,
                                           basic_istring<Ch>& s)
 {
-    std::string tmp;
+    std::basic_string<Ch> tmp;
     istr >> tmp;
-    s = istr;
+    s = tmp;
     return istr;
 }
 

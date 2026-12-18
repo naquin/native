@@ -111,3 +111,14 @@ TEST(splice_string, find_last_not_of)
 TEST(splice_string, split) { test_string_split<string_slice>(); }
 
 TEST(splice_string, ostream) { test_string_ostream<string_slice>(); }
+
+TEST(splice_string, no_istream_extraction)
+{
+    // string_slice is a non-owning view: stream extraction is intentionally
+    // not provided. Insertion into an ostream still works.
+    const istring owned("slice-stream");
+    string_slice slice(owned);
+    std::ostringstream ostr;
+    ostr << slice;
+    EXPECT_EQ("slice-stream", ostr.str());
+}

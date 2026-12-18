@@ -1060,20 +1060,15 @@ inline int basic_string_slice<Ch>::compare(
 // streams
 //
 template <typename Ch>
-inline std::basic_ostream<Ch>& operator<< (std::basic_ostream<Ch>& ostr, const basic_string_slice<Ch>& s)
+inline std::basic_ostream<Ch>& operator<<(std::basic_ostream<Ch>& ostr,
+                                          const basic_string_slice<Ch>& s)
 {
     ostr.write(s.data(), s.size());
     return ostr;
 }
 
-template <typename Ch>
-inline std::basic_istream<Ch>& operator<< (std::basic_istream<Ch>& istr, const basic_string_slice<Ch>& s)
-{
-    std::string tmp;
-    istr >> tmp;
-    s = istr;
-    return istr;
-}
+// basic_string_slice is a non-owning view and cannot safely store stream
+// extraction results, so no operator>> is provided.
 
 
 } // namespace native

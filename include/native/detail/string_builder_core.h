@@ -21,6 +21,8 @@
 
 #include "native/detail/string_core.h"
 
+#include <utility>
+
 namespace native {
 
 template <typename Ch>
@@ -68,6 +70,45 @@ struct string_builder_core : string_core_base<Ch> {
         string_builder_core(first, last, iterator_length(first, last))
     {
 
+    }
+
+    // Deep-copy contents so copying a builder is well-defined even though
+    // dynamic_data deletes its copy constructor. Subsequent mutation still
+    // goes through mutable_data() COW when buffers are shared by other means.
+    string_builder_core(const string_builder_core& other)
+        : _dynamic(other._dynamic.head,
+                   other._dynamic.length,
+                   other._dynamic.head ? other._dynamic.capacity()
+                                       : size_type{0})
+    {
+    }
+
+    string_builder_core(string_builder_core&& other) noexcept
+        : _dynamic(std::move(other._dynamic))
+    {
+    }
+
+    string_builder_core& operator=(const string_builder_core& other)
+    {
+        if (this != &other)
+        {
+            string_builder_core tmp(other);
+            *this = std::move(tmp);
+        }
+        return *this;
+    }
+
+    string_builder_core& operator=(string_builder_core&& other) noexcept
+    {
+        if (this != &other)
+        {
+            if (_dynamic.head)
+            {
+                _dynamic.decrement_shared_count();
+            }
+            _dynamic = std::move(other._dynamic);
+        }
+        return *this;
     }
 
     ~string_builder_core()
