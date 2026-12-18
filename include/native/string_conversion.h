@@ -19,6 +19,7 @@
 
 #include "native/config.h"
 
+#include <cstdint>
 #include <type_traits>
 
 namespace native {

@@ -19,6 +19,8 @@
 
 #include "native/string_base.h"
 
+#include <cstdint>
+
 namespace native
 {
 
@@ -81,7 +83,8 @@ struct basic_fnv1_hasher
 
     static constexpr size_type static_hash(const char* s, size_t size)
     {
-        return static_hash(s[0], s + 1, size, basis);
+        return size == 0 ? basis
+                         : static_hash(s[0], s + 1, size, basis);
     }
 
     size_type operator()(const char* s)
@@ -142,7 +145,8 @@ struct basic_fnv1a_hasher
 
     static constexpr size_type static_hash(const char* s, size_t size)
     {
-        return static_hash(s[0], s + 1, size, basis);
+        return size == 0 ? basis
+                         : static_hash(s[0], s + 1, size, basis);
     }
 
     size_type operator()(const char* s)

@@ -18,6 +18,7 @@
 #define NATIVE_STRING_OPERATORS_H__
 
 #include "native/string_base.h"
+#include "native/string_common.h"
 
 namespace native {
 

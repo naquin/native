@@ -24,12 +24,12 @@
 #ifndef NATIVE_LIKELY_H_
 #define NATIVE_LIKELY_H_
 
-#if defined(__GNUC__) && __GNUC__ >= 4
-#define NATIVE_LIKELY(x) (__builtin_expect((x), 1))
-#define NATIVE_UNLIKELY(x) (__builtin_expect((x), 0))
+#if defined(__GNUC__) || defined(__clang__)
+#define NATIVE_LIKELY(x) (__builtin_expect(!!(x), 1))
+#define NATIVE_UNLIKELY(x) (__builtin_expect(!!(x), 0))
 #else
 #define NATIVE_LIKELY(x) (x)
 #define NATIVE_UNLIKELY(x) (x)
 #endif
 
-#endif /* FOLLY_BASE_LIKELY_H_ */
+#endif /* NATIVE_LIKELY_H_ */

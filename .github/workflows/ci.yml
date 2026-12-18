@@ -1,0 +1,141 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ubuntu-gcc-debug
+            os: ubuntu-latest
+            compiler: g++
+            build_type: Debug
+          - name: ubuntu-gcc-release
+            os: ubuntu-latest
+            compiler: g++
+            build_type: Release
+          - name: ubuntu-clang-debug
+            os: ubuntu-latest
+            compiler: clang++
+            build_type: Debug
+          - name: ubuntu-clang-release
+            os: ubuntu-latest
+            compiler: clang++
+            build_type: Release
+          - name: macos-appleclang-debug
+            os: macos-latest
+            compiler: clang++
+            build_type: Debug
+          - name: macos-appleclang-release
+            os: macos-latest
+            compiler: clang++
+            build_type: Release
+          - name: windows-msvc-debug
+            os: windows-latest
+            compiler: cl
+            build_type: Debug
+          - name: windows-msvc-release
+            os: windows-latest
+            compiler: cl
+            build_type: Release
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Ninja (Ubuntu)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Install Ninja (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja
+
+      - name: Install Ninja (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ninja -y
+
+      - name: Setup MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure
+        shell: bash
+        env:
+          CXX: ${{ matrix.compiler }}
+        run: |
+          cmake -S . -B build \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+            -DNATIVE_BUILD_TESTS=ON \
+            -DNATIVE_BUILD_BENCHMARKS=OFF
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --parallel 2
+
+  sanitizers:
+    name: ${{ matrix.preset }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [asan-ubsan, tsan]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Configure (${{ matrix.preset }})
+        run: cmake --preset ${{ matrix.preset }}
+
+      - name: Build (${{ matrix.preset }})
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+
+      - name: Test (${{ matrix.preset }})
+        run: ctest --preset ${{ matrix.preset }} --parallel 2
+
+  standalone-headers:
+    name: standalone-headers (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Configure header checks
+        env:
+          CXX: ${{ matrix.compiler }}
+        run: |
+          cmake -S . -B build-headers \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DNATIVE_BUILD_TESTS=OFF \
+            -DNATIVE_CHECK_HEADERS=ON
+
+      - name: Build standalone header checks
+        run: cmake --build build-headers --target native_header_checks --parallel

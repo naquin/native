@@ -19,6 +19,9 @@
 
 #include "native/config.h"
 
+#include <cstddef>
+#include <type_traits>
+
 namespace native
 {
 namespace detail

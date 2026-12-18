@@ -19,6 +19,9 @@
 
 #include "native/config.h"
 
+#include <cstdint>
+#include <stdexcept>
+
 namespace native
 {
 

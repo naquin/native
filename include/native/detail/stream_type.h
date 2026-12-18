@@ -20,6 +20,9 @@
 #include "native/config.h"
 
 #include "native/istring.h"
+#include "native/string_builder.h"
+
+#include <sstream>
 
 namespace native
 {

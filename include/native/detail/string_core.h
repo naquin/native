@@ -337,7 +337,12 @@ struct string_core_base {
     }
 
     static inline void raw_copy(const value_type* first, const value_type* last, value_type* destination) {
-        std::memcpy(destination, first, (last - first) * sizeof(value_type));
+        // memcpy(nullptr, ..., 0) is undefined; skip the call for empty ranges.
+        const auto count = static_cast<std::size_t>(last - first);
+        if (count != 0)
+        {
+            std::memcpy(destination, first, count * sizeof(value_type));
+        }
     }
 };
 
@@ -424,7 +429,7 @@ struct string_core : string_core_base<Ch> {
 
     }
 
-    string_core(const string_core& rhs)
+    string_core(const string_core& rhs) : _small{}
     {
         copy(rhs);
     }
@@ -435,7 +440,7 @@ struct string_core : string_core_base<Ch> {
         return *this;
     }
 
-    string_core(string_core&& rhs)
+    string_core(string_core&& rhs) : _small{}
     {
         copy(rhs);
     }
@@ -446,7 +451,7 @@ struct string_core : string_core_base<Ch> {
         return *this;
     }
 
-    string_core(string_builder_core<Ch>&& core)
+    string_core(string_builder_core<Ch>&& core) : _small{}
     {
         core.detach(_dynamic);
     }
@@ -458,6 +463,12 @@ struct string_core : string_core_base<Ch> {
 
     inline void copy(const string_core& rhs)
     {
+        if (this == &rhs)
+        {
+            return;
+        }
+        // Release any owned dynamic buffer before overwriting the union.
+        free();
         switch (rhs.type())
         {
         case storage::static_:
@@ -556,6 +567,8 @@ struct string_core : string_core_base<Ch> {
         case storage::dynamic:
             return _dynamic.length;
         }
+        assert(false && "unknown string storage type");
+        return 0;
     }
 
     inline size_type capacity() const
@@ -569,6 +582,8 @@ struct string_core : string_core_base<Ch> {
         case storage::dynamic:
             return _dynamic.capacity();
         }
+        assert(false && "unknown string storage type");
+        return 0;
     }
 
     inline const_pointer data() const
@@ -582,6 +597,8 @@ struct string_core : string_core_base<Ch> {
         case storage::dynamic:
             return _dynamic.head;
         }
+        assert(false && "unknown string storage type");
+        return nullptr;
     }
 
     inline size_t hash() const
@@ -595,6 +612,8 @@ struct string_core : string_core_base<Ch> {
         case storage::dynamic:
             return _dynamic.hash();
         }
+        assert(false && "unknown string storage type");
+        return 0;
     }
     
     static_assert(sizeof(small_data) == sizeof(static_data),
