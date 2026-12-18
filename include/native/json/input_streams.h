@@ -90,14 +90,29 @@ public:
 
     inline bool eof() const { return _first == _last; }
 
-    inline char_type peek() const { return *_first; }
+    // Safe at end-of-range: MSVC Debug iterator checks forbid dereferencing
+    // end(), while JSON parsing frequently peeks after the last character.
+    inline char_type peek() const
+    {
+        return eof() ? char_type{} : *_first;
+    }
 
-    inline void next() { ++_first; }
+    inline void next()
+    {
+        if (!eof())
+        {
+            ++_first;
+        }
+    }
 
     inline char_type get()
     {
-        const auto ch = peek();
-        next();
+        if (eof())
+        {
+            return char_type{};
+        }
+        const auto ch = *_first;
+        ++_first;
         return ch;
     }
 
