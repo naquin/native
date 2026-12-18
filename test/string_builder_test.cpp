@@ -17,13 +17,8 @@
 #include "test.h"
 #include "string_test.h"
 
-#include "benchmark.h"
-
 #include "native/istring.h"
 #include "native/string_builder.h"
-
-#include <boost/algorithm/string/split.hpp>
-#include <boost/algorithm/string/classification.hpp>
 
 #include <sstream>
 #include <unordered_map>

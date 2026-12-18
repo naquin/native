@@ -19,6 +19,8 @@
 
 #include "native/string_base.h"
 
+#include <algorithm>
+
 namespace native {
 namespace detail {
 

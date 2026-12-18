@@ -19,6 +19,8 @@
 #include "native/string_builder.h"
 #include "native/detail/stream_type.h"
 
+#include <iterator>
+
 namespace native
 {
 namespace json
@@ -27,7 +29,11 @@ namespace json
 template <typename String>
 struct basic_any<String>::object_key_iterator
 {
+    using iterator_category = std::forward_iterator_tag;
     using value_type = String;
+    using difference_type = std::ptrdiff_t;
+    using pointer = const value_type*;
+    using reference = const value_type&;
 
     object_key_iterator(
         typename basic_any<String>::object::const_iterator element)
@@ -35,8 +41,8 @@ struct basic_any<String>::object_key_iterator
     {
     }
 
-    const value_type& operator*() const { return _element->first; }
-    const value_type* const operator->() const { return &_element->first; }
+    reference operator*() const { return _element->first; }
+    pointer operator->() const { return &_element->first; }
 
     object_key_iterator& operator++(int)
     {
@@ -68,7 +74,11 @@ private:
 template <typename String>
 struct basic_any<String>::object_value_iterator
 {
+    using iterator_category = std::forward_iterator_tag;
     using value_type = basic_any;
+    using difference_type = std::ptrdiff_t;
+    using pointer = const value_type*;
+    using reference = const value_type&;
 
     object_value_iterator(
         typename basic_any<String>::object::const_iterator element)
@@ -76,8 +86,8 @@ struct basic_any<String>::object_value_iterator
     {
     }
 
-    const value_type& operator*() const { return _element->second; }
-    const value_type* const operator->() const { return &_element->second; }
+    reference operator*() const { return _element->second; }
+    pointer operator->() const { return &_element->second; }
 
     object_value_iterator& operator++(int)
     {
@@ -813,7 +823,10 @@ void basic_any<String>::emplace_back(basic_any<String>&& value)
     switch (_type)
     {
         case json_array:
-            return _data._array.emplace_back(std::move(value));
+            // vector::emplace_back returns a reference since C++17; keep this
+            // void method from returning that reference.
+            _data._array.emplace_back(std::move(value));
+            return;
         case json_null:
         case json_bool:
         case json_integer:
@@ -979,7 +992,8 @@ basic_any<String>::erase(typename object::const_iterator it)
 }
 
 template <typename String>
-basic_any<String>::object_range<typename basic_any<String>::object_key_iterator>
+typename basic_any<String>::template object_range<
+    typename basic_any<String>::object_key_iterator>
 basic_any<String>::keys() const
 {
     switch (_type)
@@ -997,7 +1011,7 @@ basic_any<String>::keys() const
 }
 
 template <typename String>
-basic_any<String>::object_range<
+typename basic_any<String>::template object_range<
     typename basic_any<String>::object_value_iterator>
 basic_any<String>::values() const
 {
@@ -1016,7 +1030,7 @@ basic_any<String>::values() const
 }
 
 template <typename String>
-basic_any<String>::object_range<
+typename basic_any<String>::template object_range<
     typename basic_any<String>::object_item_iterator>
 basic_any<String>::items() const
 {

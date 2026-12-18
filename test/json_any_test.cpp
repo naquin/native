@@ -241,7 +241,9 @@ TEST(json_any_test, parse)
 
 TEST(json_any_test, parse_std_string)
 {
-    auto json = R"json({
+    // `auto` would decay a string literal to const char*; pass std::string so
+    // parse<basic_any<std::string>> binds to the string_type overload.
+    std::string json = R"json({
   "array": [
     2,
     "c++",
@@ -255,7 +257,7 @@ TEST(json_any_test, parse_std_string)
   "foo": 42
 })json";
 
-    auto value = json::parse<std::string>(json);
+    auto value = json::parse<json::basic_any<std::string>>(json);
 
     EXPECT_EQ(json, value.dump(true, 2));
 }
