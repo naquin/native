@@ -6,7 +6,7 @@ Guidance for coding agents working on this repository.
 
 `native` is a **modern C++ header-only library** providing first-class string, JSON, hash, and UTF utilities under `include/native/`.
 
-- Default branch: `develop`
+- Default branch: `main` (the old `develop` branch is deprecated)
 - Library root: `include/native/`
 - Vendored dependency: `include/native/detail/double-conversion/` (Google double-conversion, vendored in-tree)
 - No runtime library to link — consumers only need the `include/` path (or the `native::native` CMake target)
@@ -53,9 +53,39 @@ CMakeLists.txt           # Header-only INTERFACE library + optional tests
 CMakePresets.json        # debug / release / default presets
 ```
 
+## Branching & releases ([AgileFlow](https://medium.com/@mike.naquin/agileflow-4034af0b59fd))
+
+This repository follows **AgileFlow**.
+
+### Single primary branch
+
+- **`main`** is the only primary integration branch. The old `develop` branch is deprecated.
+- Target all pull requests against **`main`**.
+
+### Feature branches
+
+- Branch `feature/<name>` off `main`.
+- Open a PR into `main`.
+- Rebase (or squash-and-rebase) into `main` to keep a clean linear history — **avoid merge commits**.
+
+### Patch branches
+
+Only when a released version needs a fix:
+
+1. Branch `patch/<version>` from that version’s release tag.
+2. PR/rebase the fix into `main` first.
+3. PR/rebase the same fix into the patch branch.
+4. Tag the patch release from the patch branch.
+
+### Releases & versioning
+
+- Use [Semantic Versioning](https://semver.org/) tags: `vMAJOR.MINOR.PATCH`.
+- The original C++11 baseline is tagged **`v0.1.0`**.
+- **Do not cut the next tagged release until the modernization plan is finished.**
+
 ## Coding & PR guidelines
 
-- Target pull requests at **`develop`**.
+- Target pull requests at **`main`**.
 - Keep PRs **small and focused** (one concern per PR: build system, bug fix, C++ upgrade, benchmark migration, etc.).
 - Prefer fixing bugs with a **regression test** under `test/` when practical.
 - Do not invent or expand scope into library refactors, C++17 upgrades, or Google Benchmark migration unless that is the PR’s explicit goal.
