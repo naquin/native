@@ -27,15 +27,12 @@
 #include <unordered_map>
 #include <vector>
 
-namespace native
-{
-namespace json
-{
+namespace native {
+namespace json {
 
 // A JSON-like value class.
 template <typename String>
-class basic_any
-{
+class basic_any {
     using this_type = basic_any<String>;
     using array = std::vector<this_type>;
 
@@ -204,8 +201,7 @@ private:
     [[noreturn]] void _throw_invalid_type() const;
 
     element_type _type;
-    union data
-    {
+    union data {
         data(std::nullptr_t);
         data(bool value);
         data(long long value);

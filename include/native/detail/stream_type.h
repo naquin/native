@@ -24,23 +24,19 @@
 
 #include <sstream>
 
-namespace native
-{
-namespace detail
-{
+namespace native {
+namespace detail {
 
 template <typename T>
 struct stream_type;
 
 template <>
-struct stream_type<istring>
-{
+struct stream_type<istring> {
     using type = string_builder;
 };
 
 template <>
-struct stream_type<std::string>
-{
+struct stream_type<std::string> {
     using type = std::ostringstream;
 };
 

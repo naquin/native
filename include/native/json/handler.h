@@ -21,10 +21,8 @@
 
 #include "native/json/types.h"
 
-namespace native
-{
-namespace json
-{
+namespace native {
+namespace json {
 
 // When JSON input is parsed, the types are passed into the defined handler.
 //
@@ -72,8 +70,7 @@ namespace json
 //         value(T val) {}
 //     };
 template <typename Ch = char>
-class handler
-{
+class handler {
 public:
     using char_type = Ch;
 
@@ -91,8 +88,7 @@ public:
     // The character pointer to key will remain valid until the next key is
     // parsed. This means that it is safe to store for data types, but not
     // object types!
-    data_type key(const char_type* key, std::size_t length)
-    {
+    data_type key(const char_type* key, std::size_t length) {
         return type_unknown; // return the expected type
     }
 

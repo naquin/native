@@ -26,33 +26,27 @@ namespace native {
 // compare basic_istring to basic_istring
 //
 template <typename Ch>
-bool operator==(const basic_istring<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator==(const basic_istring<Ch>& lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_istring<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator!=(const basic_istring<Ch>& lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_istring<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator<(const basic_istring<Ch>& lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_istring<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator<=(const basic_istring<Ch>& lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_istring<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator>(const basic_istring<Ch>& lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_istring<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator>=(const basic_istring<Ch>& lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::ge(lhs, rhs);
 }
 
@@ -60,33 +54,33 @@ bool operator>=(const basic_istring<Ch>& lhs, const basic_istring<Ch>& rhs)
 // compare basic_istring to basic_string_slice
 //
 template <typename Ch>
-bool operator==(const basic_istring<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator==(const basic_istring<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_istring<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator!=(const basic_istring<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_istring<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator<(const basic_istring<Ch>& lhs,
+               const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_istring<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator<=(const basic_istring<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_istring<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator>(const basic_istring<Ch>& lhs,
+               const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_istring<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator>=(const basic_istring<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::ge(lhs, rhs);
 }
 
@@ -94,33 +88,33 @@ bool operator>=(const basic_istring<Ch>& lhs, const basic_string_slice<Ch>& rhs)
 // compare basic_istring to basic_string_builder
 //
 template <typename Ch>
-bool operator==(const basic_istring<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator==(const basic_istring<Ch>& lhs,
+                const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_istring<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator!=(const basic_istring<Ch>& lhs,
+                const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_istring<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator<(const basic_istring<Ch>& lhs,
+               const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_istring<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator<=(const basic_istring<Ch>& lhs,
+                const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_istring<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator>(const basic_istring<Ch>& lhs,
+               const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_istring<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator>=(const basic_istring<Ch>& lhs,
+                const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::ge(lhs, rhs);
 }
 
@@ -128,33 +122,31 @@ bool operator>=(const basic_istring<Ch>& lhs, const basic_string_builder<Ch>& rh
 // compare basic_istring to std::basic_string
 //
 template <typename Ch>
-bool operator==(const basic_istring<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator==(const basic_istring<Ch>& lhs,
+                const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_istring<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator!=(const basic_istring<Ch>& lhs,
+                const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_istring<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator<(const basic_istring<Ch>& lhs, const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_istring<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator<=(const basic_istring<Ch>& lhs,
+                const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_istring<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator>(const basic_istring<Ch>& lhs, const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_istring<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator>=(const basic_istring<Ch>& lhs,
+                const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::ge(lhs, rhs);
 }
 
@@ -162,33 +154,33 @@ bool operator>=(const basic_istring<Ch>& lhs, const std::basic_string<Ch>& rhs)
 // compare basic_string_slice to basic_istring
 //
 template <typename Ch>
-bool operator==(const basic_string_slice<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator==(const basic_string_slice<Ch>& lhs,
+                const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_string_slice<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator!=(const basic_string_slice<Ch>& lhs,
+                const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_string_slice<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator<(const basic_string_slice<Ch>& lhs,
+               const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_string_slice<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator<=(const basic_string_slice<Ch>& lhs,
+                const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_string_slice<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator>(const basic_string_slice<Ch>& lhs,
+               const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_string_slice<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator>=(const basic_string_slice<Ch>& lhs,
+                const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::ge(lhs, rhs);
 }
 
@@ -196,33 +188,33 @@ bool operator>=(const basic_string_slice<Ch>& lhs, const basic_istring<Ch>& rhs)
 // compare basic_string_slice to basic_string_slice
 //
 template <typename Ch>
-bool operator==(const basic_string_slice<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator==(const basic_string_slice<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_string_slice<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator!=(const basic_string_slice<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_string_slice<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator<(const basic_string_slice<Ch>& lhs,
+               const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_string_slice<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator<=(const basic_string_slice<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_string_slice<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator>(const basic_string_slice<Ch>& lhs,
+               const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_string_slice<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator>=(const basic_string_slice<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::ge(lhs, rhs);
 }
 
@@ -230,33 +222,33 @@ bool operator>=(const basic_string_slice<Ch>& lhs, const basic_string_slice<Ch>&
 // compare basic_string_slice to std::basic_string
 //
 template <typename Ch>
-bool operator==(const basic_string_slice<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator==(const basic_string_slice<Ch>& lhs,
+                const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_string_slice<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator!=(const basic_string_slice<Ch>& lhs,
+                const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_string_slice<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator<(const basic_string_slice<Ch>& lhs,
+               const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_string_slice<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator<=(const basic_string_slice<Ch>& lhs,
+                const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_string_slice<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator>(const basic_string_slice<Ch>& lhs,
+               const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_string_slice<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator>=(const basic_string_slice<Ch>& lhs,
+                const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::ge(lhs, rhs);
 }
 
@@ -264,33 +256,31 @@ bool operator>=(const basic_string_slice<Ch>& lhs, const std::basic_string<Ch>& 
 // compare std::basic_string to basic_istring
 //
 template <typename Ch>
-bool operator==(const std::basic_string<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator==(const std::basic_string<Ch>& lhs,
+                const basic_istring<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const std::basic_string<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator!=(const std::basic_string<Ch>& lhs,
+                const basic_istring<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const std::basic_string<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator<(const std::basic_string<Ch>& lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const std::basic_string<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator<=(const std::basic_string<Ch>& lhs,
+                const basic_istring<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const std::basic_string<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator>(const std::basic_string<Ch>& lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const std::basic_string<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator>=(const std::basic_string<Ch>& lhs,
+                const basic_istring<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::ge(lhs, rhs);
 }
 
@@ -298,33 +288,33 @@ bool operator>=(const std::basic_string<Ch>& lhs, const basic_istring<Ch>& rhs)
 // compare std::basic_string to basic_string_slice
 //
 template <typename Ch>
-bool operator==(const std::basic_string<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator==(const std::basic_string<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const std::basic_string<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator!=(const std::basic_string<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const std::basic_string<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator<(const std::basic_string<Ch>& lhs,
+               const basic_string_slice<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const std::basic_string<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator<=(const std::basic_string<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const std::basic_string<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator>(const std::basic_string<Ch>& lhs,
+               const basic_string_slice<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const std::basic_string<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator>=(const std::basic_string<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::ge(lhs, rhs);
 }
 
@@ -332,98 +322,85 @@ bool operator>=(const std::basic_string<Ch>& lhs, const basic_string_slice<Ch>& 
 // compare std::basic_string to basic_string_builder
 //
 template <typename Ch>
-bool operator==(const std::basic_string<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator==(const std::basic_string<Ch>& lhs,
+                const basic_string_builder<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const std::basic_string<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator!=(const std::basic_string<Ch>& lhs,
+                const basic_string_builder<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const std::basic_string<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator<(const std::basic_string<Ch>& lhs,
+               const basic_string_builder<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const std::basic_string<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator<=(const std::basic_string<Ch>& lhs,
+                const basic_string_builder<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const std::basic_string<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator>(const std::basic_string<Ch>& lhs,
+               const basic_string_builder<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const std::basic_string<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator>=(const std::basic_string<Ch>& lhs,
+                const basic_string_builder<Ch>& rhs) {
     return detail::string_common<std::basic_string<Ch>>::ge(lhs, rhs);
 }
-
 
 //
 // compare basic_istring to Ch*
 //
 template <typename Ch>
-bool operator==(const basic_istring<Ch>& lhs, const Ch* rhs)
-{
+bool operator==(const basic_istring<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_istring<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator==(const Ch* lhs, const basic_istring<Ch>& rhs)
-{
+bool operator==(const Ch* lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_istring<Ch>& lhs, const Ch* rhs)
-{
+bool operator!=(const basic_istring<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_istring<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const Ch* lhs, const basic_istring<Ch>& rhs)
-{
+bool operator!=(const Ch* lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_istring<Ch>& lhs, const Ch* rhs)
-{
+bool operator<(const basic_istring<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_istring<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const Ch* lhs, const basic_istring<Ch>& rhs)
-{
+bool operator<(const Ch* lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_istring<Ch>& lhs, const Ch* rhs)
-{
+bool operator<=(const basic_istring<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_istring<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const Ch* lhs, const basic_istring<Ch>& rhs)
-{
+bool operator<=(const Ch* lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_istring<Ch>& lhs, const Ch* rhs)
-{
+bool operator>(const basic_istring<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_istring<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const Ch* lhs, const basic_istring<Ch>& rhs)
-{
+bool operator>(const Ch* lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_istring<Ch>& lhs, const Ch* rhs)
-{
+bool operator>=(const basic_istring<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_istring<Ch>>::ge(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const Ch* lhs, const basic_istring<Ch>& rhs)
-{
+bool operator>=(const Ch* lhs, const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_istring<Ch>>::ge(lhs, rhs);
 }
 
@@ -431,63 +408,51 @@ bool operator>=(const Ch* lhs, const basic_istring<Ch>& rhs)
 // compare basic_string_slice to Ch*
 //
 template <typename Ch>
-bool operator==(const basic_string_slice<Ch>& lhs, const Ch* rhs)
-{
+bool operator==(const basic_string_slice<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_string_slice<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator==(const Ch* lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator==(const Ch* lhs, const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_string_slice<Ch>& lhs, const Ch* rhs)
-{
+bool operator!=(const basic_string_slice<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_string_slice<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const Ch* lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator!=(const Ch* lhs, const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_string_slice<Ch>& lhs, const Ch* rhs)
-{
+bool operator<(const basic_string_slice<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_string_slice<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const Ch* lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator<(const Ch* lhs, const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_string_slice<Ch>& lhs, const Ch* rhs)
-{
+bool operator<=(const basic_string_slice<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_string_slice<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const Ch* lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator<=(const Ch* lhs, const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_string_slice<Ch>& lhs, const Ch* rhs)
-{
+bool operator>(const basic_string_slice<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_string_slice<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const Ch* lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator>(const Ch* lhs, const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_string_slice<Ch>& lhs, const Ch* rhs)
-{
+bool operator>=(const basic_string_slice<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_string_slice<Ch>>::ge(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const Ch* lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator>=(const Ch* lhs, const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::ge(lhs, rhs);
 }
 
@@ -495,63 +460,51 @@ bool operator>=(const Ch* lhs, const basic_string_slice<Ch>& rhs)
 // compare basic_string_builder to Ch*
 //
 template <typename Ch>
-bool operator==(const basic_string_builder<Ch>& lhs, const Ch* rhs)
-{
+bool operator==(const basic_string_builder<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_string_builder<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator==(const Ch* lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator==(const Ch* lhs, const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_string_builder<Ch>& lhs, const Ch* rhs)
-{
+bool operator!=(const basic_string_builder<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_string_builder<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const Ch* lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator!=(const Ch* lhs, const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_string_builder<Ch>& lhs, const Ch* rhs)
-{
+bool operator<(const basic_string_builder<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_string_builder<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const Ch* lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator<(const Ch* lhs, const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_string_builder<Ch>& lhs, const Ch* rhs)
-{
+bool operator<=(const basic_string_builder<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_string_builder<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const Ch* lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator<=(const Ch* lhs, const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_string_builder<Ch>& lhs, const Ch* rhs)
-{
+bool operator>(const basic_string_builder<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_string_builder<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const Ch* lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator>(const Ch* lhs, const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_string_builder<Ch>& lhs, const Ch* rhs)
-{
+bool operator>=(const basic_string_builder<Ch>& lhs, const Ch* rhs) {
     return detail::string_common<basic_string_builder<Ch>>::ge(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const Ch* lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator>=(const Ch* lhs, const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_string_slice<Ch>>::ge(lhs, rhs);
 }
 
@@ -559,33 +512,33 @@ bool operator>=(const Ch* lhs, const basic_string_builder<Ch>& rhs)
 // compare basic_string_builder to basic_string_builder
 //
 template <typename Ch>
-bool operator==(const basic_string_builder<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator==(const basic_string_builder<Ch>& lhs,
+                const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_string_builder<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator!=(const basic_string_builder<Ch>& lhs,
+                const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_string_builder<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator<(const basic_string_builder<Ch>& lhs,
+               const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_string_builder<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator<=(const basic_string_builder<Ch>& lhs,
+                const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_string_builder<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator>(const basic_string_builder<Ch>& lhs,
+               const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_string_builder<Ch>& lhs, const basic_string_builder<Ch>& rhs)
-{
+bool operator>=(const basic_string_builder<Ch>& lhs,
+                const basic_string_builder<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::ge(lhs, rhs);
 }
 
@@ -593,33 +546,33 @@ bool operator>=(const basic_string_builder<Ch>& lhs, const basic_string_builder<
 // compare basic_string_builder to basic_string_slice
 //
 template <typename Ch>
-bool operator==(const basic_string_builder<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator==(const basic_string_builder<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_string_builder<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator!=(const basic_string_builder<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_string_builder<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator<(const basic_string_builder<Ch>& lhs,
+               const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_string_builder<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator<=(const basic_string_builder<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_string_builder<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator>(const basic_string_builder<Ch>& lhs,
+               const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_string_builder<Ch>& lhs, const basic_string_slice<Ch>& rhs)
-{
+bool operator>=(const basic_string_builder<Ch>& lhs,
+                const basic_string_slice<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::ge(lhs, rhs);
 }
 
@@ -627,33 +580,33 @@ bool operator>=(const basic_string_builder<Ch>& lhs, const basic_string_slice<Ch
 // compare basic_string_builder to basic_istring
 //
 template <typename Ch>
-bool operator==(const basic_string_builder<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator==(const basic_string_builder<Ch>& lhs,
+                const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_string_builder<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator!=(const basic_string_builder<Ch>& lhs,
+                const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_string_builder<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator<(const basic_string_builder<Ch>& lhs,
+               const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_string_builder<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator<=(const basic_string_builder<Ch>& lhs,
+                const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_string_builder<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator>(const basic_string_builder<Ch>& lhs,
+               const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_string_builder<Ch>& lhs, const basic_istring<Ch>& rhs)
-{
+bool operator>=(const basic_string_builder<Ch>& lhs,
+                const basic_istring<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::ge(lhs, rhs);
 }
 
@@ -661,33 +614,33 @@ bool operator>=(const basic_string_builder<Ch>& lhs, const basic_istring<Ch>& rh
 // compare basic_string_builder to basic_string
 //
 template <typename Ch>
-bool operator==(const basic_string_builder<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator==(const basic_string_builder<Ch>& lhs,
+                const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::eq(lhs, rhs);
 }
 template <typename Ch>
-bool operator!=(const basic_string_builder<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator!=(const basic_string_builder<Ch>& lhs,
+                const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::ne(lhs, rhs);
 }
 template <typename Ch>
-bool operator<(const basic_string_builder<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator<(const basic_string_builder<Ch>& lhs,
+               const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::lt(lhs, rhs);
 }
 template <typename Ch>
-bool operator<=(const basic_string_builder<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator<=(const basic_string_builder<Ch>& lhs,
+                const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::le(lhs, rhs);
 }
 template <typename Ch>
-bool operator>(const basic_string_builder<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator>(const basic_string_builder<Ch>& lhs,
+               const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::gt(lhs, rhs);
 }
 template <typename Ch>
-bool operator>=(const basic_string_builder<Ch>& lhs, const std::basic_string<Ch>& rhs)
-{
+bool operator>=(const basic_string_builder<Ch>& lhs,
+                const std::basic_string<Ch>& rhs) {
     return detail::string_common<basic_string_builder<Ch>>::ge(lhs, rhs);
 }
 

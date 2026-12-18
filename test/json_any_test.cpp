@@ -20,8 +20,7 @@
 
 using namespace native;
 
-TEST(json_any_test, pod_types)
-{
+TEST(json_any_test, pod_types) {
     json::any null_value{};
     EXPECT_TRUE(null_value.is_null());
     EXPECT_TRUE(null_value.empty());
@@ -63,8 +62,7 @@ TEST(json_any_test, pod_types)
     EXPECT_FALSE(sting_value.bool_value());
 }
 
-TEST(json_any_test, array)
-{
+TEST(json_any_test, array) {
     json::any value{{42, "hello", true}};
     EXPECT_TRUE(value.is_array());
     EXPECT_EQ(42, value[0].int_value());
@@ -129,8 +127,7 @@ TEST(json_any_test, array)
     EXPECT_EQ(1, value.size());
 }
 
-TEST(json_any_test, object)
-{
+TEST(json_any_test, object) {
     json::any value{{{"foo", 42}, {"bar", "string"}}};
     EXPECT_TRUE(value.is_object());
     EXPECT_EQ(42, value["foo"].int_value());
@@ -185,8 +182,7 @@ TEST(json_any_test, object)
     EXPECT_EQ("orange", value["array"].back()["color"].string_value());
 }
 
-TEST(json_any_test, dump)
-{
+TEST(json_any_test, dump) {
     json::any value{{{"foo", 42}, {"bar", "string"}, {"null", nullptr}}};
     auto json = value.dump(true, 2);
     EXPECT_EQ(
@@ -218,8 +214,7 @@ TEST(json_any_test, dump)
               json);
 }
 
-TEST(json_any_test, parse)
-{
+TEST(json_any_test, parse) {
     auto json = istring::literal(R"json({
   "array": [
     2,
@@ -239,8 +234,7 @@ TEST(json_any_test, parse)
     EXPECT_EQ(json, value.dump(true, 2));
 }
 
-TEST(json_any_test, parse_std_string)
-{
+TEST(json_any_test, parse_std_string) {
     // `auto` would decay a string literal to const char*; pass std::string so
     // parse<basic_any<std::string>> binds to the string_type overload.
     std::string json = R"json({

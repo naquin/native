@@ -28,8 +28,7 @@
 #include <limits>
 #include <vector>
 
-namespace native
-{
+namespace native {
 
 template <typename Ch>
 class basic_string_builder;
@@ -47,8 +46,7 @@ class basic_string_builder;
 // and classes.
 //
 template <typename Ch>
-class basic_istring : public string_base
-{
+class basic_istring : public string_base {
 public:
     using this_type = basic_istring<Ch>;
     using traits_type = std::char_traits<Ch>;
@@ -229,8 +227,8 @@ public:
     // 2) Finds the first character equal to one of characters in the first
     //    count characters of the character string pointed to by s. s can
     //    include null characters.
-    size_type find_first_of(const_pointer s, size_type pos, size_type n) const
-        noexcept;
+    size_type find_first_of(const_pointer s, size_type pos,
+                            size_type n) const noexcept;
 
     // 3) Finds the first character equal to one of characters in character
     //    string pointed to by s. The length of the string is determined by the
@@ -248,14 +246,14 @@ public:
     // 2) Finds the last character equal to one of characters in the first count
     //    characters of the character string pointed to by s. s can include null
     //    characters.
-    size_type find_last_of(const_pointer s, size_type pos, size_type n) const
-        noexcept;
+    size_type find_last_of(const_pointer s, size_type pos,
+                           size_type n) const noexcept;
 
     // 3) Finds the last character equal to one of characters in character
     //    string pointed to by s. The length of the string is determined by the
     //    first null character.
-    size_type find_last_of(const_pointer s, size_type pos = npos) const
-        noexcept;
+    size_type find_last_of(const_pointer s,
+                           size_type pos = npos) const noexcept;
 
     // 4) Finds the last character equal to ch.
     size_type find_last_of(value_type c, size_type pos = npos) const noexcept;
@@ -274,8 +272,8 @@ public:
     // 3) Finds the first character equal to none of characters in character
     //    string pointed to by s. The length of the string is determined by the
     //    first null character.
-    size_type find_first_not_of(const_pointer s, size_type pos = 0) const
-        noexcept;
+    size_type find_first_not_of(const_pointer s,
+                                size_type pos = 0) const noexcept;
 
     // 4) Finds the first character not equal to ch.
     size_type find_first_not_of(value_type c, size_type pos = 0) const noexcept;
@@ -294,12 +292,12 @@ public:
     // 3) Finds the last character equal to none of characters in character
     //    string pointed to by s. The length of the string is determined by the
     //    first null character.
-    size_type find_last_not_of(const_pointer s, size_type pos = npos) const
-        noexcept;
+    size_type find_last_not_of(const_pointer s,
+                               size_type pos = npos) const noexcept;
 
     // 4) Finds the last character not equal to ch.
-    size_type find_last_not_of(value_type c, size_type pos = npos) const
-        noexcept;
+    size_type find_last_not_of(value_type c,
+                               size_type pos = npos) const noexcept;
 
     // 1) Compares this string to str. First, calculates the number of
     //    characters to compare, as if by size_type rlen = std::min(size(),
@@ -387,8 +385,8 @@ constexpr const typename basic_istring<Ch>::size_type basic_istring<Ch>::npos =
 
 template <typename Ch>
 template <size_t n>
-constexpr basic_istring<Ch> basic_istring<Ch>::literal(const value_type (&s)[n])
-{
+constexpr basic_istring<Ch>
+basic_istring<Ch>::literal(const value_type (&s)[n]) {
     // Hash the string contents only (exclude the terminating NUL in `s[n-1]`).
     return basic_istring<Ch>(
         core_type(s, n - 1, default_hasher::static_hash(s, n - 1)));
@@ -397,22 +395,17 @@ constexpr basic_istring<Ch> basic_istring<Ch>::literal(const value_type (&s)[n])
 // 0)
 template <typename Ch>
 basic_istring<Ch>::basic_istring(const core_type& core)
-    : _core(core)
-{
-}
+    : _core(core) {}
 
 // 1) Default constructor. Constructs empty string.
 template <typename Ch>
-constexpr basic_istring<Ch>::basic_istring() noexcept : _core()
-{
-}
+constexpr basic_istring<Ch>::basic_istring() noexcept
+    : _core() {}
 
 // 2) Constructs the string with count copies of character ch.
 template <typename Ch>
 basic_istring<Ch>::basic_istring(size_type n, value_type c)
-    : _core(n, c)
-{
-}
+    : _core(n, c) {}
 
 // 3) Constructs the string with a substring [pos, pos+count) of other. If the
 //    requested substring lasts past the end of the string, or if count == npos,
@@ -421,10 +414,9 @@ basic_istring<Ch>::basic_istring(size_type n, value_type c)
 template <typename Ch>
 template <typename String>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::_substr_length(const String& str, size_type pos, size_type n)
-{
-    if (pos >= str.size())
-    {
+basic_istring<Ch>::_substr_length(const String& str, size_type pos,
+                                  size_type n) {
+    if (pos >= str.size()) {
         this->throw_out_of_range();
     }
 
@@ -434,32 +426,24 @@ basic_istring<Ch>::_substr_length(const String& str, size_type pos, size_type n)
 template <typename Ch>
 basic_istring<Ch>::basic_istring(const basic_istring& str, size_type pos,
                                  size_type n)
-    : _core(str.data() + pos, _substr_length(str, pos, n))
-{
-}
+    : _core(str.data() + pos, _substr_length(str, pos, n)) {}
 
 template <typename Ch>
 basic_istring<Ch>::basic_istring(const std_type& str, size_type pos,
                                  size_type n)
-    : _core(str.data() + pos, _substr_length(str, pos, n))
-{
-}
+    : _core(str.data() + pos, _substr_length(str, pos, n)) {}
 
 template <typename Ch>
 basic_istring<Ch>::basic_istring(const slice_type& str, size_type pos,
                                  size_type n)
-    : _core(str.data() + pos, _substr_length(str, pos, n))
-{
-}
+    : _core(str.data() + pos, _substr_length(str, pos, n)) {}
 
 // 4) Constructs the string with the first count characters of character string
 //    pointed to by s. s can contain null characters. s must not be a NULL
 //    pointer.
 template <typename Ch>
 constexpr basic_istring<Ch>::basic_istring(const_pointer s, size_type n)
-    : _core(s, n)
-{
-}
+    : _core(s, n) {}
 
 // 5) Constructs the string with the contents of null-terminated character
 // string
@@ -467,83 +451,62 @@ constexpr basic_istring<Ch>::basic_istring(const_pointer s, size_type n)
 //    character. s must not be a NULL pointer.
 template <typename Ch>
 constexpr basic_istring<Ch>::basic_istring(const_pointer first)
-    : _core(first)
-{
-}
+    : _core(first) {}
 
 // 6) Constructs the string with the contents of the range [first, last).
 template <typename Ch>
 template <class InputIterator>
 basic_istring<Ch>::basic_istring(InputIterator begin, InputIterator end)
-    : _core(begin, end)
-{
-}
+    : _core(begin, end) {}
 
 // 7) Copy constructor. Constructs the string with the copy of the contents of
 // other.
 template <typename Ch>
 basic_istring<Ch>::basic_istring(const basic_istring& str)
-    : _core(str._core)
-{
-}
+    : _core(str._core) {}
 
 template <typename Ch>
 basic_istring<Ch>::basic_istring(const std_type& str)
-    : _core(str.data(), str.size())
-{
-}
+    : _core(str.data(), str.size()) {}
 
 template <typename Ch>
 basic_istring<Ch>::basic_istring(const slice_type& str)
-    : _core(str.data(), str.size())
-{
-}
+    : _core(str.data(), str.size()) {}
 
 // 8) Move constructor. Constructs the string with the contents of other using
 // move semantics.
 template <typename Ch>
 basic_istring<Ch>::basic_istring(basic_istring&& str) noexcept
-    : _core(std::move(str._core))
-{
-}
+    : _core(std::move(str._core)) {}
 
 template <typename Ch>
 basic_istring<Ch>::basic_istring(builer_type&& builder) noexcept
-    : _core(std::move(builder._core))
-{
-}
+    : _core(std::move(builder._core)) {}
 
 // 9) Constructs the string with the contents of the initializer list init.
 template <typename Ch>
 basic_istring<Ch>::basic_istring(std::initializer_list<value_type> init)
-    : _core(init.begin(), init.end())
-{
-}
+    : _core(init.begin(), init.end()) {}
 
 // Destructor
 template <typename Ch>
-basic_istring<Ch>::~basic_istring()
-{
-}
+basic_istring<Ch>::~basic_istring() {}
 
 // 1) Replaces the contents with a copy of str
 template <typename Ch>
-basic_istring<Ch>& basic_istring<Ch>::operator=(const basic_istring& str)
-{
+basic_istring<Ch>& basic_istring<Ch>::operator=(const basic_istring& str) {
     this->_core.copy(str._core);
     return *this;
 }
 
 template <typename Ch>
-basic_istring<Ch>& basic_istring<Ch>::operator=(const std_type& str)
-{
+basic_istring<Ch>& basic_istring<Ch>::operator=(const std_type& str) {
     this->_core.assign(str.data(), str.size());
     return *this;
 }
 
 template <typename Ch>
-basic_istring<Ch>& basic_istring<Ch>::operator=(const slice_type& str)
-{
+basic_istring<Ch>& basic_istring<Ch>::operator=(const slice_type& str) {
     this->_core.assign(str.data(), str.size());
     return *this;
 }
@@ -551,8 +514,7 @@ basic_istring<Ch>& basic_istring<Ch>::operator=(const slice_type& str)
 // 2) Replaces the contents with those of str using move semantics. str is
 //    in undefined state after the operation.
 template <typename Ch>
-basic_istring<Ch>& basic_istring<Ch>::operator=(basic_istring&& str)
-{
+basic_istring<Ch>& basic_istring<Ch>::operator=(basic_istring&& str) {
     this->_core = std::move(str._core);
     return *this;
 }
@@ -560,202 +522,172 @@ basic_istring<Ch>& basic_istring<Ch>::operator=(basic_istring&& str)
 // 3) Replaces the contents with those of null-terminated character string
 // pointed to by s.
 template <typename Ch>
-basic_istring<Ch>& basic_istring<Ch>::operator=(const value_type* s)
-{
+basic_istring<Ch>& basic_istring<Ch>::operator=(const value_type* s) {
     this->_core.assign(s);
     return *this;
 }
 
 // 4) Replaces the contents with character ch
 template <typename Ch>
-basic_istring<Ch>& basic_istring<Ch>::operator=(value_type ch)
-{
+basic_istring<Ch>& basic_istring<Ch>::operator=(value_type ch) {
     this->_core.assign(ch, 1);
     return *this;
 }
 
 // 5) Replaces the contents with those of the initializer list ilist.
 template <typename Ch>
-basic_istring<Ch>& basic_istring<Ch>::
-operator=(std::initializer_list<value_type> ilist)
-{
+basic_istring<Ch>&
+basic_istring<Ch>::operator=(std::initializer_list<value_type> ilist) {
     this->_core.assign(ilist.begin(), ilist.end());
     return *this;
 }
 
 template <typename Ch>
-basic_istring<Ch>& basic_istring<Ch>::assign(const_pointer str)
-{
+basic_istring<Ch>& basic_istring<Ch>::assign(const_pointer str) {
     this->_core.copy(str);
     return *this;
 }
 
 template <typename Ch>
-basic_istring<Ch>& basic_istring<Ch>::assign(const basic_istring& str)
-{
+basic_istring<Ch>& basic_istring<Ch>::assign(const basic_istring& str) {
     this->_core.copy(str._core);
     return *this;
 }
 
 template <typename Ch>
-basic_istring<Ch>& basic_istring<Ch>::assign(const std_type& str)
-{
+basic_istring<Ch>& basic_istring<Ch>::assign(const std_type& str) {
     this->_core.assign(str.data(), str.size());
     return *this;
 }
 
 template <typename Ch>
-basic_istring<Ch>& basic_istring<Ch>::assign(const slice_type& str)
-{
+basic_istring<Ch>& basic_istring<Ch>::assign(const slice_type& str) {
     this->_core.assign(str.data(), str.size());
     return *this;
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::const_iterator
-basic_istring<Ch>::begin() const noexcept
-{
+basic_istring<Ch>::begin() const noexcept {
     return &data()[0];
 }
 
 template <typename Ch>
-inline typename basic_istring<Ch>::const_iterator basic_istring<Ch>::end() const
-    noexcept
-{
+inline typename basic_istring<Ch>::const_iterator
+basic_istring<Ch>::end() const noexcept {
     return &data()[0] + size();
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::const_reverse_iterator
-basic_istring<Ch>::rbegin() const noexcept
-{
+basic_istring<Ch>::rbegin() const noexcept {
     return const_reverse_iterator(end());
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::const_reverse_iterator
-basic_istring<Ch>::rend() const noexcept
-{
+basic_istring<Ch>::rend() const noexcept {
     return const_reverse_iterator(begin());
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::const_iterator
-basic_istring<Ch>::cbegin() const noexcept
-{
+basic_istring<Ch>::cbegin() const noexcept {
     return begin();
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::const_iterator
-basic_istring<Ch>::cend() const noexcept
-{
+basic_istring<Ch>::cend() const noexcept {
     return end();
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::const_reverse_iterator
-basic_istring<Ch>::crbegin() const noexcept
-{
+basic_istring<Ch>::crbegin() const noexcept {
     return rbegin();
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::const_reverse_iterator
-basic_istring<Ch>::crend() const noexcept
-{
+basic_istring<Ch>::crend() const noexcept {
     return rend();
 }
 
 template <typename Ch>
-inline typename basic_istring<Ch>::size_type basic_istring<Ch>::size() const
-    noexcept
-{
+inline typename basic_istring<Ch>::size_type
+basic_istring<Ch>::size() const noexcept {
     return this->_core.size();
 }
 
 template <typename Ch>
-inline typename basic_istring<Ch>::size_type basic_istring<Ch>::length() const
-    noexcept
-{
+inline typename basic_istring<Ch>::size_type
+basic_istring<Ch>::length() const noexcept {
     return this->_core.size();
 }
 
 template <typename Ch>
-inline typename basic_istring<Ch>::size_type basic_istring<Ch>::max_size() const
-    noexcept
-{
+inline typename basic_istring<Ch>::size_type
+basic_istring<Ch>::max_size() const noexcept {
     return std::numeric_limits<size_type>::max();
 }
 
 template <typename Ch>
-inline typename basic_istring<Ch>::size_type basic_istring<Ch>::capacity() const
-    noexcept
-{
+inline typename basic_istring<Ch>::size_type
+basic_istring<Ch>::capacity() const noexcept {
     return this->_core.capacity();
 }
 
 template <typename Ch>
-inline bool basic_istring<Ch>::empty() const noexcept
-{
+inline bool basic_istring<Ch>::empty() const noexcept {
     return this->_core.size() == 0;
 }
 
 template <typename Ch>
-typename basic_istring<Ch>::slice_type basic_istring<Ch>::
-operator()(size_type start) const
-{
+typename basic_istring<Ch>::slice_type
+basic_istring<Ch>::operator()(size_type start) const {
     return slice_type(data() + start, data() + size());
 }
 
 template <typename Ch>
-typename basic_istring<Ch>::slice_type basic_istring<Ch>::
-operator()(size_type start, size_type end) const
-{
+typename basic_istring<Ch>::slice_type
+basic_istring<Ch>::operator()(size_type start, size_type end) const {
     return slice_type(data() + start, data() + end);
 }
 
 template <typename Ch>
-inline typename basic_istring<Ch>::const_reference basic_istring<Ch>::
-operator[](size_type pos) const
-{
+inline typename basic_istring<Ch>::const_reference
+basic_istring<Ch>::operator[](size_type pos) const {
     return data()[pos];
 }
 
 template <typename Ch>
 typename basic_istring<Ch>::const_reference
-basic_istring<Ch>::at(size_type n) const
-{
-    if (n >= this->_core.size())
-    {
+basic_istring<Ch>::at(size_type n) const {
+    if (n >= this->_core.size()) {
         this->throw_out_of_range();
     }
     return data()[n];
 }
 
 template <typename Ch>
-typename basic_istring<Ch>::const_reference basic_istring<Ch>::front() const
-{
+typename basic_istring<Ch>::const_reference basic_istring<Ch>::front() const {
     return data()[0];
 }
 
 template <typename Ch>
-typename basic_istring<Ch>::const_reference basic_istring<Ch>::back() const
-{
+typename basic_istring<Ch>::const_reference basic_istring<Ch>::back() const {
     return data()[size() - 1];
 }
 
 template <typename Ch>
 typename basic_istring<Ch>::size_type
-basic_istring<Ch>::copy(pointer s, size_type n, size_type pos) const
-{
-    if (pos >= size())
-    {
+basic_istring<Ch>::copy(pointer s, size_type n, size_type pos) const {
+    if (pos >= size()) {
         this->throw_out_of_range();
     }
     n = std::min(n, size() - pos);
-    for (size_type i = 0; i < n; ++i)
-    {
+    for (size_type i = 0; i < n; ++i) {
         s[i] = this->_core.data()[pos++];
     }
 
@@ -765,34 +697,29 @@ basic_istring<Ch>::copy(pointer s, size_type n, size_type pos) const
 template <typename Ch>
 template <size_t Size>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::copy(value_type (&s)[Size], size_type pos) const
-{
+basic_istring<Ch>::copy(value_type (&s)[Size], size_type pos) const {
     return copy(s, Size, pos);
 }
 
 template <typename Ch>
-basic_istring<Ch> basic_istring<Ch>::substr(size_type pos, size_type n) const
-{
+basic_istring<Ch> basic_istring<Ch>::substr(size_type pos, size_type n) const {
     return basic_istring(*this, pos, n);
 }
 
 template <typename Ch>
-typename basic_istring<Ch>::std_type basic_istring<Ch>::std_str() const
-{
+typename basic_istring<Ch>::std_type basic_istring<Ch>::std_str() const {
     return std::move(std_type(data(), size()));
 }
 
 template <typename Ch>
-typename basic_istring<Ch>::const_pointer basic_istring<Ch>::c_str() const
-    noexcept
-{
+typename basic_istring<Ch>::const_pointer
+basic_istring<Ch>::c_str() const noexcept {
     return this->_core.data();
 }
 
 template <typename Ch>
-typename basic_istring<Ch>::const_pointer basic_istring<Ch>::data() const
-    noexcept
-{
+typename basic_istring<Ch>::const_pointer
+basic_istring<Ch>::data() const noexcept {
     return this->_core.data();
 }
 
@@ -800,8 +727,7 @@ typename basic_istring<Ch>::const_pointer basic_istring<Ch>::data() const
 // hash
 //
 template <typename Ch>
-inline typename basic_istring<Ch>::size_type basic_istring<Ch>::hash() const
-{
+inline typename basic_istring<Ch>::size_type basic_istring<Ch>::hash() const {
     return this->_core.hash();
 }
 
@@ -814,30 +740,26 @@ template <typename Ch>
 template <typename String>
 inline typename std::enable_if<is_string_class<String>::value,
                                typename basic_istring<Ch>::size_type>::type
-basic_istring<Ch>::find(const String& str, size_type pos) const noexcept
-{
+basic_istring<Ch>::find(const String& str, size_type pos) const noexcept {
     return common::find(*this, str.data(), pos, str.size());
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::find(const_pointer s, size_type pos, size_type n) const
-    noexcept
-{
+basic_istring<Ch>::find(const_pointer s, size_type pos,
+                        size_type n) const noexcept {
     return common::find(*this, s, pos, n);
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::find(const_pointer s, size_type pos) const noexcept
-{
+basic_istring<Ch>::find(const_pointer s, size_type pos) const noexcept {
     return common::find(*this, s, pos, traits_type::length(s));
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::find(value_type c, size_type pos) const noexcept
-{
+basic_istring<Ch>::find(value_type c, size_type pos) const noexcept {
     return common::find(*this, c, pos);
 }
 
@@ -848,30 +770,26 @@ template <typename Ch>
 template <typename String>
 inline typename std::enable_if<is_string_class<String>::value,
                                typename basic_istring<Ch>::size_type>::type
-basic_istring<Ch>::rfind(const String& str, size_type pos) const noexcept
-{
+basic_istring<Ch>::rfind(const String& str, size_type pos) const noexcept {
     return common::rfind(*this, str.data(), pos, str.size());
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::rfind(const_pointer s, size_type pos, size_type n) const
-    noexcept
-{
+basic_istring<Ch>::rfind(const_pointer s, size_type pos,
+                         size_type n) const noexcept {
     return common::rfind(*this, s, pos, n);
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::rfind(const_pointer s, size_type pos) const noexcept
-{
+basic_istring<Ch>::rfind(const_pointer s, size_type pos) const noexcept {
     return common::rfind(*this, s, pos, traits_type::length(s));
 }
 
 template <typename Ch>
 typename basic_istring<Ch>::size_type
-basic_istring<Ch>::rfind(value_type c, size_type pos) const noexcept
-{
+basic_istring<Ch>::rfind(value_type c, size_type pos) const noexcept {
     return common::rfind(*this, c, pos);
 }
 
@@ -882,31 +800,28 @@ template <typename Ch>
 template <typename String>
 inline typename std::enable_if<is_string_class<String>::value,
                                typename basic_istring<Ch>::size_type>::type
-basic_istring<Ch>::find_first_of(const String& str, size_type pos) const
-    noexcept
-{
+basic_istring<Ch>::find_first_of(const String& str,
+                                 size_type pos) const noexcept {
     return common::find_first_of(*this, str.data(), pos, str.size());
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
 basic_istring<Ch>::find_first_of(const_pointer s, size_type pos,
-                                 size_type n) const noexcept
-{
+                                 size_type n) const noexcept {
     return common::find_first_of(*this, s, pos, n);
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::find_first_of(const_pointer s, size_type pos) const noexcept
-{
+basic_istring<Ch>::find_first_of(const_pointer s,
+                                 size_type pos) const noexcept {
     return common::find_first_of(*this, s, pos, traits_type::length(s));
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::find_first_of(value_type c, size_type pos) const noexcept
-{
+basic_istring<Ch>::find_first_of(value_type c, size_type pos) const noexcept {
     return common::find(*this, c, pos);
 }
 
@@ -917,30 +832,27 @@ template <typename Ch>
 template <typename String>
 inline typename std::enable_if<is_string_class<String>::value,
                                typename basic_istring<Ch>::size_type>::type
-basic_istring<Ch>::find_last_of(const String& str, size_type pos) const noexcept
-{
+basic_istring<Ch>::find_last_of(const String& str,
+                                size_type pos) const noexcept {
     return find_last_of(str.data(), pos, str.size());
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
 basic_istring<Ch>::find_last_of(const_pointer s, size_type pos,
-                                size_type n) const noexcept
-{
+                                size_type n) const noexcept {
     return common::find_last_of(*this, s, pos, n);
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::find_last_of(const_pointer s, size_type pos) const noexcept
-{
+basic_istring<Ch>::find_last_of(const_pointer s, size_type pos) const noexcept {
     return common::find_last_of(*this, s, pos, traits_type::length(s));
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::find_last_of(value_type c, size_type pos) const noexcept
-{
+basic_istring<Ch>::find_last_of(value_type c, size_type pos) const noexcept {
     return common::rfind(*this, c, pos);
 }
 
@@ -951,32 +863,29 @@ template <typename Ch>
 template <typename String>
 inline typename std::enable_if<is_string_class<String>::value,
                                typename basic_istring<Ch>::size_type>::type
-basic_istring<Ch>::find_first_not_of(const String& str, size_type pos) const
-    noexcept
-{
+basic_istring<Ch>::find_first_not_of(const String& str,
+                                     size_type pos) const noexcept {
     return find_first_not_of(str.data(), pos, str.size());
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
 basic_istring<Ch>::find_first_not_of(const_pointer s, size_type pos,
-                                     size_type n) const noexcept
-{
+                                     size_type n) const noexcept {
     return common::find_first_not_of(*this, s, pos, n);
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::find_first_not_of(const_pointer s, size_type pos) const
-    noexcept
-{
+basic_istring<Ch>::find_first_not_of(const_pointer s,
+                                     size_type pos) const noexcept {
     return common::find_first_not_of(*this, s, pos, traits_type::length(s));
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::find_first_not_of(value_type c, size_type pos) const noexcept
-{
+basic_istring<Ch>::find_first_not_of(value_type c,
+                                     size_type pos) const noexcept {
     return common::find_first_not_of(*this, c, pos);
 }
 
@@ -987,32 +896,29 @@ template <typename Ch>
 template <typename String>
 inline typename std::enable_if<is_string_class<String>::value,
                                typename basic_istring<Ch>::size_type>::type
-basic_istring<Ch>::find_last_not_of(const String& str, size_type pos) const
-    noexcept
-{
+basic_istring<Ch>::find_last_not_of(const String& str,
+                                    size_type pos) const noexcept {
     return common::find_last_not_of(*this, str.data(), pos, str.size());
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
 basic_istring<Ch>::find_last_not_of(const_pointer s, size_type pos,
-                                    size_type n) const noexcept
-{
+                                    size_type n) const noexcept {
     return common::find_last_not_of(*this, s, pos, n);
 }
 
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type
-basic_istring<Ch>::find_last_not_of(const_pointer s, size_type pos) const
-    noexcept
-{
+basic_istring<Ch>::find_last_not_of(const_pointer s,
+                                    size_type pos) const noexcept {
     return common::find_last_not_of(*this, s, pos, traits_type::length(s));
 }
 
 template <typename Ch>
 typename basic_istring<Ch>::size_type
-basic_istring<Ch>::find_last_not_of(value_type c, size_type pos) const noexcept
-{
+basic_istring<Ch>::find_last_not_of(value_type c,
+                                    size_type pos) const noexcept {
     return common::find_last_not_of(*this, c, pos);
 }
 
@@ -1022,8 +928,7 @@ basic_istring<Ch>::find_last_not_of(value_type c, size_type pos) const noexcept
 template <typename Ch>
 template <typename String>
 inline typename std::enable_if<is_string_class<String>::value, int>::type
-basic_istring<Ch>::compare(const String& str) const noexcept
-{
+basic_istring<Ch>::compare(const String& str) const noexcept {
     return common::compare(*this, str);
 }
 
@@ -1031,8 +936,7 @@ template <typename Ch>
 template <typename String>
 inline typename std::enable_if<is_string_class<String>::value, int>::type
 basic_istring<Ch>::compare(size_type pos1, size_type n1,
-                           const String& str) const
-{
+                           const String& str) const {
     return common::compare(*this, pos1, n1, str);
 }
 
@@ -1040,28 +944,24 @@ template <typename Ch>
 template <typename String>
 inline typename std::enable_if<is_string_class<String>::value, int>::type
 basic_istring<Ch>::compare(size_type pos1, size_type n1, const String& str,
-                           size_type pos2, size_type n2) const
-{
+                           size_type pos2, size_type n2) const {
     return common::compare(*this, pos1, n1, str, pos2, n2);
 }
 
 template <typename Ch>
-inline int basic_istring<Ch>::compare(const_pointer s) const noexcept
-{
+inline int basic_istring<Ch>::compare(const_pointer s) const noexcept {
     return common::compare(*this, s);
 }
 
 template <typename Ch>
 inline int basic_istring<Ch>::compare(size_type pos1, size_type n1,
-                                      const_pointer s) const
-{
+                                      const_pointer s) const {
     return common::compare(*this, pos1, n1, s);
 }
 
 template <typename Ch>
 inline int basic_istring<Ch>::compare(size_type pos1, size_type n1,
-                                      const_pointer s, size_type n2) const
-{
+                                      const_pointer s, size_type n2) const {
     return common::compare(*this, pos1, n1, s, n2);
 }
 
@@ -1070,16 +970,14 @@ inline int basic_istring<Ch>::compare(size_type pos1, size_type n1,
 //
 template <typename Ch>
 inline std::basic_ostream<Ch>& operator<<(std::basic_ostream<Ch>& ostr,
-                                          const basic_istring<Ch>& s)
-{
+                                          const basic_istring<Ch>& s) {
     ostr.write(s.data(), s.size());
     return ostr;
 }
 
 template <typename Ch>
 inline std::basic_istream<Ch>& operator>>(std::basic_istream<Ch>& istr,
-                                          basic_istring<Ch>& s)
-{
+                                          basic_istring<Ch>& s) {
     std::basic_string<Ch> tmp;
     istr >> tmp;
     s = tmp;
@@ -1088,18 +986,15 @@ inline std::basic_istream<Ch>& operator>>(std::basic_istream<Ch>& istr,
 
 } // namespace native
 
-namespace std
-{
+namespace std {
 
 template <typename Ch>
-struct hash<native::basic_istring<Ch>>
-{
-    std::size_t operator()(const native::basic_istring<Ch>& s) const noexcept
-    {
+struct hash<native::basic_istring<Ch>> {
+    std::size_t operator()(const native::basic_istring<Ch>& s) const noexcept {
         return s.hash();
     }
 };
 
-} // namespace
+} // namespace std
 
 #endif

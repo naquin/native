@@ -17,13 +17,12 @@
 #ifndef NATIVE_STRING_TEST_H__
 #define NATIVE_STRING_TEST_H__
 
-#include "test.h"
 #include "native/istring.h"
 #include "native/string_slice.h"
+#include "test.h"
 
 template <typename String>
-void test_string_compare()
-{
+void test_string_compare() {
     String foo("foo");
     String fooCopy = foo;
     String fooOther("foo");
@@ -83,8 +82,7 @@ void test_string_compare()
 }
 
 template <typename String>
-void test_string_constructors()
-{
+void test_string_constructors() {
     std::vector<char> vector_of_chars = {'f', 'o', 'o', 'b', 'a', 'r'};
 
     String ctor1;
@@ -121,8 +119,7 @@ void test_string_constructors()
 }
 
 template <typename String>
-void test_string_assignment_operators()
-{
+void test_string_assignment_operators() {
     String s;
     EXPECT_EQ("", s);
 
@@ -139,8 +136,7 @@ void test_string_assignment_operators()
 }
 
 template <typename String>
-void test_string_iterators()
-{
+void test_string_iterators() {
     String s("foobar");
 
     {
@@ -229,8 +225,7 @@ void test_string_iterators()
 }
 
 template <typename String>
-void test_string_attributes()
-{
+void test_string_attributes() {
     String s("foobar");
     EXPECT_EQ(6, s.size());
     EXPECT_EQ(6, s.length());
@@ -259,8 +254,7 @@ void test_string_attributes()
 }
 
 template <typename String>
-void test_string_find()
-{
+void test_string_find() {
     String s("foobar");
     String search("oob");
 
@@ -282,8 +276,7 @@ void test_string_find()
 }
 
 template <typename String>
-void test_string_rfind()
-{
+void test_string_rfind() {
     String s("foobar");
     String search("oob");
 
@@ -305,8 +298,7 @@ void test_string_rfind()
 }
 
 template <typename String>
-void test_string_find_first_of()
-{
+void test_string_find_first_of() {
     String s("foobar");
     String search("oob");
 
@@ -328,8 +320,7 @@ void test_string_find_first_of()
 }
 
 template <typename String>
-void test_string_find_last_of()
-{
+void test_string_find_last_of() {
     String s("foobar");
     String search("oob");
 
@@ -351,8 +342,7 @@ void test_string_find_last_of()
 }
 
 template <typename String>
-void test_string_find_first_not_of()
-{
+void test_string_find_first_not_of() {
     String s("foobar");
     String search("oob");
 
@@ -374,8 +364,7 @@ void test_string_find_first_not_of()
 }
 
 template <typename String>
-void test_string_find_last_not_of()
-{
+void test_string_find_last_not_of() {
     String s("foobar");
     String search("oob");
 
@@ -397,8 +386,7 @@ void test_string_find_last_not_of()
 }
 
 template <typename String>
-void test_string_split()
-{
+void test_string_split() {
     using namespace native;
     String s("one two three four");
 
@@ -425,8 +413,7 @@ void test_string_split()
 }
 
 template <typename String>
-void test_string_ostream()
-{
+void test_string_ostream() {
     String s("foobar");
 
     std::ostringstream ostr;

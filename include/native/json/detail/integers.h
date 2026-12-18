@@ -24,18 +24,15 @@
 #include "native/string_conversion.h"
 
 #include <cassert>
-#include <cstring>
 #include <cstdint>
-#include <stdexcept>
+#include <cstring>
 #include <limits>
+#include <stdexcept>
 #include <type_traits>
 
-namespace native
-{
-namespace json
-{
-namespace detail
-{
+namespace native {
+namespace json {
+namespace detail {
 
 //
 // Integer conversions adapted from https://github.com/facebook/folly
@@ -170,32 +167,27 @@ alignas(16) constexpr std::uint16_t shift1000[] = {
 
 // Maximum value of number when represented as a string
 template <class T>
-struct max_string
-{
+struct max_string {
     constexpr static const char* const value =
         to_string_literal<T, std::numeric_limits<T>::max()>::value;
 };
 
 template <typename T>
-T string_to_unsigned(const char* b, const std::size_t size)
-{
+T string_to_unsigned(const char* b, const std::size_t size) {
     static_assert(!std::is_signed<T>::value, "Unsigned type expected");
 
     const char* e = b + size;
 
-    if (*b == '0' && size > 1)
-    {
+    if (*b == '0' && size > 1) {
         throw std::range_error("Leading zeros are not allowed");
     }
 
     /* Although the string is entirely made of digits, we still need to
      * check for overflow.
      */
-    if (size >= std::numeric_limits<T>::digits10 + 1)
-    {
+    if (size >= std::numeric_limits<T>::digits10 + 1) {
         if (!(size == std::numeric_limits<T>::digits10 + 1 &&
-              strncmp(b, max_string<T>::value, size) <= 0))
-        {
+              strncmp(b, max_string<T>::value, size) <= 0)) {
             throw std::range_error("Numeric overflow upon conversion");
         }
     }
@@ -204,8 +196,7 @@ T string_to_unsigned(const char* b, const std::size_t size)
     // converted. Proceed without checks.
 
     T result = 0;
-    for (; e - b >= 4; b += 4)
-    {
+    for (; e - b >= 4; b += 4) {
         result *= 10000;
         const int32_t r0 = shift1000[static_cast<size_t>(b[0])];
         const int32_t r1 = shift100[static_cast<size_t>(b[1])];
@@ -216,10 +207,8 @@ T string_to_unsigned(const char* b, const std::size_t size)
         result += sum;
     }
 
-    switch (e - b)
-    {
-        case 3:
-        {
+    switch (e - b) {
+        case 3: {
             const int32_t r0 = shift100[static_cast<size_t>(b[0])];
             const int32_t r1 = shift10[static_cast<size_t>(b[1])];
             const int32_t r2 = shift1[static_cast<size_t>(b[2])];
@@ -227,16 +216,14 @@ T string_to_unsigned(const char* b, const std::size_t size)
             assert(sum < OOR && "Assumption: string only has digits");
             return result * 1000 + sum;
         }
-        case 2:
-        {
+        case 2: {
             const int32_t r0 = shift10[static_cast<size_t>(b[0])];
             const int32_t r1 = shift1[static_cast<size_t>(b[1])];
             const auto sum = r0 + r1;
             assert(sum < OOR && "Assumption: string only has digits");
             return result * 100 + sum;
         }
-        case 1:
-        {
+        case 1: {
             const int32_t sum = shift1[static_cast<size_t>(b[0])];
             assert(sum < OOR && "Assumption: string only has digits");
             return result * 10 + sum;
@@ -249,24 +236,18 @@ T string_to_unsigned(const char* b, const std::size_t size)
 
 template <typename T, typename U>
 typename std::enable_if<std::numeric_limits<T>::is_signed, T>::type
-string_to_integer(const number_parse<U>& attribs)
-{
-    if (attribs.sign)
-    {
+string_to_integer(const number_parse<U>& attribs) {
+    if (attribs.sign) {
         T number = -string_to_unsigned<typename std::make_unsigned<T>::type>(
-                       attribs.buffer, attribs.length);
-        if (!(number <= 0))
-        {
+            attribs.buffer, attribs.length);
+        if (!(number <= 0)) {
             throw std::range_error("Negative overflow.");
         }
         return number;
-    }
-    else
-    {
+    } else {
         T number = string_to_unsigned<typename std::make_unsigned<T>::type>(
             attribs.buffer, attribs.length);
-        if (!(number >= 0))
-        {
+        if (!(number >= 0)) {
             throw std::range_error("Overflow.");
         }
         return number;
@@ -275,12 +256,11 @@ string_to_integer(const number_parse<U>& attribs)
 
 template <typename T, typename U>
 typename std::enable_if<!std::numeric_limits<T>::is_signed, T>::type
-string_to_integer(const number_parse<U>& attribs)
-{
+string_to_integer(const number_parse<U>& attribs) {
     return string_to_unsigned<T>(attribs.buffer, attribs.length);
 }
-}
-}
-} // namespace native::json::detail
+} // namespace detail
+} // namespace json
+} // namespace native
 
 #endif

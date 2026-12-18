@@ -19,8 +19,8 @@
 
 #include "native/config.h"
 
-#include "native/detail/number_parse.h"
 #include "native/detail/likely.h"
+#include "native/detail/number_parse.h"
 
 #include <cassert>
 #include <cstdint>
@@ -29,10 +29,8 @@
 #include <stdexcept>
 #include <type_traits>
 
-namespace native
-{
-namespace detail
-{
+namespace native {
+namespace detail {
 
 //
 // Integer conversions adapted from https://github.com/facebook/folly
@@ -167,31 +165,26 @@ alignas(16) constexpr std::uint16_t shift1000[] = {
 
 // Maximum value of number when represented as a string
 template <class T>
-struct max_string
-{
+struct max_string {
     static const char* const value;
 };
 
 template <typename T>
-T string_to_unsigned(const char* b, const std::size_t size)
-{
+T string_to_unsigned(const char* b, const std::size_t size) {
     static_assert(!std::is_signed<T>::value, "Unsigned type expected");
 
     const char* e = b + size;
 
-    if (*b == '0' && size > 1)
-    {
+    if (*b == '0' && size > 1) {
         throw std::range_error("Leading zeros are not allowed");
     }
 
     /* Although the string is entirely made of digits, we still need to
      * check for overflow.
      */
-    if (size >= std::numeric_limits<T>::digits10 + 1)
-    {
+    if (size >= std::numeric_limits<T>::digits10 + 1) {
         if (!(size == std::numeric_limits<T>::digits10 + 1 &&
-              strncmp(b, max_string<T>::value, size) <= 0))
-        {
+              strncmp(b, max_string<T>::value, size) <= 0)) {
             throw std::range_error("Numeric overflow upon conversion");
         }
     }
@@ -200,8 +193,7 @@ T string_to_unsigned(const char* b, const std::size_t size)
     // converted. Proceed without checks.
 
     T result = 0;
-    for (; e - b >= 4; b += 4)
-    {
+    for (; e - b >= 4; b += 4) {
         result *= 10000;
         const int32_t r0 = shift1000[static_cast<size_t>(b[0])];
         const int32_t r1 = shift100[static_cast<size_t>(b[1])];
@@ -212,10 +204,8 @@ T string_to_unsigned(const char* b, const std::size_t size)
         result += sum;
     }
 
-    switch (e - b)
-    {
-        case 3:
-        {
+    switch (e - b) {
+        case 3: {
             const int32_t r0 = shift100[static_cast<size_t>(b[0])];
             const int32_t r1 = shift10[static_cast<size_t>(b[1])];
             const int32_t r2 = shift1[static_cast<size_t>(b[2])];
@@ -223,16 +213,14 @@ T string_to_unsigned(const char* b, const std::size_t size)
             assert(sum < OOR && "Assumption: string only has digits");
             return result * 1000 + sum;
         }
-        case 2:
-        {
+        case 2: {
             const int32_t r0 = shift10[static_cast<size_t>(b[0])];
             const int32_t r1 = shift1[static_cast<size_t>(b[1])];
             const auto sum = r0 + r1;
             assert(sum < OOR && "Assumption: string only has digits");
             return result * 100 + sum;
         }
-        case 1:
-        {
+        case 1: {
             const int32_t sum = shift1[static_cast<size_t>(b[0])];
             assert(sum < OOR && "Assumption: string only has digits");
             return result * 10 + sum;
@@ -245,24 +233,18 @@ T string_to_unsigned(const char* b, const std::size_t size)
 
 template <typename T, typename U>
 typename std::enable_if<std::numeric_limits<T>::is_signed, T>::type
-string_to_integer(const detail::number_parse<U>& attribs)
-{
-    if (attribs.sign)
-    {
+string_to_integer(const detail::number_parse<U>& attribs) {
+    if (attribs.sign) {
         T number = -string_to_unsigned<typename std::make_unsigned<T>::type>(
-                       attribs.buffer, attribs.length);
-        if (!(number <= 0))
-        {
+            attribs.buffer, attribs.length);
+        if (!(number <= 0)) {
             throw std::range_error("Negative overflow.");
         }
         return number;
-    }
-    else
-    {
+    } else {
         T number = string_to_unsigned<typename std::make_unsigned<T>::type>(
             attribs.buffer, attribs.length);
-        if (!(number >= 0))
-        {
+        if (!(number >= 0)) {
             throw std::range_error("Overflow.");
         }
         return number;
@@ -271,8 +253,7 @@ string_to_integer(const detail::number_parse<U>& attribs)
 
 template <typename T, typename U>
 typename std::enable_if<!std::numeric_limits<T>::is_signed, T>::type
-string_to_integer(const detail::number_parse<U>& attribs)
-{
+string_to_integer(const detail::number_parse<U>& attribs) {
     return string_to_unsigned<T>(attribs.buffer, attribs.length);
 }
 
@@ -283,11 +264,9 @@ string_to_integer(const detail::number_parse<U>& attribs)
  * separate overload for 32-bit integers is not worthwhile.
  */
 
-inline std::uint32_t digits10(uint64_t v)
-{
+inline std::uint32_t digits10(uint64_t v) {
     std::uint32_t result = 1;
-    for (;;)
-    {
+    for (;;) {
         if (NATIVE_LIKELY(v < 10))
             return result;
         if (NATIVE_LIKELY(v < 100))
@@ -315,15 +294,13 @@ inline std::uint32_t digits10(uint64_t v)
  * because it does not add a terminating \0.
  */
 
-inline std::uint32_t uint64_to_buffer_unsafe(uint64_t v, char* const buffer)
-{
+inline std::uint32_t uint64_to_buffer_unsafe(uint64_t v, char* const buffer) {
     auto const result = digits10(v);
     // WARNING: using size_t or pointer arithmetic for pos slows down
     // the loop below 20x. This is because several 32-bit ops can be
     // done in parallel, but only fewer 64-bit ones.
     std::uint32_t pos = result - 1;
-    while (v >= 10)
-    {
+    while (v >= 10) {
         // Keep these together so a peephole optimization "sees" them and
         // computes them in one shot.
         auto const q = v / 10;
@@ -338,32 +315,28 @@ inline std::uint32_t uint64_to_buffer_unsafe(uint64_t v, char* const buffer)
 
 template <class T>
 constexpr typename std::enable_if<std::is_same<T, char>::value, size_t>::type
-    estimate_space_needed(T)
-{
+estimate_space_needed(T) {
     return 1;
 }
 
 template <class Source>
 typename std::enable_if<std::is_convertible<Source, const char*>::value,
                         size_t>::type
-estimate_space_needed(Source value)
-{
+estimate_space_needed(Source value) {
     const char* c = value;
-    if (c)
-    {
+    if (c) {
         return std::strlen(c);
     }
     return 0;
 }
 
 template <class Source>
-        typename std::enable_if <
-        std::is_integral<Source>::value&& std::is_signed<Source>::value &&
-    sizeof(Source) >= 4 && sizeof(Source)<16, size_t>::type
-    estimate_space_needed(Source value)
-{
-    if (value < 0)
-    {
+typename std::enable_if<std::is_integral<Source>::value &&
+                            std::is_signed<Source>::value &&
+                            sizeof(Source) >= 4 && sizeof(Source) < 16,
+                        size_t>::type
+estimate_space_needed(Source value) {
+    if (value < 0) {
         return 1 + digits10(static_cast<uint64_t>(-value));
     }
 
@@ -371,27 +344,28 @@ template <class Source>
 }
 
 template <class Source>
-        typename std::enable_if < std::is_integral<Source>::value &&
-    !std::is_signed<Source>::value && sizeof(Source) >= 4 &&
-    sizeof(Source)<16, size_t>::type estimate_space_needed(Source value)
-{
+typename std::enable_if<std::is_integral<Source>::value &&
+                            !std::is_signed<Source>::value &&
+                            sizeof(Source) >= 4 && sizeof(Source) < 16,
+                        size_t>::type
+estimate_space_needed(Source value) {
     return digits10(value);
 }
 
 template <class Source>
-        typename std::enable_if < std::is_integral<Source>::value &&
-    sizeof(Source)<4 && !std::is_same<Source, char>::value, size_t>::type
-    estimate_space_needed(Source value)
-{
-    using Intermediate = typename std::conditional<
-        std::is_signed<Source>::value, int64_t, uint64_t>::type;
+typename std::enable_if<std::is_integral<Source>::value && sizeof(Source) < 4 &&
+                            !std::is_same<Source, char>::value,
+                        size_t>::type
+estimate_space_needed(Source value) {
+    using Intermediate =
+        typename std::conditional<std::is_signed<Source>::value, int64_t,
+                                  uint64_t>::type;
     return estimate_space_needed(static_cast<Intermediate>(value));
 }
 
 template <class Source>
 typename std::enable_if<std::is_enum<Source>::value, size_t>::type
-estimate_space_needed(Source value)
-{
+estimate_space_needed(Source value) {
     return estimate_space_needed(
         static_cast<typename std::underlying_type<Source>::type>(value));
 }
@@ -407,16 +381,12 @@ template <class Stream, class Source>
 typename std::enable_if<std::is_integral<Source>::value &&
                         std::is_signed<Source>::value &&
                         sizeof(Source) >= 4>::type
-stream_append(Stream& stream, Source value)
-{
+stream_append(Stream& stream, Source value) {
     char buffer[20];
-    if (value < 0)
-    {
+    if (value < 0) {
         stream.put('-');
         stream.write(buffer, uint64_to_buffer_unsafe(-uint64_t(value), buffer));
-    }
-    else
-    {
+    } else {
         stream.write(buffer, uint64_to_buffer_unsafe(value, buffer));
     }
 }
@@ -426,8 +396,7 @@ template <class Stream, class Source>
 typename std::enable_if<std::is_integral<Source>::value &&
                         !std::is_signed<Source>::value &&
                         sizeof(Source) >= 4>::type
-stream_append(Stream& stream, Source value)
-{
+stream_append(Stream& stream, Source value) {
     char buffer[20];
     stream.write(buffer, uint64_to_buffer_unsafe(value, buffer));
 }
@@ -435,25 +404,25 @@ stream_append(Stream& stream, Source value)
 // All small signed and unsigned integers to string go through 32-bit
 // types int32_t and uint32_t, respectively.
 template <class Stream, class Source>
-        typename std::enable_if < std::is_integral<Source>::value &&
-    sizeof(Source)<4>::type stream_append(Stream& stream, Source value)
-{
-    using Intermediate = typename std::conditional<
-        std::is_signed<Source>::value, int64_t, uint64_t>::type;
+typename std::enable_if<std::is_integral<Source>::value &&
+                        sizeof(Source) < 4>::type
+stream_append(Stream& stream, Source value) {
+    using Intermediate =
+        typename std::conditional<std::is_signed<Source>::value, int64_t,
+                                  uint64_t>::type;
     stream_append(stream, static_cast<Intermediate>(value));
 }
 
 // Enumerated values get appended as integers.
 template <class Stream, class Source>
 typename std::enable_if<std::is_enum<Source>::value>::type
-stream_append(Stream& stream, Source value)
-{
+stream_append(Stream& stream, Source value) {
     stream_append(
         stream,
         static_cast<typename std::underlying_type<Source>::type>(value));
 }
 
-} // namespace native::detail
+} // namespace detail
 } // namespace native
 
 #endif

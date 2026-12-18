@@ -21,18 +21,16 @@
 
 #include "native/string_base.h"
 
-#include "native/detail/string_builder_core.h"
 #include "native/detail/integers.h"
 #include "native/detail/real.h"
+#include "native/detail/string_builder_core.h"
 
 #include "native/istring.h"
 
-namespace native
-{
+namespace native {
 
 template <typename Ch>
-class basic_string_builder : public string_base
-{
+class basic_string_builder : public string_base {
 public:
     using this_type = basic_string_builder<Ch>;
     using traits_type = std::char_traits<Ch>;
@@ -171,16 +169,13 @@ using u32string_builder = basic_string_builder<char32_t>;
 // 1) Default constructor. Constructs empty string.
 template <typename Ch>
 constexpr basic_string_builder<Ch>::basic_string_builder(
-    size_type capacity) noexcept : _core(capacity)
-{
-}
+    size_type capacity) noexcept
+    : _core(capacity) {}
 
 // 2) Constructs the string with count copies of character ch.
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(size_type n, char_type c)
-    : _core(n, c)
-{
-}
+    : _core(n, c) {}
 
 // 3) Constructs the string with a substring [pos, pos+count) of other. If the
 //    requested substring lasts past the end of the string, or if count == npos,
@@ -190,10 +185,8 @@ template <typename Ch>
 template <typename String>
 inline typename basic_string_builder<Ch>::size_type
 basic_string_builder<Ch>::_substr_length(const String& str, size_type pos,
-                                         size_type n)
-{
-    if (pos >= str.size())
-    {
+                                         size_type n) {
+    if (pos >= str.size()) {
         this->throw_out_of_range();
     }
 
@@ -203,30 +196,22 @@ basic_string_builder<Ch>::_substr_length(const String& str, size_type pos,
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(const basic_string_builder& str,
                                                size_type pos, size_type n)
-    : _core(str.data() + pos, _substr_length(str, pos, n))
-{
-}
+    : _core(str.data() + pos, _substr_length(str, pos, n)) {}
 
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(const istring_type& str,
                                                size_type pos, size_type n)
-    : _core(str.data() + pos, _substr_length(str, pos, n))
-{
-}
+    : _core(str.data() + pos, _substr_length(str, pos, n)) {}
 
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(const std_type& str,
                                                size_type pos, size_type n)
-    : _core(str.data() + pos, _substr_length(str, pos, n))
-{
-}
+    : _core(str.data() + pos, _substr_length(str, pos, n)) {}
 
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(const slice_type& str,
                                                size_type pos, size_type n)
-    : _core(str.data() + pos, _substr_length(str, pos, n))
-{
-}
+    : _core(str.data() + pos, _substr_length(str, pos, n)) {}
 
 // 4) Constructs the string with the first count characters of character string
 //    pointed to by s. s can contain null characters. s must not be a NULL
@@ -234,9 +219,7 @@ basic_string_builder<Ch>::basic_string_builder(const slice_type& str,
 template <typename Ch>
 constexpr basic_string_builder<Ch>::basic_string_builder(const_pointer s,
                                                          size_type n)
-    : _core(s, n)
-{
-}
+    : _core(s, n) {}
 
 // 5) Constructs the string with the contents of null-terminated character
 // string
@@ -244,137 +227,110 @@ constexpr basic_string_builder<Ch>::basic_string_builder(const_pointer s,
 //    character. s must not be a NULL pointer.
 template <typename Ch>
 constexpr basic_string_builder<Ch>::basic_string_builder(const_pointer first)
-    : _core(first)
-{
-}
+    : _core(first) {}
 
 // 6) Constructs the string with the contents of the range [first, last).
 template <typename Ch>
 template <class InputIterator>
 basic_string_builder<Ch>::basic_string_builder(InputIterator begin,
                                                InputIterator end)
-    : _core(begin, end)
-{
-}
+    : _core(begin, end) {}
 
 // 7) Copy constructor. Constructs the string with the copy of the contents of
 // other.
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(const basic_string_builder& str)
-    : _core(str._core)
-{
-}
+    : _core(str._core) {}
 
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(const istring_type& str)
-    : _core(str.data(), str.size())
-{
-}
+    : _core(str.data(), str.size()) {}
 
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(const std_type& str)
-    : _core(str.data(), str.size())
-{
-}
+    : _core(str.data(), str.size()) {}
 
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(const slice_type& str)
-    : _core(str.data(), str.size())
-{
-}
+    : _core(str.data(), str.size()) {}
 
 // 8) Move constructor. Constructs the string with the contents of other using
 // move semantics.
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(
-    basic_string_builder&& str) noexcept : _core(std::move(str._core))
-{
-}
+    basic_string_builder&& str) noexcept
+    : _core(std::move(str._core)) {}
 
 // 9) Constructs the string with the contents of the initializer list init.
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(
     std::initializer_list<char_type> init)
-    : _core(init.begin(), init.end())
-{
-}
+    : _core(init.begin(), init.end()) {}
 
 // Destructor
 template <typename Ch>
-basic_string_builder<Ch>::~basic_string_builder()
-{
-}
+basic_string_builder<Ch>::~basic_string_builder() {}
 
 template <typename Ch>
 inline typename basic_string_builder<Ch>::const_pointer
-basic_string_builder<Ch>::data() const noexcept
-{
+basic_string_builder<Ch>::data() const noexcept {
     return this->_core.data();
 }
 
 template <typename Ch>
 inline typename basic_string_builder<Ch>::size_type
-basic_string_builder<Ch>::size() const noexcept
-{
+basic_string_builder<Ch>::size() const noexcept {
     return this->_core.size();
 }
 
 template <typename Ch>
 inline typename basic_string_builder<Ch>::size_type
-basic_string_builder<Ch>::length() const noexcept
-{
+basic_string_builder<Ch>::length() const noexcept {
     return this->_core.size();
 }
 
 template <typename Ch>
 inline typename basic_string_builder<Ch>::size_type
-basic_string_builder<Ch>::max_size() const noexcept
-{
+basic_string_builder<Ch>::max_size() const noexcept {
     return this->_core.max_size();
 }
 
 template <typename Ch>
 inline typename basic_string_builder<Ch>::size_type
-basic_string_builder<Ch>::capacity() const noexcept
-{
+basic_string_builder<Ch>::capacity() const noexcept {
     return this->_core.capacity();
 }
 
 template <typename Ch>
-inline void basic_string_builder<Ch>::reserve(size_t n)
-{
+inline void basic_string_builder<Ch>::reserve(size_t n) {
     this->_core.reserve(n);
 }
 
 template <typename Ch>
-inline void basic_string_builder<Ch>::resize(size_t n)
-{
+inline void basic_string_builder<Ch>::resize(size_t n) {
     this->_core.resize(n);
 }
 
 template <typename Ch>
-inline void basic_string_builder<Ch>::clear() noexcept
-{
+inline void basic_string_builder<Ch>::clear() noexcept {
     this->_core.clear();
 }
 
 template <typename Ch>
-inline bool basic_string_builder<Ch>::empty() const noexcept
-{
+inline bool basic_string_builder<Ch>::empty() const noexcept {
     return this->_core.size() == 0;
 }
 
 template <typename Ch>
-typename basic_string_builder<Ch>::istring_type basic_string_builder<Ch>::str()
-{
+typename basic_string_builder<Ch>::istring_type
+basic_string_builder<Ch>::str() {
     _core.null_terminate();
     return istring_type(std::move(_core));
 }
 
 template <typename Ch>
 typename basic_string_builder<Ch>::slice_type
-basic_string_builder<Ch>::slice() const noexcept
-{
+basic_string_builder<Ch>::slice() const noexcept {
     return slice_type(this->_core.data(),
                       this->_core.data() + this->_core.size());
 }
@@ -385,97 +341,85 @@ basic_string_builder<Ch>::slice() const noexcept
 
 // char
 template <>
-inline basic_string_builder<char>& basic_string_builder<char>::
-operator<<(short value)
-{
+inline basic_string_builder<char>&
+basic_string_builder<char>::operator<<(short value) {
     detail::stream_append(*this, value);
     return *this;
 }
 
 template <>
-inline basic_string_builder<char>& basic_string_builder<char>::
-operator<<(unsigned short value)
-{
+inline basic_string_builder<char>&
+basic_string_builder<char>::operator<<(unsigned short value) {
     detail::stream_append(*this, value);
     return *this;
 }
 
 template <>
-inline basic_string_builder<char>& basic_string_builder<char>::
-operator<<(int value)
-{
+inline basic_string_builder<char>&
+basic_string_builder<char>::operator<<(int value) {
     detail::stream_append(*this, value);
     return *this;
 }
 
 template <>
-inline basic_string_builder<char>& basic_string_builder<char>::
-operator<<(unsigned int value)
-{
+inline basic_string_builder<char>&
+basic_string_builder<char>::operator<<(unsigned int value) {
     detail::stream_append(*this, value);
     return *this;
 }
 
 template <>
-inline basic_string_builder<char>& basic_string_builder<char>::
-operator<<(long value)
-{
+inline basic_string_builder<char>&
+basic_string_builder<char>::operator<<(long value) {
     detail::stream_append(*this, value);
     return *this;
 }
 
 template <>
-inline basic_string_builder<char>& basic_string_builder<char>::
-operator<<(unsigned long value)
-{
+inline basic_string_builder<char>&
+basic_string_builder<char>::operator<<(unsigned long value) {
     detail::stream_append(*this, value);
     return *this;
 }
 
 template <>
-inline basic_string_builder<char>& basic_string_builder<char>::
-operator<<(long long value)
-{
+inline basic_string_builder<char>&
+basic_string_builder<char>::operator<<(long long value) {
     detail::stream_append(*this, value);
     return *this;
 }
 
 template <>
-inline basic_string_builder<char>& basic_string_builder<char>::
-operator<<(unsigned long long value)
-{
+inline basic_string_builder<char>&
+basic_string_builder<char>::operator<<(unsigned long long value) {
     detail::stream_append(*this, value);
     return *this;
 }
 
 template <>
-inline basic_string_builder<char>& basic_string_builder<char>::
-operator<<(float value)
-{
+inline basic_string_builder<char>&
+basic_string_builder<char>::operator<<(float value) {
     detail::stream_append(*this, value);
     return *this;
 }
 
 template <>
-inline basic_string_builder<char>& basic_string_builder<char>::
-operator<<(double value)
-{
+inline basic_string_builder<char>&
+basic_string_builder<char>::operator<<(double value) {
     detail::stream_append(*this, value);
     return *this;
 }
 
 template <>
-inline basic_string_builder<char>& basic_string_builder<char>::
-operator<<(long double value)
-{
+inline basic_string_builder<char>&
+basic_string_builder<char>::operator<<(long double value) {
     detail::stream_append(*this, value);
     return *this;
 }
 
 template <typename Ch>
-basic_string_builder<Ch>& basic_string_builder<Ch>::
-operator<<(const_pointer ptr)
-{
+basic_string_builder<Ch>&
+basic_string_builder<Ch>::operator<<(const_pointer ptr) {
     write(ptr, traits_type::length(ptr));
     return *this;
 }
@@ -575,22 +519,19 @@ operator<<(const_pointer ptr)
 //}
 
 template <typename Ch>
-basic_string_builder<Ch>& basic_string_builder<Ch>::operator<<(bool value)
-{
+basic_string_builder<Ch>& basic_string_builder<Ch>::operator<<(bool value) {
     return put(value ? '1' : '0');
 }
 
 template <typename Ch>
-basic_string_builder<Ch>& basic_string_builder<Ch>::put(char_type ch)
-{
+basic_string_builder<Ch>& basic_string_builder<Ch>::put(char_type ch) {
     _core.push_back(ch);
     return *this;
 }
 
 template <typename Ch>
 basic_string_builder<Ch>& basic_string_builder<Ch>::write(const_pointer s,
-                                                          size_type length)
-{
+                                                          size_type length) {
     const auto size = _core.size();
     _core.resize(size + length);
     std::copy(s, s + length, _core.mutable_data() + size);
@@ -601,8 +542,7 @@ basic_string_builder<Ch>& basic_string_builder<Ch>::write(const_pointer s,
 // streams
 //
 template <typename Ch>
-basic_string_builder<Ch>& operator<<(basic_string_builder<Ch>& s, Ch ch)
-{
+basic_string_builder<Ch>& operator<<(basic_string_builder<Ch>& s, Ch ch) {
     s.put(ch);
     return s;
 }
@@ -610,8 +550,7 @@ basic_string_builder<Ch>& operator<<(basic_string_builder<Ch>& s, Ch ch)
 template <typename Ch>
 basic_string_builder<Ch>&
 operator<<(basic_string_builder<Ch>& s,
-           const typename basic_string_builder<Ch>::string_type& str)
-{
+           const typename basic_string_builder<Ch>::string_type& str) {
     s.write(str.data(), str.length());
     return s;
 }
@@ -619,8 +558,7 @@ operator<<(basic_string_builder<Ch>& s,
 template <typename Ch>
 basic_string_builder<Ch>&
 operator<<(basic_string_builder<Ch>& s,
-           const typename basic_string_builder<Ch>::istring_type& str)
-{
+           const typename basic_string_builder<Ch>::istring_type& str) {
     s.write(str.data(), str.length());
     return s;
 }
@@ -628,8 +566,7 @@ operator<<(basic_string_builder<Ch>& s,
 template <typename Ch>
 basic_string_builder<Ch>&
 operator<<(basic_string_builder<Ch>& s,
-           const typename basic_string_builder<Ch>::std_type& str)
-{
+           const typename basic_string_builder<Ch>::std_type& str) {
     s.write(str.data(), str.length());
     return s;
 }
@@ -637,27 +574,23 @@ operator<<(basic_string_builder<Ch>& s,
 template <typename Ch>
 basic_string_builder<Ch>&
 operator<<(basic_string_builder<Ch>& s,
-           const typename basic_string_builder<Ch>::slice_type& str)
-{
+           const typename basic_string_builder<Ch>::slice_type& str) {
     s.write(str.data(), str.length());
     return s;
 }
 
 } // namespace native
 
-namespace std
-{
+namespace std {
 
 template <typename Ch>
-struct hash<native::basic_string_builder<Ch>>
-{
-    std::size_t operator()(const native::basic_string_builder<Ch>& s) const
-        noexcept
-    {
+struct hash<native::basic_string_builder<Ch>> {
+    std::size_t
+    operator()(const native::basic_string_builder<Ch>& s) const noexcept {
         return hash(s.data(), s.length() * sizeof(Ch));
     }
 };
 
-} // namespace
+} // namespace std
 
 #endif

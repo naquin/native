@@ -21,22 +21,17 @@
 
 #include <string>
 
-namespace native
-{
-namespace detail
-{
+namespace native {
+namespace detail {
 
 template <typename Container>
-class container_ostream
-{
+class container_ostream {
 public:
     using container_type = Container;
     using char_type = typename container_type::value_type;
 
     container_ostream(Container& container)
-        : _container{container}
-    {
-    }
+        : _container{container} {}
 
     inline void put(char_type value) { _container.push_back(value); }
 

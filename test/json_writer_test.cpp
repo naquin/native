@@ -22,8 +22,7 @@
 
 using namespace native;
 
-TEST(json_writer_test, write_object)
-{
+TEST(json_writer_test, write_object) {
     std::ostringstream ostr;
     json::writer<std::ostringstream> writer(ostr, 2);
     writer.open_object();
@@ -40,8 +39,7 @@ TEST(json_writer_test, write_object)
               ostr.str());
 }
 
-TEST(json_writer_test, write_array)
-{
+TEST(json_writer_test, write_array) {
     std::ostringstream ostr;
     json::writer<std::ostringstream> writer(ostr, 2);
     writer.open_array();
@@ -56,8 +54,7 @@ TEST(json_writer_test, write_array)
               ostr.str());
 }
 
-TEST(json_writer_test, write_complex_objects)
-{
+TEST(json_writer_test, write_complex_objects) {
     std::ostringstream ostr;
     json::writer<std::ostringstream> writer(ostr, 2);
     writer.open_object();
@@ -89,8 +86,7 @@ TEST(json_writer_test, write_complex_objects)
               ostr.str());
 }
 
-TEST(json_writer_test, write_utf_8)
-{
+TEST(json_writer_test, write_utf_8) {
     {
         std::ostringstream ostr;
         json::writer<std::ostringstream> writer(ostr, 2);
@@ -116,6 +112,6 @@ TEST(json_writer_test, write_utf_8)
   "euro": "\u20ac",
   "G clef": "\ud834\udd1e"
 })json",
-              ostr.str());
+                  ostr.str());
     }
 }

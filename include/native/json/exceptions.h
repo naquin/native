@@ -23,21 +23,16 @@
 #include <stdexcept>
 #include <string>
 
-namespace native
-{
-namespace json
-{
+namespace native {
+namespace json {
 
-struct json_exception : public std::runtime_error
-{
+struct json_exception : public std::runtime_error {
     json_exception(const std::string& message, std::size_t line,
                    std::size_t column)
         : std::runtime_error{message + ". Line " + std::to_string(line) +
                              ", column " + std::to_string(column) + "."}
         , _line(line)
-        , _column(column)
-    {
-    }
+        , _column(column) {}
 
     std::size_t line() const { return _line; }
 
@@ -49,17 +44,12 @@ private:
 };
 
 #define NATIVE_JSON_EXCEPTION_DECL(className, messageText)                     \
-    struct className : json_exception                                          \
-    {                                                                          \
+    struct className : json_exception {                                        \
         className(std::size_t line, std::size_t column)                        \
-            : json_exception{messageText, line, column}                        \
-        {                                                                      \
-        }                                                                      \
+            : json_exception{messageText, line, column} {}                     \
         className(const std::string& message, std::size_t line,                \
                   std::size_t column)                                          \
-            : json_exception{messageText ": " + message, line, column}         \
-        {                                                                      \
-        }                                                                      \
+            : json_exception{messageText ": " + message, line, column} {}      \
     };
 
 NATIVE_JSON_EXCEPTION_DECL(expected_end_of_stream, "Expected end of stream")
@@ -99,7 +89,7 @@ NATIVE_JSON_EXCEPTION_DECL(at_least_one_digit_in_exponent,
                            "At least one digit in exponent")
 NATIVE_JSON_EXCEPTION_DECL(unexpected_character,
                            "An unexpected character was found")
-}
-} // namespace native::json
+} // namespace json
+} // namespace native
 
 #endif
