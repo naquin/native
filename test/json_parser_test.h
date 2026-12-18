@@ -80,15 +80,20 @@ bool parse_bool(const std::string& number, bool expected)
     return handler.actual;
 }
 
+struct null_handler : native::json::handler<>
+{
+    void value(std::nullptr_t) {}
+};
+
 void parse_null(const std::string& number)
 {
-    using Handler = numeric_handler<bool>;
-    Handler handler;
+    // numeric_handler<bool> hides handler::value(nullptr_t) and rejects
+    // nullptr under modern C++; use a dedicated null handler instead.
+    null_handler handler;
     std::string str = number;
     auto parser = native::json::detail::make_parser_impl(str.cbegin(),
                                                          str.cend(), handler);
     parser.parse_null();
-    //    return handler.actual;
 }
 
 template <typename T>

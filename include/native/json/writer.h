@@ -26,6 +26,7 @@
 
 #include "native/json/conversion.h"
 
+#include <cstring>
 #include <type_traits>
 
 namespace native

@@ -13,20 +13,20 @@ Compiler that supports C++11.
 Install
 -------
 
-This library is header-only, so just reference the ./include in the include paths for your project.
+This library is header-only, so just reference the ./include in the include paths for your project, or consume the CMake `native::native` INTERFACE target.
 
-Unit Test Dependencies
-----------------------
+Build & test
+------------
 
-- boost >= 1.55.0
+```bash
+cmake --preset debug
+cmake --build --preset debug
+ctest --preset debug
+```
 
-    [Download](http://www.boost.org/) and install for benchmarking.
+GoogleTest is fetched automatically via CMake FetchContent when `NATIVE_BUILD_TESTS` is enabled (default for top-level builds). See `AGENTS.md` for options and layout.
 
-    Lower versions may also work, but are not tested. Use at your own risk.
-
-- googletest (Google C++ Testing Framework)
-
-    [Download](http://code.google.com/p/googletest/) and install to run the unit tests.
+Benchmarks under `benchmarks/` still use Boost.Timer and are not yet wired into CMake.
 
 Docs
 ----

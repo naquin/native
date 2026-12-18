@@ -16,8 +16,6 @@
 
 #include "test.h"
 
-#include "benchmark.h"
-
 #include "native/hash.h"
 
 #include <sstream>

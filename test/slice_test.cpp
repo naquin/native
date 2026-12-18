@@ -32,16 +32,21 @@ TEST(splice_string, constructors)
     string_slice ctor1;
     string_slice ctor3c(ctor2, 1);
     string_slice ctor3a(ctor3c, 1);
-    string_slice ctor3b(ctor2.std_str(), 1);
+    // Keep std::string storage alive for the duration of the slice lifetime.
+    const std::string ctor2_std = ctor2.std_str();
+    string_slice ctor3b(ctor2_std, 1);
     string_slice ctor4a("foobar", 3);
     string_slice ctor4b("foobar", 3);
     string_slice ctor5("foobar");
     string_slice ctor7a(ctor5);
-    string_slice ctor7b(ctor5.std_str());
+    const std::string ctor5_std = ctor5.std_str();
+    string_slice ctor7b(ctor5_std);
     //    String ctor7c((string(ctor5)));
     string_slice ctor8Original("foobar");
     string_slice ctor8(std::move(ctor8Original));
-    string_slice ctor9({'f', 'o', 'o', 'b', 'a', 'r'});
+    // Disambiguate istring vs std::string converting constructors.
+    const std::string ctor9_storage{'f', 'o', 'o', 'b', 'a', 'r'};
+    string_slice ctor9(ctor9_storage);
 
     EXPECT_EQ("", ctor1);
     EXPECT_EQ("aaaaa", ctor2);

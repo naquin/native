@@ -19,9 +19,12 @@
 
 #include "native/hash.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cassert>
 #include <cstdlib>
+#include <cstring>
+#include <string>
 
 namespace native {
 
@@ -251,7 +254,7 @@ struct string_core_base {
         };
 
         value_type head[max_size];
-        size_type _hash;
+        mutable size_type _hash;
 
         inline small_data(size_type length = 0) : _hash{}
         {
@@ -279,7 +282,7 @@ struct string_core_base {
             std::copy(first, last, &head[0]);
         }
 
-        inline size_type hash()
+        inline size_type hash() const
         {
             if (!_hash)
             {

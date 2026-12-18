@@ -245,7 +245,7 @@ template <typename any_type = any, typename Ch>
 any_type parse(const Ch* str, std::size_t length);
 
 template <typename any_type = any, typename Ch, std::size_t Size>
-any parse(const Ch (&str)[Size]);
+any_type parse(const Ch (&str)[Size]);
 
 } // namespace json
 } // namespace native
