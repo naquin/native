@@ -110,6 +110,82 @@ TEST(string, split) { test_string_split<istring>(); }
 
 TEST(string, OStream) { test_string_ostream<istring>(); }
 
+TEST(string, IStream)
+{
+    {
+        std::istringstream input("hello world");
+        istring first;
+        istring second;
+        input >> first >> second;
+        EXPECT_EQ("hello", first);
+        EXPECT_EQ("world", second);
+    }
+
+    {
+        std::istringstream input("alpha");
+        istring s = "overwrite-me";
+        input >> s;
+        EXPECT_EQ("alpha", s);
+    }
+
+    {
+        // Extraction into a long (dynamic) istring replaces prior contents.
+        istring s("this string needs to be longer than small storage");
+        std::istringstream input("tiny");
+        input >> s;
+        EXPECT_EQ("tiny", s);
+    }
+}
+
+TEST(string, move_semantics)
+{
+    // Small string move
+    {
+        istring src("small");
+        istring dst(std::move(src));
+        EXPECT_EQ("small", dst);
+        EXPECT_TRUE(src.empty());
+        src = "again";
+        EXPECT_EQ("again", src);
+    }
+
+    // Static/literal move
+    {
+        istring src = istring::literal("literal-move");
+        istring dst(std::move(src));
+        EXPECT_EQ("literal-move", dst);
+        EXPECT_TRUE(src.empty());
+    }
+
+    // Dynamic (heap) move — ownership transfer, no double-free
+    {
+        istring src("this string needs to be longer than small storage!!");
+        const auto expected = src.std_str();
+        istring copy = src;
+        EXPECT_EQ(expected, copy);
+
+        istring dst(std::move(src));
+        EXPECT_EQ(expected, dst);
+        EXPECT_TRUE(src.empty());
+        EXPECT_EQ(expected, copy);
+
+        istring assigned;
+        assigned = std::move(dst);
+        EXPECT_EQ(expected, assigned);
+        EXPECT_TRUE(dst.empty());
+    }
+
+    // Self-move is a no-op and leaves the object usable.
+    {
+        istring s("self-move-check-long-enough!!");
+        istring& ref = s;
+        s = std::move(ref);
+        EXPECT_EQ("self-move-check-long-enough!!", s);
+        s = "ok";
+        EXPECT_EQ("ok", s);
+    }
+}
+
 TEST(string, static_coversion)
 {
     {

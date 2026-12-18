@@ -1120,3 +1120,39 @@ TEST(hash, fnv1a_64)
 
     EXPECT_EQ(fnv64a(s), "hello, world!"_fnv64a);
 }
+
+TEST(hash, fnv1a_size_t_uses_fnv1a_hasher)
+{
+    const char s[] = "foobar";
+
+    // Convenience overloads must match fnv1a_hasher (not fnv1_hasher).
+    EXPECT_EQ(fnv1a_hasher()(s), fnv1a(s));
+    EXPECT_EQ(fnv1a_hasher()(s, sizeof(s) - 1), fnv1a(s, sizeof(s) - 1));
+    EXPECT_EQ(fnv1a(std::string(s)), fnv1a(s));
+    EXPECT_EQ(fnv1a(s), "foobar"_fnv1a);
+
+    // FNV-1 and FNV-1a differ for typical inputs.
+    EXPECT_NE(fnv1(s), fnv1a(s));
+    EXPECT_EQ(fnv1_hasher()(s), fnv1(s));
+
+#if defined(__LP64__) || defined(_WIN64) || (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 8)
+    EXPECT_EQ(fnv64a(s), fnv1a(s));
+    EXPECT_EQ(fnv64(s), fnv1(s));
+#else
+    EXPECT_EQ(fnv32a(s), static_cast<std::uint32_t>(fnv1a(s)));
+    EXPECT_EQ(fnv32(s), static_cast<std::uint32_t>(fnv1(s)));
+#endif
+
+    // Spot-check against known FNV-1a vectors via size_t helpers.
+    for (std::size_t i = 0; i < 12; ++i)
+    {
+        const auto& vec = fnv1a_64_vector[i];
+        const auto actual64 = fnv64a(vec.test->buf, vec.test->size);
+        EXPECT_EQ(vec.expected, actual64);
+        if (sizeof(std::size_t) == 8)
+        {
+            EXPECT_EQ(static_cast<std::size_t>(vec.expected),
+                      fnv1a(vec.test->buf, vec.test->size));
+        }
+    }
+}

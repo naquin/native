@@ -209,8 +209,8 @@ basic_string_builder<Ch>::basic_string_builder(const basic_string_builder& str,
 
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(const istring_type& str,
-                                               size_type pos, size_type)
-    : _core(str._core)
+                                               size_type pos, size_type n)
+    : _core(str.data() + pos, _substr_length(str, pos, n))
 {
 }
 
@@ -267,7 +267,7 @@ basic_string_builder<Ch>::basic_string_builder(const basic_string_builder& str)
 
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(const istring_type& str)
-    : _core(str._core)
+    : _core(str.data(), str.size())
 {
 }
 
