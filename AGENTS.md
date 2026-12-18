@@ -92,4 +92,4 @@ Only when a released version needs a fix:
 - Keep the library **strictly header-only**; compiled code belongs only in `test/` and `benchmarks/`.
 - Unit tests must build and run with **GoogleTest + the standard library only** (no Boost in `test/`).
 - Benchmarks under `benchmarks/` still depend on Boost.Timer; leave them alone unless migrating them.
-- Match existing style (see `.clang-format`); keep headers self-contained and header-only friendly.
+- Follow **K&R bracing** (opening `{` on the same line as the declaration or control statement). This is configured in `.clang-format` via `BreakBeforeBraces: Attach`. Match the rest of the style there; keep headers self-contained and header-only friendly.
