@@ -21,20 +21,16 @@
 
 #include <cassert>
 #include <cstdint>
-#include <stdexcept>
 #include <limits>
+#include <stdexcept>
 #include <type_traits>
 
-namespace native
-{
-namespace json
-{
-namespace detail
-{
+namespace native {
+namespace json {
+namespace detail {
 
 template <typename T>
-struct number_parse
-{
+struct number_parse {
     using value_type = T;
 
     using numeric_limitis = std::numeric_limits<T>;
@@ -58,31 +54,26 @@ struct number_parse
 
     // Adapted from V8 double-conversion
     template <typename Stream>
-    void to_buffer(Stream& stream)
-    {
+    void to_buffer(Stream& stream) {
         // The longest form of simplified number is: "-<significant
         // digits>.1eXXX\0".
 
         // Exponent will be adjusted if insignificant digits of the integer part
         // or insignificant leading zeros of the fractional part are dropped.
 
-        if (stream.peek() == '-')
-        {
+        if (stream.peek() == '-') {
             sign = true;
             stream.next();
-            if (stream.peek() < '0' || stream.peek() > '9')
-            {
+            if (stream.peek() < '0' || stream.peek() > '9') {
                 throw std::range_error("Expected a digit after minus sign");
             }
         }
 
         const bool leading_zero = stream.peek() == '0';
-        if (leading_zero)
-        {
+        if (leading_zero) {
             stream.next();
 
-            switch (stream.peek())
-            {
+            switch (stream.peek()) {
                 case 'e':
                 case 'E': // exponent
                 case '.': // this is a decimal
@@ -110,16 +101,12 @@ struct number_parse
         }
 
         // Copy significant digits of the integer part (if any) to the buffer.
-        while (stream.peek() >= '0' && stream.peek() <= '9')
-        {
-            if (significant_digits < max_significant_digits)
-            {
+        while (stream.peek() >= '0' && stream.peek() <= '9') {
+            if (significant_digits < max_significant_digits) {
                 assert(length < buffer_size);
                 buffer[length++] = static_cast<char>(stream.peek());
                 ++significant_digits;
-            }
-            else
-            {
+            } else {
                 ++insignificant_digits; // Move the digit into the exponential
                                         // part.
                 nonzero_digit_dropped =
@@ -128,17 +115,15 @@ struct number_parse
             stream.next();
         }
 
-        if (!leading_zero && significant_digits == 0)
-        {
+        if (!leading_zero && significant_digits == 0) {
             throw std::range_error("Expected a digit");
         }
 
-        if (stream.peek() == '.')
-        {
+        if (stream.peek() == '.') {
             stream.next();
 
-            switch (stream.peek()) // check for digit after dot
-            {
+            // check for digit after dot
+            switch (stream.peek()) {
                 case '0':
                 case '1':
                 case '2':
@@ -154,13 +139,11 @@ struct number_parse
                     throw std::range_error("Expected digit after decimal.");
             }
 
-            if (significant_digits == 0)
-            {
+            if (significant_digits == 0) {
                 // Integer part consists of 0 or is absent. Significant digits
                 // start after
                 // leading zeros (if any).
-                while (stream.peek() == '0')
-                {
+                while (stream.peek() == '0') {
                     stream.next();
                     --exponent; // Move this 0 into the exponent.
                 }
@@ -168,17 +151,13 @@ struct number_parse
 
             // There is a fractional part.
             // We don't emit a '.', but adjust the exponent instead.
-            while (stream.peek() >= '0' && stream.peek() <= '9')
-            {
-                if (significant_digits < max_significant_digits)
-                {
+            while (stream.peek() >= '0' && stream.peek() <= '9') {
+                if (significant_digits < max_significant_digits) {
                     assert(length < buffer_size);
                     buffer[length++] = static_cast<char>(stream.peek());
                     ++significant_digits;
                     --exponent;
-                }
-                else
-                {
+                } else {
                     // Ignore insignificant digits in the fractional part.
                     nonzero_digit_dropped =
                         nonzero_digit_dropped || stream.peek() != '0';
@@ -187,8 +166,7 @@ struct number_parse
             }
         }
 
-        if (!leading_zero && exponent == 0 && significant_digits == 0)
-        {
+        if (!leading_zero && exponent == 0 && significant_digits == 0) {
             // If leading_zeros is true then the string contains zeros.
             // If exponent < 0 then string was [+-]\.0*...
             // If significant_digits != 0 the string is not equal to 0.
@@ -197,18 +175,15 @@ struct number_parse
         }
 
         // Parse exponential part.
-        if (stream.peek() == 'e' || stream.peek() == 'E')
-        {
+        if (stream.peek() == 'e' || stream.peek() == 'E') {
             stream.next();
             char sign = '+';
-            if (stream.peek() == '+' || stream.peek() == '-')
-            {
+            if (stream.peek() == '+' || stream.peek() == '-') {
                 sign = static_cast<char>(stream.peek());
                 stream.next();
             }
 
-            if (stream.peek() < '0' || stream.peek() > '9')
-            {
+            if (stream.peek() < '0' || stream.peek() > '9') {
                 throw std::range_error("Expected digit after exponent start");
             }
 
@@ -216,17 +191,13 @@ struct number_parse
             assert(-max_exponent / 2 <= exponent &&
                    exponent <= max_exponent / 2);
             int num = 0;
-            do
-            {
+            do {
                 // Check overflow.
                 int digit = stream.peek() - '0';
                 if (num >= max_exponent / 10 &&
-                    !(num == max_exponent / 10 && digit <= max_exponent % 10))
-                {
+                    !(num == max_exponent / 10 && digit <= max_exponent % 10)) {
                     num = max_exponent;
-                }
-                else
-                {
+                } else {
                     num = num * 10 + digit;
                 }
                 stream.next();
@@ -237,8 +208,7 @@ struct number_parse
 
         exponent += insignificant_digits;
 
-        if (nonzero_digit_dropped)
-        {
+        if (nonzero_digit_dropped) {
             buffer[length++] = '1';
             exponent--;
         }

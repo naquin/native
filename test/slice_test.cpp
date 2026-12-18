@@ -14,8 +14,8 @@
 // limitations under the License.
 //
 
-#include "test.h"
 #include "string_test.h"
+#include "test.h"
 
 #include "native/istring.h"
 
@@ -25,8 +25,7 @@ using namespace native;
 
 TEST(splice_string, compare) { test_string_compare<string_slice>(); }
 
-TEST(splice_string, constructors)
-{
+TEST(splice_string, constructors) {
     istring ctor2(5, 'a');
 
     string_slice ctor1;
@@ -69,8 +68,7 @@ TEST(splice_string, constructors)
     EXPECT_EQ(ctor2, ctor7c);
 }
 
-TEST(splice_string, assignment_operators)
-{
+TEST(splice_string, assignment_operators) {
     test_string_assignment_operators<string_slice>();
 
     string_slice slice_expected("lions");
@@ -80,8 +78,7 @@ TEST(splice_string, assignment_operators)
 
 TEST(splice_string, iterators) { test_string_iterators<string_slice>(); }
 
-TEST(splice_string, attributes)
-{
+TEST(splice_string, attributes) {
     test_string_attributes<string_slice>();
     istring s("foobar");
     EXPECT_EQ(0, strcmp("foobar", s.c_str()));
@@ -91,20 +88,17 @@ TEST(splice_string, find) { test_string_find<string_slice>(); }
 
 TEST(splice_string, rfind) { test_string_rfind<string_slice>(); }
 
-TEST(splice_string, find_first_of)
-{
+TEST(splice_string, find_first_of) {
     test_string_find_first_of<string_slice>();
 }
 
 TEST(splice_string, find_last_of) { test_string_find_last_of<string_slice>(); }
 
-TEST(splice_string, find_first_not_of)
-{
+TEST(splice_string, find_first_not_of) {
     test_string_find_first_not_of<string_slice>();
 }
 
-TEST(splice_string, find_last_not_of)
-{
+TEST(splice_string, find_last_not_of) {
     test_string_find_last_not_of<string_slice>();
 }
 
@@ -112,8 +106,7 @@ TEST(splice_string, split) { test_string_split<string_slice>(); }
 
 TEST(splice_string, ostream) { test_string_ostream<string_slice>(); }
 
-TEST(splice_string, no_istream_extraction)
-{
+TEST(splice_string, no_istream_extraction) {
     // string_slice is a non-owning view: stream extraction is intentionally
     // not provided. Insertion into an ostream still works.
     const istring owned("slice-stream");

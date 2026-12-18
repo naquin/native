@@ -23,8 +23,8 @@
 #include "native/json/handler.h"
 #include "native/json/input_streams.h"
 
-#include "native/json/detail/real.h"
 #include "native/json/detail/integers.h"
+#include "native/json/detail/real.h"
 
 #include "native/utf.h"
 
@@ -36,12 +36,9 @@
 #include <memory>
 #include <vector>
 
-namespace native
-{
-namespace json
-{
-namespace detail
-{
+namespace native {
+namespace json {
+namespace detail {
 
 // clang-format off
 static constexpr char escape[256] = {
@@ -66,37 +63,31 @@ static constexpr char escape[256] = {
 
 template <typename T>
 typename std::enable_if<sizeof(T) == 1, bool>::type
-is_escape_character(const T ch)
-{
+is_escape_character(const T ch) {
     return escape[static_cast<unsigned char>(ch)];
 }
 
 template <typename T>
 typename std::enable_if<sizeof(T) != 1, bool>::type
-is_escape_character(const T ch)
-{
+is_escape_character(const T ch) {
     return ch < 256 && escape[static_cast<unsigned char>(ch)];
 }
 
 template <typename SourceEncoding, typename TargetEncoding>
-struct codepoint_converter
-{
+struct codepoint_converter {
     // Take one Unicode codepoint from source encoding, convert it to target
     // encoding and put it to the output stream.
     template <typename OStream, typename IStream>
-    inline static void convert_next(IStream& source, OStream& destination)
-    {
+    inline static void convert_next(IStream& source, OStream& destination) {
         TargetEncoding::encode(destination, SourceEncoding::decode(source));
     }
 };
 
 // no need to convert the same encoding
 template <typename Encoding>
-struct codepoint_converter<Encoding, Encoding>
-{
+struct codepoint_converter<Encoding, Encoding> {
     template <typename OStream, typename IStream>
-    inline static void convert_next(IStream& source, OStream& destination)
-    {
+    inline static void convert_next(IStream& source, OStream& destination) {
         destination.put(source.get());
     }
 };
@@ -111,8 +102,7 @@ template <typename Stream, typename Handler,
               typename encoding<typename Handler::char_type>::type,
           typename TargetEncoding = SourceEncoding,
           std::size_t InitalBufferSize = 1024>
-class parser_impl
-{
+class parser_impl {
 public:
     using stream_type = Stream;
     using handler_type = Handler;
@@ -125,18 +115,15 @@ public:
     parser_impl(stream_type&& stream, handler_type& handler)
         : stream(std::move(stream))
         , handler(handler)
-        , expected_type(type_unknown)
-    {
+        , expected_type(type_unknown) {
         key_buffer.reserve(InitalBufferSize);
         string_buffer.reserve(InitalBufferSize);
     }
 
     // parse the first object or array without checking for trailing characters
-    void parse()
-    {
+    void parse() {
         ignore_whitespace();
-        switch (stream.peek())
-        {
+        switch (stream.peek()) {
             case '{':
                 parse_object();
                 break;
@@ -149,23 +136,18 @@ public:
     }
 
     // parse the whole stream and check for junk at the end
-    void parse_whole()
-    {
+    void parse_whole() {
         parse();
 
         ignore_whitespace();
-        if (!stream.eof())
-        {
+        if (!stream.eof()) {
             throw expected_end_of_stream(stream.line(), stream.column());
         }
     }
 
-    void ignore_whitespace()
-    {
-        for (;; stream.next())
-        {
-            switch (stream.peek())
-            {
+    void ignore_whitespace() {
+        for (;; stream.next()) {
+            switch (stream.peek()) {
                 case '\n':
                     stream.increment_line();
                 case ' ':
@@ -178,29 +160,26 @@ public:
         }
     }
 
-    void parse_object()
-    {
+    void parse_object() {
         assert(stream.peek() == '{');
         stream.next();
         handler.start_object();
 
         ignore_whitespace();
 
-        if (stream.peek() == '}') // check for empty object
-        {
+        // check for empty object
+        if (stream.peek() == '}') {
             stream.next();
             handler.end_object();
             return;
         }
 
-        for (;;)
-        {
+        for (;;) {
             parse_key();
             parse_value();
             ignore_whitespace();
 
-            switch (stream.get())
-            {
+            switch (stream.get()) {
                 case ',':
                     ignore_whitespace();
                     break;
@@ -215,26 +194,22 @@ public:
         }
     }
 
-    void parse_array()
-    {
+    void parse_array() {
         assert(stream.peek() == '[');
         stream.next();
         expected_type = handler.start_array();
         ignore_whitespace();
-        if (stream.peek() == ']')
-        {
+        if (stream.peek() == ']') {
             handler.end_array();
             stream.next();
             return;
         }
 
-        for (;;)
-        {
+        for (;;) {
             parse_value();
             ignore_whitespace();
 
-            switch (stream.get())
-            {
+            switch (stream.get()) {
                 case ',':
                     ignore_whitespace();
                     break;
@@ -248,58 +223,43 @@ public:
         }
     }
 
-    void parse_null()
-    {
+    void parse_null() {
         stream.next();
-        if (stream.get() == 'u' && stream.get() == 'l' && stream.get() == 'l')
-        {
+        if (stream.get() == 'u' && stream.get() == 'l' && stream.get() == 'l') {
             handler.value(nullptr);
-        }
-        else
-        {
+        } else {
             throw expected_null_value(stream.line(), stream.column());
         }
     }
 
-    void parse_true()
-    {
+    void parse_true() {
         stream.next();
-        if (stream.get() == 'r' && stream.get() == 'u' && stream.get() == 'e')
-        {
+        if (stream.get() == 'r' && stream.get() == 'u' && stream.get() == 'e') {
             handler.value(true);
-        }
-        else
-        {
+        } else {
             throw expected_true_value(stream.line(), stream.column());
         }
     }
 
-    void parse_false()
-    {
+    void parse_false() {
         stream.next();
         if (stream.get() == 'a' && stream.get() == 'l' && stream.get() == 's' &&
-            stream.get() == 'e')
-        {
+            stream.get() == 'e') {
             handler.value(false);
-        }
-        else
-        {
+        } else {
             throw expected_false_value(stream.line(), stream.column());
         }
     }
 
-    std::uint32_t parse_hex4()
-    {
+    std::uint32_t parse_hex4() {
         std::uint32_t codepoint = 0;
-        for (std::uint32_t i = 0; i < 4; ++i)
-        {
+        for (std::uint32_t i = 0; i < 4; ++i) {
             auto ch = stream.get();
 
             codepoint <<= 4;
             codepoint += ch;
 
-            switch (ch)
-            {
+            switch (ch) {
                 case '0':
                 case '1':
                 case '2':
@@ -336,44 +296,35 @@ public:
         return codepoint;
     }
 
-    void parse_string_impl(buffer_type& buffer)
-    {
+    void parse_string_impl(buffer_type& buffer) {
         buffer.clear();
         ::native::detail::container_ostream<buffer_type> buffer_stream{buffer};
-        if (stream.peek() != '"')
-        {
+        if (stream.peek() != '"') {
             throw missing_start_quote(stream.line(), stream.column());
         }
         stream.next(); // skip '"'
 
-        for (;;)
-        {
+        for (;;) {
             const char_type ch = stream.peek();
 
-            if (ch == '\\') // escape character
-            {
+            // escape character
+            if (ch == '\\') {
                 stream.next();
 
                 const char_type escaped_ch = stream.get();
-                if (is_escape_character(escaped_ch))
-                {
+                if (is_escape_character(escaped_ch)) {
                     buffer.push_back(
                         escape[static_cast<unsigned char>(escaped_ch)]);
-                }
-                else if (escaped_ch == 'u') // unicode
-                {
+                } else if (escaped_ch == 'u') { // unicode
                     std::uint32_t codepoint = parse_hex4();
-                    if (codepoint >= 0xd800 && codepoint <= 0xdbff)
-                    {
+                    if (codepoint >= 0xd800 && codepoint <= 0xdbff) {
                         // handle utf-16 surrogate pair
-                        if (stream.get() != '\\' || stream.get() != 'u')
-                        {
+                        if (stream.get() != '\\' || stream.get() != 'u') {
                             throw missing_second_in_surrogate_pair(
                                 stream.line(), stream.column());
                         }
                         std::uint32_t codepoint2 = parse_hex4();
-                        if (codepoint2 < 0xdc00 || codepoint2 > 0xdfff)
-                        {
+                        if (codepoint2 < 0xdc00 || codepoint2 > 0xdfff) {
                             throw invalid_second_in_surrogate_pair(
                                 stream.line(), stream.column());
                         }
@@ -381,49 +332,34 @@ public:
                                      (codepoint2 - 0xdc00)) +
                                     0x10000;
                     }
-                    try
-                    {
+                    try {
                         target_encoding_type::encode(buffer_stream, codepoint);
-                    }
-                    catch (const std::runtime_error& e)
-                    {
+                    } catch (const std::runtime_error& e) {
                         throw invalid_encoding(e.what(), stream.line(),
                                                stream.column());
                     }
-                }
-                else
-                {
+                } else {
                     throw unknown_escape_character(stream.line(),
                                                    stream.column());
                 }
-            }
-            else if (ch == '"')
-            {
+            } else if (ch == '"') {
                 stream.next();
                 buffer.push_back(0);
                 return;
-            }
-            else if (stream.eof()) // reached the end
-            {
+            } else if (stream.eof()) { // reached the end
                 throw missing_end_quote(stream.line(), stream.column());
             }
             // RFC 4627: unescaped = %x20-21 / %x23-5B / %x5D-10FFFF
-            else if (static_cast<std::uint32_t>(ch) < 0x20)
-            {
+            else if (static_cast<std::uint32_t>(ch) < 0x20) {
                 throw incorrect_unescaped_character(stream.line(),
                                                     stream.column());
-            }
-            else
-            {
-                try
-                {
+            } else {
+                try {
                     codepoint_converter<
                         source_encoding_type,
                         target_encoding_type>::convert_next(stream,
                                                             buffer_stream);
-                }
-                catch (const std::runtime_error& e)
-                {
+                } catch (const std::runtime_error& e) {
                     throw invalid_encoding(e.what(), stream.line(),
                                            stream.column());
                 }
@@ -431,19 +367,17 @@ public:
         }
     }
 
-    void parse_string()
-    {
+    void parse_string() {
         parse_string_impl(string_buffer);
         handler.value(&string_buffer[0], string_buffer.size() - 1);
     }
 
-    void parse_key()
-    {
+    void parse_key() {
         parse_string_impl(key_buffer);
 
         ignore_whitespace();
-        if (stream.get() != ':') // check for colon after key
-        {
+        // check for colon after key
+        if (stream.get() != ':') {
             throw expected_colon_after_key(stream.line(), stream.column());
         }
         ignore_whitespace();
@@ -451,11 +385,9 @@ public:
         expected_type = handler.key(&key_buffer[0], key_buffer.size() - 1);
     }
 
-    void parse_number()
-    {
+    void parse_number() {
         // first check to see if there is an expected type...
-        switch (expected_type)
-        {
+        switch (expected_type) {
             case type_short:
                 parse_integer<short>();
                 return;
@@ -504,15 +436,11 @@ public:
         attribs.to_buffer(stream);
 
         // if type is not expected, convert based off of best guess
-        if (attribs.is_real())
-        {
+        if (attribs.is_real()) {
             double number = string_to_real(attribs);
             handler.value(number);
-        }
-        else if (attribs.sign) // negative
-        {
-            switch (attribs.length)
-            {
+        } else if (attribs.sign) { // negative
+            switch (attribs.length) {
                 case 0:
                 case 1:
                 case 2:
@@ -539,24 +467,19 @@ public:
                 case 17:
                 case 18: // std::numeric_limits<std::int64_t>::digits10:
                 case 19: // 2 to grow on
-                case 20:
-                {
+                case 20: {
                     const auto number =
                         detail::string_to_integer<std::int64_t>(attribs);
                     handler.value(number);
                     break;
                 }
-                default:
-                {
+                default: {
                     throw number_too_big_for_expected_type(stream.line(),
                                                            stream.column());
                 }
             }
-        }
-        else // non-negative unsigned
-        {
-            switch (attribs.length)
-            {
+        } else { // non-negative unsigned
+            switch (attribs.length) {
                 case 0:
                 case 1:
                 case 2:
@@ -598,8 +521,7 @@ public:
     }
 
     template <typename T>
-    void parse_real()
-    {
+    void parse_real() {
         detail::number_parse<T> attribs;
         attribs.to_buffer(stream);
         T number = string_to_real(attribs);
@@ -607,24 +529,21 @@ public:
     }
 
     template <typename T>
-    inline typename std::enable_if<std::numeric_limits<T>::is_signed,
-                                   void>::type
-    parse_integer()
-    {
+    inline
+        typename std::enable_if<std::numeric_limits<T>::is_signed, void>::type
+        parse_integer() {
         detail::number_parse<T> attribs;
         attribs.to_buffer(stream);
         handler.value(detail::string_to_integer<T>(attribs));
     }
 
     template <typename T>
-    inline typename std::enable_if<!std::numeric_limits<T>::is_signed,
-                                   void>::type
-    parse_integer()
-    {
+    inline
+        typename std::enable_if<!std::numeric_limits<T>::is_signed, void>::type
+        parse_integer() {
         detail::number_parse<T> attribs;
         attribs.to_buffer(stream);
-        if (attribs.sign)
-        {
+        if (attribs.sign) {
             throw unexpected_signed_value(stream.line(), stream.column());
         }
 
@@ -632,10 +551,8 @@ public:
         handler.value(detail::string_to_integer<T>(attribs));
     }
 
-    void parse_value()
-    {
-        switch (stream.peek())
-        {
+    void parse_value() {
+        switch (stream.peek()) {
             case 'n':
                 parse_null();
                 break;
@@ -671,8 +588,7 @@ template <typename Handler, typename Iterator>
 parser_impl<iterator_stream<Iterator>, Handler,
             typename encoding<typename Handler::char_type>::type,
             typename encoding<typename Handler::char_type>::type>
-make_parser_impl(Iterator first, Iterator last, Handler& handler)
-{
+make_parser_impl(Iterator first, Iterator last, Handler& handler) {
     using iterator_type = Iterator;
     using stream_type = iterator_stream<iterator_type>;
     using source_encoding =
@@ -688,8 +604,7 @@ template <typename Handler, typename Stream>
 parser_impl<Stream, Handler,
             typename encoding<typename Handler::char_type>::type,
             typename encoding<typename Handler::char_type>::type>
-make_parser_impl(Stream&& stream, Handler& handler)
-{
+make_parser_impl(Stream&& stream, Handler& handler) {
     using stream_type = Stream;
     using source_encoding =
         typename encoding<typename Handler::char_type>::type;
@@ -704,8 +619,7 @@ std::shared_ptr<
     parser_impl<iterator_stream<Iterator>, Handler,
                 typename encoding<typename Handler::char_type>::type,
                 typename encoding<typename Handler::char_type>::type>>
-make_shared_parser_impl(Iterator first, Iterator last, Handler& handler)
-{
+make_shared_parser_impl(Iterator first, Iterator last, Handler& handler) {
     using iterator_type = Iterator;
     using stream_type = iterator_stream<iterator_type>;
     using source_encoding =

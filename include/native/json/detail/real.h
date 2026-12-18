@@ -23,20 +23,16 @@
 
 #include "native/detail/double-conversion/strtod.h"
 
-namespace native
-{
-namespace json
-{
-namespace detail
-{
+namespace native {
+namespace json {
+namespace detail {
 
 template <typename T>
 T string_to_real(const number_parse<T>& attribs);
 
 template <>
 inline long double
-string_to_real<long double>(const number_parse<long double>& attribs)
-{
+string_to_real<long double>(const number_parse<long double>& attribs) {
     using namespace double_conversion;
     double converted = Strtod(
         Vector<const char>(attribs.buffer, attribs.length), attribs.exponent);
@@ -44,8 +40,7 @@ string_to_real<long double>(const number_parse<long double>& attribs)
 }
 
 template <>
-inline double string_to_real<double>(const number_parse<double>& attribs)
-{
+inline double string_to_real<double>(const number_parse<double>& attribs) {
     using namespace double_conversion;
     double converted = Strtod(
         Vector<const char>(attribs.buffer, attribs.length), attribs.exponent);
@@ -53,8 +48,7 @@ inline double string_to_real<double>(const number_parse<double>& attribs)
 }
 
 template <>
-inline float string_to_real<float>(const number_parse<float>& attribs)
-{
+inline float string_to_real<float>(const number_parse<float>& attribs) {
     using namespace double_conversion;
     float converted = Strtof(Vector<const char>(attribs.buffer, attribs.length),
                              attribs.exponent);

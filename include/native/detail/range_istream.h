@@ -22,14 +22,11 @@
 #include <cstddef>
 #include <type_traits>
 
-namespace native
-{
-namespace detail
-{
+namespace native {
+namespace detail {
 
 template <typename Iterator>
-class range_istream
-{
+class range_istream {
 public:
     using iterator_type = Iterator;
     using char_type = typename std::remove_cv<
@@ -38,12 +35,9 @@ public:
     range_istream(iterator_type first, iterator_type last)
         : _head{first}
         , _first{first}
-        , _last{last}
-    {
-    }
+        , _last{last} {}
 
-    inline std::size_t tellg() const
-    {
+    inline std::size_t tellg() const {
         return static_cast<std::size_t>(_first - _head);
     }
 
@@ -60,23 +54,18 @@ public:
     inline bool operator!() const { return _first == _last; }
 
     // Safe at end-of-range for MSVC Debug iterator checking.
-    inline char_type peek() const
-    {
+    inline char_type peek() const {
         return (_first == _last) ? char_type{} : *_first;
     }
 
-    inline void next()
-    {
-        if (_first != _last)
-        {
+    inline void next() {
+        if (_first != _last) {
             ++_first;
         }
     }
 
-    inline char_type get()
-    {
-        if (_first == _last)
-        {
+    inline char_type get() {
+        if (_first == _last) {
             return char_type{};
         }
         const auto ch = *_first;

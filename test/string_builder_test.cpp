@@ -14,8 +14,8 @@
 // limitations under the License.
 //
 
-#include "test.h"
 #include "string_test.h"
+#include "test.h"
 
 #include "native/istring.h"
 #include "native/string_builder.h"
@@ -27,11 +27,10 @@ using namespace native;
 using std::to_string;
 
 template <typename StringBuilder>
-void test_append()
-{
+void test_append() {
     StringBuilder sb;
     EXPECT_EQ("", sb.slice());
-    
+
     sb << "foo";
     EXPECT_EQ("foo", sb.slice());
 
@@ -41,16 +40,17 @@ void test_append()
     sb.clear();
     sb << "abcdefghijklmnopqrstuvwxyz";
     EXPECT_EQ("abcdefghijklmnopqrstuvwxyz", sb.slice());
-    
+
     sb << "0123456789";
     sb << "0123456789";
     sb << "0123456789";
-    EXPECT_EQ("abcdefghijklmnopqrstuvwxyz012345678901234567890123456789", sb.slice());
+    EXPECT_EQ("abcdefghijklmnopqrstuvwxyz012345678901234567890123456789",
+              sb.slice());
 
     sb.clear();
     sb << "abcdefghijklmnopqrstuvwxyz";
     EXPECT_EQ("abcdefghijklmnopqrstuvwxyz", sb.slice());
-    
+
     sb.clear();
     sb << 4294967296u;
     EXPECT_EQ("4294967296", sb.slice());
@@ -62,11 +62,11 @@ void test_append()
     sb.clear();
     sb << -32767;
     EXPECT_EQ("-32767", sb.slice());
-    
+
     sb.clear();
     sb << -2147483647;
     EXPECT_EQ("-2147483647", sb.slice());
-    
+
     sb.clear();
     sb << -9223372036854775807;
     EXPECT_EQ("-9223372036854775807", sb.slice());
@@ -86,31 +86,28 @@ void test_append()
     istring move_it(std::move(sb));
     EXPECT_EQ("foobar", move_it);
 
-    auto syntax = (string_builder() << "The" << " quick" << " brown" << " fox" << " jumps" << " over" << " the" << " lazy" << " dog").str();
+    auto syntax =
+        (string_builder() << "The" << " quick" << " brown" << " fox" << " jumps"
+                          << " over" << " the" << " lazy" << " dog")
+            .str();
     EXPECT_EQ("The quick brown fox jumps over the lazy dog", syntax);
 }
 
-TEST(StringBuilder, Append)
-{
-    test_append<string_builder>();
-}
+TEST(StringBuilder, Append) { test_append<string_builder>(); }
 
-TEST(StringBuilder, str)
-{
+TEST(StringBuilder, str) {
     string_builder sb;
     sb << "foo";
     sb << "bar";
-    
+
     auto s = sb.str();
     EXPECT_EQ("foobar", s);
     EXPECT_EQ("", sb.slice());
 }
 
-TEST(StringBuilder, copy)
-{
+TEST(StringBuilder, copy) {
     string_builder original;
-    original << "copy-me-"
-             << "and-make-this-long-enough-for-dynamic-storage";
+    original << "copy-me-" << "and-make-this-long-enough-for-dynamic-storage";
 
     string_builder copied(original);
     EXPECT_EQ(original.slice(), copied.slice());

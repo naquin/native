@@ -22,15 +22,12 @@
 #include <type_traits>
 #include <utility>
 
-namespace native
-{
-namespace json
-{
+namespace native {
+namespace json {
 
 // input_stream interface
 template <typename Ch>
-class input_stream
-{
+class input_stream {
 public:
     using char_type = Ch;
 
@@ -60,8 +57,7 @@ public:
 };
 
 template <typename Iterator>
-class iterator_stream
-{
+class iterator_stream {
 public:
     using iterator_type = Iterator;
     using char_type = typename std::remove_cv<
@@ -72,19 +68,15 @@ public:
         , _first(first)
         , _last(last)
         , _line(1)
-        , _col_start(first)
-    {
-    }
+        , _col_start(first) {}
 
     inline std::size_t line() const { return _line; }
 
-    inline std::size_t column() const
-    {
+    inline std::size_t column() const {
         return static_cast<std::size_t>(_first - _col_start);
     }
 
-    inline std::size_t position() const
-    {
+    inline std::size_t position() const {
         return static_cast<std::size_t>(_first - _head);
     }
 
@@ -92,23 +84,16 @@ public:
 
     // Safe at end-of-range: MSVC Debug iterator checks forbid dereferencing
     // end(), while JSON parsing frequently peeks after the last character.
-    inline char_type peek() const
-    {
-        return eof() ? char_type{} : *_first;
-    }
+    inline char_type peek() const { return eof() ? char_type{} : *_first; }
 
-    inline void next()
-    {
-        if (!eof())
-        {
+    inline void next() {
+        if (!eof()) {
             ++_first;
         }
     }
 
-    inline char_type get()
-    {
-        if (eof())
-        {
+    inline char_type get() {
+        if (eof()) {
             return char_type{};
         }
         const auto ch = *_first;
@@ -116,8 +101,7 @@ public:
         return ch;
     }
 
-    inline void increment_line()
-    {
+    inline void increment_line() {
         ++_line;
         _col_start = _first;
     }
@@ -131,8 +115,7 @@ private:
 };
 
 template <typename IStream>
-class istream_stream
-{
+class istream_stream {
 public:
     using istream_type = IStream;
     using char_type = typename istream_type::char_type;
@@ -142,9 +125,7 @@ public:
         : _istr(istr)
         , _line()
         , _current(istr.get())
-        , _col_start()
-    {
-    }
+        , _col_start() {}
 
     inline std::size_t line() const { return _line; }
 
@@ -156,15 +137,13 @@ public:
 
     inline void next() { _current = _istr.get(); }
 
-    inline char_type get()
-    {
+    inline char_type get() {
         const auto ch = peek();
         next();
         return ch;
     }
 
-    inline void increment_line()
-    {
+    inline void increment_line() {
         ++_line;
         _col_start = _istr.tellg();
     }
@@ -178,17 +157,15 @@ private:
 
 template <typename Iterator>
 iterator_stream<Iterator> make_parser_range_iterator(Iterator first,
-                                                     Iterator last)
-{
+                                                     Iterator last) {
     return std::move(iterator_stream<Iterator>(first, last));
 }
 
 template <typename IStream>
-istream_stream<IStream> make_parser_range_string(IStream& istr)
-{
+istream_stream<IStream> make_parser_range_string(IStream& istr) {
     return std::move(istream_stream<IStream>(istr));
 }
-}
-} // namespace native::json
+} // namespace json
+} // namespace native
 
 #endif

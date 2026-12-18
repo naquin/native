@@ -25,9 +25,6 @@
 #define NATIVE_UNREACHABLE() ((void)0)
 #endif
 
-namespace native
-{
-
-} // namespace native
+namespace native {} // namespace native
 
 #endif

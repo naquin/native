@@ -24,26 +24,21 @@
 #include <sstream>
 
 template <typename T>
-struct numeric_handler : native::json::handler<>
-{
+struct numeric_handler : native::json::handler<> {
     using value_type = T;
 
     numeric_handler()
-        : actual()
-    {
-    }
+        : actual() {}
     void value(T val) { actual = val; }
 
     T actual;
 };
 
 template <typename Ch = char>
-struct string_handler : native::json::handler<Ch>
-{
+struct string_handler : native::json::handler<Ch> {
     using char_type = Ch;
 
-    void value(const char_type* val, std::size_t length)
-    {
+    void value(const char_type* val, std::size_t length) {
         actual.assign(val, length);
     }
 
@@ -51,8 +46,7 @@ struct string_handler : native::json::handler<Ch>
 };
 
 template <typename T>
-T parse_integer(const std::string& number)
-{
+T parse_integer(const std::string& number) {
     using Handler = numeric_handler<T>;
     Handler handler;
     std::string str = number;
@@ -62,31 +56,25 @@ T parse_integer(const std::string& number)
     return handler.actual;
 };
 
-bool parse_bool(const std::string& number, bool expected)
-{
+bool parse_bool(const std::string& number, bool expected) {
     using Handler = numeric_handler<bool>;
     Handler handler;
     std::string str = number;
     auto parser = native::json::detail::make_parser_impl(str.cbegin(),
                                                          str.cend(), handler);
-    if (expected)
-    {
+    if (expected) {
         parser.parse_true();
-    }
-    else
-    {
+    } else {
         parser.parse_false();
     }
     return handler.actual;
 }
 
-struct null_handler : native::json::handler<>
-{
+struct null_handler : native::json::handler<> {
     void value(std::nullptr_t) {}
 };
 
-void parse_null(const std::string& number)
-{
+void parse_null(const std::string& number) {
     // numeric_handler<bool> hides handler::value(nullptr_t) and rejects
     // nullptr under modern C++; use a dedicated null handler instead.
     null_handler handler;
@@ -97,8 +85,7 @@ void parse_null(const std::string& number)
 }
 
 template <typename T>
-T parse_real(const std::string& number)
-{
+T parse_real(const std::string& number) {
     using Handler = numeric_handler<T>;
     Handler handler;
     std::string str = number;
@@ -109,8 +96,7 @@ T parse_real(const std::string& number)
 };
 
 template <typename T>
-void test_integer_limits()
-{
+void test_integer_limits() {
     const auto max = std::numeric_limits<T>::max();
     const auto min = std::numeric_limits<T>::min();
     // put dummy bracket at the end to protect against eof
@@ -119,8 +105,7 @@ void test_integer_limits()
 }
 
 template <typename Ch>
-std::basic_string<Ch> parse_string(const std::basic_string<Ch>& str)
-{
+std::basic_string<Ch> parse_string(const std::basic_string<Ch>& str) {
     using Encoding = typename native::encoding<Ch>::type;
     using Handler = string_handler<Ch>;
     Handler handler;
@@ -131,14 +116,12 @@ std::basic_string<Ch> parse_string(const std::basic_string<Ch>& str)
 }
 
 template <typename Ch, std::size_t Size>
-std::basic_string<Ch> parse_string(const Ch (&str)[Size])
-{
+std::basic_string<Ch> parse_string(const Ch (&str)[Size]) {
     return parse_string(std::basic_string<Ch>(str, Size - 1));
 }
 
 template <typename Ch>
-void parse_any(const std::basic_string<Ch>& str)
-{
+void parse_any(const std::basic_string<Ch>& str) {
     using Encoding = typename native::encoding<Ch>::type;
     using Handler = native::json::handler<Ch>;
     Handler handler;
@@ -148,15 +131,13 @@ void parse_any(const std::basic_string<Ch>& str)
 }
 
 template <typename Ch, std::size_t Size>
-void parse_any(const Ch (&str)[Size])
-{
+void parse_any(const Ch (&str)[Size]) {
     return parse_any(std::basic_string<Ch>(str, Size - 1));
 }
 
 template <typename T, typename Encoding = native::utf8>
 struct numeric_array_handler
-    : native::json::handler<typename Encoding::char_type>
-{
+    : native::json::handler<typename Encoding::char_type> {
     using base_type = native::json::handler<typename Encoding::char_type>;
     using encoding_type = Encoding;
     using char_type = typename encoding_type::char_type;
@@ -164,18 +145,14 @@ struct numeric_array_handler
     numeric_array_handler()
         : start_count()
         , end_count()
-        , actual()
-    {
-    }
+        , actual() {}
 
-    native::json::data_type start_array()
-    {
+    native::json::data_type start_array() {
         ++start_count;
         return native::json::type_mapper<T>::value;
     }
 
-    native::json::data_type key(const char_type* key, std::size_t length)
-    {
+    native::json::data_type key(const char_type* key, std::size_t length) {
         return native::json::type_mapper<T>::value;
     }
 
@@ -190,8 +167,7 @@ struct numeric_array_handler
 };
 
 template <typename T, std::size_t Size, typename Ch>
-std::vector<T> parse_array(const Ch (&raw_str)[Size])
-{
+std::vector<T> parse_array(const Ch (&raw_str)[Size]) {
     using Encoding = typename native::encoding<Ch>::type;
     using Handler = numeric_array_handler<T, Encoding>;
     std::string str(raw_str, Size - 1);
@@ -203,8 +179,7 @@ std::vector<T> parse_array(const Ch (&raw_str)[Size])
 }
 
 template <typename Ch>
-struct object_handler : native::json::handler<Ch>
-{
+struct object_handler : native::json::handler<Ch> {
     using char_type = Ch;
     using base_type = native::json::handler<char_type>;
     using string_type = std::basic_string<char_type>;
@@ -212,19 +187,15 @@ struct object_handler : native::json::handler<Ch>
     object_handler()
         : start_count()
         , end_count()
-        , step()
-    {
-    }
+        , step() {}
 
     void start_object() { ++start_count; }
 
     native::json::data_type start_array() { return native::json::type_int; }
 
-    native::json::data_type key(const char_type* key, std::size_t length)
-    {
+    native::json::data_type key(const char_type* key, std::size_t length) {
         key_actual.push_back(key);
-        switch (key[0])
-        {
+        switch (key[0]) {
             case 'a':
             case 'i':
                 return native::json::type_int;
@@ -237,86 +208,72 @@ struct object_handler : native::json::handler<Ch>
 
     using base_type::value;
 
-    void value(std::nullptr_t)
-    {
+    void value(std::nullptr_t) {
         ++step;
         nulls.emplace_back(step);
     }
 
-    void value(bool val)
-    {
+    void value(bool val) {
         ++step;
         bools.emplace_back(step, val);
     }
 
-    void value(short val)
-    {
+    void value(short val) {
         ++step;
         shorts.emplace_back(step, val);
     }
 
-    void value(unsigned short val)
-    {
+    void value(unsigned short val) {
         ++step;
         ushorts.emplace_back(step, val);
     }
 
-    void value(int val)
-    {
+    void value(int val) {
         ++step;
         ints.emplace_back(step, val);
     }
 
-    void value(long val)
-    {
+    void value(long val) {
         ++step;
         longs.emplace_back(step, val);
     }
 
-    void value(long long val)
-    {
+    void value(long long val) {
         ++step;
         long_longs.emplace_back(step, val);
     }
 
-    void value(unsigned val)
-    {
+    void value(unsigned val) {
         ++step;
         uints.emplace_back(step, val);
     }
 
-    void value(unsigned long val)
-    {
+    void value(unsigned long val) {
         ++step;
         ulongs.emplace_back(step, val);
     }
 
-    void value(unsigned long long val)
-    {
+    void value(unsigned long long val) {
         ++step;
         ulong_longs.emplace_back(step, val);
     }
 
-    void value(float val)
-    {
+    void value(float val) {
         ++step;
         floats.emplace_back(step, val);
     }
 
-    void value(double val)
-    {
+    void value(double val) {
         ++step;
         doubles.emplace_back(step, val);
     }
 
-    void value(long double val)
-    {
+    void value(long double val) {
         ++step;
         long_doubles.emplace_back(step, val);
     }
 
-    void value(const char_type* val, std::size_t length)
-    {
+    void value(const char_type* val, std::size_t length) {
         ++step;
         strings.emplace_back(step, string_type(val, length));
     }
@@ -340,8 +297,7 @@ struct object_handler : native::json::handler<Ch>
 };
 
 template <typename Ch>
-object_handler<Ch> parse_object(const std::basic_string<Ch>& str)
-{
+object_handler<Ch> parse_object(const std::basic_string<Ch>& str) {
     using Handler = object_handler<Ch>;
     Handler handler;
     auto parser = native::json::detail::make_parser_impl(str.cbegin(),
@@ -351,8 +307,7 @@ object_handler<Ch> parse_object(const std::basic_string<Ch>& str)
 }
 
 template <typename Ch>
-object_handler<Ch> parse_object(const Ch* str)
-{
+object_handler<Ch> parse_object(const Ch* str) {
     return parse_object(std::basic_string<Ch>(str));
 }
 

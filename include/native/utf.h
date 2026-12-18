@@ -22,8 +22,7 @@
 #include <cstdint>
 #include <stdexcept>
 
-namespace native
-{
+namespace native {
 
 // UTF-8 encoding
 // http://en.wikipedia.org/wiki/UTF-8
@@ -37,46 +36,34 @@ namespace native
 // 21 U+10000   U+1FFFFF   11110xxx 10xxxxxx 10xxxxxx 10xxxxxx
 // 26 U+200000  U+3FFFFFF  111110xx 10xxxxxx 10xxxxxx 10xxxxxx 10xxxxxx
 // 31 U+4000000 U+7FFFFFFF 1111110x 10xxxxxx 10xxxxxx 10xxxxxx 10xxxxxx 10xxxxxx
-struct utf8
-{
+struct utf8 {
     using char_type = char;
 
     template <typename OStream>
-    static void encode(OStream& ostr, char32_t codepoint)
-    {
+    static void encode(OStream& ostr, char32_t codepoint) {
         static_assert(sizeof(typename OStream::char_type) == 1, "");
 
-        if (codepoint <= 0x7f)
-        {
+        if (codepoint <= 0x7f) {
             ostr.put(codepoint & 0xff);
-        }
-        else if (codepoint <= 0x7ff)
-        {
+        } else if (codepoint <= 0x7ff) {
             ostr.put(0xc0 | ((codepoint >> 6) & 0xff));
             ostr.put(0x80 | ((codepoint & 0x3f)));
-        }
-        else if (codepoint <= 0xffff)
-        {
+        } else if (codepoint <= 0xffff) {
             ostr.put(0xe0 | ((codepoint >> 12) & 0xff));
             ostr.put(0x80 | ((codepoint >> 6) & 0x3f));
             ostr.put(0x80 | (codepoint & 0x3f));
-        }
-        else if (codepoint <= 0x10ffff)
-        {
+        } else if (codepoint <= 0x10ffff) {
             ostr.put(0xf0 | ((codepoint >> 18) & 0xff));
             ostr.put(0x80 | ((codepoint >> 12) & 0x3f));
             ostr.put(0x80 | ((codepoint >> 6) & 0x3f));
             ostr.put(0x80 | (codepoint & 0x3f));
-        }
-        else
-        {
+        } else {
             throw std::runtime_error("invalid utf-8 codepoint");
         }
     }
 
     template <typename IStream>
-    static char32_t decode(IStream& istr)
-    {
+    static char32_t decode(IStream& istr) {
         static_assert(sizeof(typename IStream::char_type) == 1, "");
 
         static const std::uint32_t byte_1_map[] = {
@@ -112,19 +99,16 @@ struct utf8
         const auto first_byte = static_cast<std::uint8_t>(istr.get());
         const auto num_bytes = byte_1_map[first_byte];
 
-        const auto read_byte = [](IStream& istr)
-        {
+        const auto read_byte = [](IStream& istr) {
             const auto ch = static_cast<std::uint8_t>(istr.get());
-            if ((ch & 0xc0) != 0x80)
-            {
+            if ((ch & 0xc0) != 0x80) {
                 throw std::runtime_error("invalid utf-8 sequence");
             }
             return ch;
         };
 
         char32_t codepoint = first_byte & byte_1_mask[num_bytes];
-        switch (num_bytes)
-        {
+        switch (num_bytes) {
             case 6:
                 codepoint = (codepoint << 6) | (read_byte(istr) & 0x3fu);
             case 5:
@@ -146,82 +130,62 @@ struct utf8
 // UTF-16 encoding
 // http://en.wikipedia.org/wiki/UTF-16
 // http://tools.ietf.org/html/rfc2781
-struct utf16
-{
+struct utf16 {
     using char_type = char16_t;
 
     static_assert(sizeof(char_type) >= 2,
                   "UTF-16 needs at least 2 byte character");
 
     template <typename OStream>
-    static void encode(OStream& ostr, char32_t codepoint)
-    {
-        if (codepoint < 0x10000)
-        {
-            if (codepoint >= 0xd800 && codepoint <= 0xdfff)
-            {
+    static void encode(OStream& ostr, char32_t codepoint) {
+        if (codepoint < 0x10000) {
+            if (codepoint >= 0xd800 && codepoint <= 0xdfff) {
                 throw std::runtime_error("invalid utf-16 codepoint");
             }
             ostr.put(static_cast<char_type>(codepoint));
-        }
-        else if (codepoint <= 0x10ffff)
-        {
+        } else if (codepoint <= 0x10ffff) {
             ostr.put(static_cast<char_type>((codepoint >> 10) + 0xd7c0));
             ostr.put((codepoint & 0x3ff) + 0xdc00);
-        }
-        else
-        {
+        } else {
             throw std::runtime_error("invalid utf-16 codepoint");
         }
     }
 
     template <typename IStream>
-    static char32_t decode(IStream& istr)
-    {
+    static char32_t decode(IStream& istr) {
         static_assert(sizeof(typename IStream::char_type) == 2, "");
         const char_type first_code_unit = istr.get();
-        if (first_code_unit < 0xd800 || first_code_unit > 0xdfff)
-        {
+        if (first_code_unit < 0xd800 || first_code_unit > 0xdfff) {
             return first_code_unit;
-        }
-        else if (first_code_unit <= 0xdbff)
-        {
+        } else if (first_code_unit <= 0xdbff) {
             const char_type second_code_unit = istr.get();
-            if (second_code_unit < 0xdc00 || second_code_unit > 0xdfff)
-            {
+            if (second_code_unit < 0xdc00 || second_code_unit > 0xdfff) {
                 throw std::runtime_error("invalid utf-16 sequence");
             }
             return (first_code_unit << 10) + second_code_unit - 0x35fdc00;
-        }
-        else
-        {
+        } else {
             throw std::runtime_error("invalid utf-16 sequence");
         }
     }
 };
 
 // UTF-32 encoding.
-struct utf32
-{
+struct utf32 {
     using char_type = char32_t;
 
     template <typename OStream>
-    static void encode(OStream& ostr, char32_t codepoint)
-    {
-        if (codepoint > 0x10ffff)
-        {
+    static void encode(OStream& ostr, char32_t codepoint) {
+        if (codepoint > 0x10ffff) {
             throw std::runtime_error("invalid utf-32 sequence");
         }
         ostr.put(codepoint);
     }
 
     template <typename IStream>
-    static char32_t decode(IStream& istr)
-    {
+    static char32_t decode(IStream& istr) {
         static_assert(sizeof(typename IStream::char_type) == 4, "");
         char_type ch = istr.get();
-        if (ch > 0x10ffff)
-        {
+        if (ch > 0x10ffff) {
             throw std::runtime_error("invalid utf-32 sequence");
         }
 
@@ -234,20 +198,17 @@ template <typename T>
 struct encoding;
 
 template <>
-struct encoding<char>
-{
+struct encoding<char> {
     using type = utf8;
 };
 
 template <>
-struct encoding<char16_t>
-{
+struct encoding<char16_t> {
     using type = utf16;
 };
 
 template <>
-struct encoding<char32_t>
-{
+struct encoding<char32_t> {
     using type = utf32;
 };
 

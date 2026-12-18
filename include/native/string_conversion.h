@@ -25,65 +25,45 @@
 namespace native {
 
 // similar to http://stackoverflow.com/a/24000041/766172
-namespace detail
-{
+namespace detail {
 
-template<uint8_t... digits>
-struct unsigned_to_chars
-{
+template <uint8_t... digits>
+struct unsigned_to_chars {
     static const char value[];
 };
 
-template<uint8_t... digits>
+template <uint8_t... digits>
 const char unsigned_to_chars<digits...>::value[] = {('0' + digits)..., 0};
 
-
-template<uint8_t... digits>
-struct signed_to_chars
-{
+template <uint8_t... digits>
+struct signed_to_chars {
     static const char value[];
 };
 
-template<uint8_t... digits>
+template <uint8_t... digits>
 const char signed_to_chars<digits...>::value[] = {'-', ('0' + digits)..., 0};
 
-template<bool neg, uint8_t... digits>
-struct to_chars: unsigned_to_chars<digits...>
-{
-};
+template <bool neg, uint8_t... digits>
+struct to_chars : unsigned_to_chars<digits...> {};
 
-template<uint8_t... digits>
-struct to_chars<true, digits...>: signed_to_chars<digits...>
-{
+template <uint8_t... digits>
+struct to_chars<true, digits...> : signed_to_chars<digits...> {};
 
-};
+template <bool neg, uintmax_t rem, uint8_t... digits>
+struct expand : expand<neg, rem / 10, rem % 10, digits...> {};
 
-template<bool neg, uintmax_t rem, uint8_t... digits>
-struct expand: expand<neg, rem / 10, rem % 10, digits...>
-{
+template <bool neg, uint8_t... digits>
+struct expand<neg, 0, digits...> : to_chars<neg, digits...> {};
 
-};
-
-template<bool neg, uint8_t... digits>
-struct expand<neg, 0, digits...>: to_chars<neg, digits...>
-{
-
-};
-
-template<typename T>
-constexpr uintmax_t const_abs(T num)
-{
+template <typename T>
+constexpr uintmax_t const_abs(T num) {
     return (num < 0) ? -num : num;
 }
 
 } // namespace detail
 
-
 template <typename Integer, Integer num>
-struct to_string_literal: detail::expand<(num < 0), detail::const_abs(num)>
-{
-
-};
+struct to_string_literal : detail::expand<(num < 0), detail::const_abs(num)> {};
 
 } // namespace native
 

@@ -41,12 +41,12 @@ class string_base;
 
 template <class T>
 struct is_string_class {
-  enum {
-      value = std::is_base_of<string_base, T>::value ||
-              std::is_same<T, std::string>::value ||
-              std::is_same<T, std::u16string>::value ||
-              std::is_same<T, std::u32string>::value ||
-              std::is_same<T, std::wstring>::value
+    enum {
+        value = std::is_base_of<string_base, T>::value ||
+                std::is_same<T, std::string>::value ||
+                std::is_same<T, std::u16string>::value ||
+                std::is_same<T, std::u32string>::value ||
+                std::is_same<T, std::wstring>::value
     };
 };
 
@@ -55,11 +55,9 @@ public:
     void throw_out_of_range() const;
 };
 
-inline void string_base::throw_out_of_range() const
-{
+inline void string_base::throw_out_of_range() const {
     throw std::out_of_range("native::string_base");
 }
-
 
 } // namespace native
 

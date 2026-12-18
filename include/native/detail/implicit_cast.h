@@ -6,14 +6,11 @@
 // http://www.boost.org/LICENSE_1_0.txt)
 #pragma once
 
-namespace native
-{
-namespace detail
-{
+namespace native {
+namespace detail {
 
 template <class T>
-struct icast_identity
-{
+struct icast_identity {
     using type = T;
 };
 
@@ -25,8 +22,7 @@ struct icast_identity
 // The use of identity creates a non-deduced form, so that the
 // explicit template argument must be supplied
 template <typename T>
-inline T implicit_cast(typename detail::icast_identity<T>::type x)
-{
+inline T implicit_cast(typename detail::icast_identity<T>::type x) {
     return x;
 }
 

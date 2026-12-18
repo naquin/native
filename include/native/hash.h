@@ -21,8 +21,7 @@
 
 #include <cstdint>
 
-namespace native
-{
+namespace native {
 
 //
 // http://www.isthe.com/chongo/tech/comp/fnv/
@@ -32,30 +31,26 @@ template <typename T, size_t size>
 struct fnv_traits;
 
 template <typename T>
-struct fnv_traits<T, 4>
-{
+struct fnv_traits<T, 4> {
     using size_type = T;
 
     static constexpr size_type prime = 16777619UL;
     static constexpr size_type basis = 2166136261UL;
 
-    static inline size_type multiply_by_prime(size_type value)
-    {
+    static inline size_type multiply_by_prime(size_type value) {
         return (value << 1) + (value << 4) + (value << 7) + (value << 8) +
                (value << 24);
     }
 };
 
 template <typename T>
-struct fnv_traits<T, 8>
-{
+struct fnv_traits<T, 8> {
     using size_type = T;
 
     static constexpr size_type prime = 1099511628211ULL;
     static constexpr size_type basis = 14695981039346656037ULL;
 
-    static inline size_type multiply_by_prime(size_type value)
-    {
+    static inline size_type multiply_by_prime(size_type value) {
         return (value << 1) + (value << 4) + (value << 5) + (value << 7) +
                (value << 8) + (value << 40);
     }
@@ -65,8 +60,7 @@ struct fnv_traits<T, 8>
 // hashes are from http://www.isthe.com/chongo/tech/comp/fnv/
 //
 template <typename T>
-struct basic_fnv1_hasher
-{
+struct basic_fnv1_hasher {
     using this_type = basic_fnv1_hasher<T>;
     using traits_type = fnv_traits<T, sizeof(T)>;
     using size_type = typename traits_type::size_type;
@@ -75,23 +69,19 @@ struct basic_fnv1_hasher
     static constexpr size_type basis = traits_type::basis;
 
     static constexpr size_type static_hash(unsigned char ch, const char* s,
-                                           size_t size, size_type value)
-    {
-        return size == 0 ? value : static_hash(s[0], s + 1, size - 1,
-                                               (value * prime) ^ ch);
+                                           size_t size, size_type value) {
+        return size == 0
+                   ? value
+                   : static_hash(s[0], s + 1, size - 1, (value * prime) ^ ch);
     }
 
-    static constexpr size_type static_hash(const char* s, size_t size)
-    {
-        return size == 0 ? basis
-                         : static_hash(s[0], s + 1, size, basis);
+    static constexpr size_type static_hash(const char* s, size_t size) {
+        return size == 0 ? basis : static_hash(s[0], s + 1, size, basis);
     }
 
-    size_type operator()(const char* s)
-    {
+    size_type operator()(const char* s) {
         size_type value = basis;
-        for (; *s; ++s)
-        {
+        for (; *s; ++s) {
             // multiply by the FNV magic prime
             value += traits_type::multiply_by_prime(value);
 
@@ -102,12 +92,10 @@ struct basic_fnv1_hasher
         return value;
     }
 
-    size_type operator()(const void* buf, size_t size)
-    {
+    size_type operator()(const void* buf, size_t size) {
         size_type value = basis;
         const auto* char_buf = reinterpret_cast<const unsigned char*>(buf);
-        for (size_t i = 0; i < size; ++i)
-        {
+        for (size_t i = 0; i < size; ++i) {
             // multiply by the FNV magic prime
             value += traits_type::multiply_by_prime(value);
 
@@ -120,15 +108,13 @@ struct basic_fnv1_hasher
 
     template <typename String>
     typename std::enable_if<is_string_class<String>::value, size_type>::type
-    operator()(const String& s)
-    {
+    operator()(const String& s) {
         return (*this)(s.data(), s.size());
     }
 };
 
 template <typename T>
-struct basic_fnv1a_hasher
-{
+struct basic_fnv1a_hasher {
     using this_type = basic_fnv1a_hasher<T>;
     using traits_type = fnv_traits<T, sizeof(T)>;
     using size_type = typename traits_type::size_type;
@@ -137,23 +123,19 @@ struct basic_fnv1a_hasher
     static constexpr size_type basis = traits_type::basis;
 
     static constexpr size_type static_hash(unsigned char ch, const char* s,
-                                           size_t size, size_type value)
-    {
-        return size == 0 ? value : static_hash(s[0], s + 1, size - 1,
-                                               (value ^ ch) * prime);
+                                           size_t size, size_type value) {
+        return size == 0
+                   ? value
+                   : static_hash(s[0], s + 1, size - 1, (value ^ ch) * prime);
     }
 
-    static constexpr size_type static_hash(const char* s, size_t size)
-    {
-        return size == 0 ? basis
-                         : static_hash(s[0], s + 1, size, basis);
+    static constexpr size_type static_hash(const char* s, size_t size) {
+        return size == 0 ? basis : static_hash(s[0], s + 1, size, basis);
     }
 
-    size_type operator()(const char* s)
-    {
+    size_type operator()(const char* s) {
         size_type value = basis;
-        for (; *s; ++s)
-        {
+        for (; *s; ++s) {
             // xor the bottom with the current octet
             value ^= static_cast<unsigned char>(*s);
 
@@ -164,13 +146,11 @@ struct basic_fnv1a_hasher
         return value;
     }
 
-    size_type operator()(const void* buf, size_t size)
-    {
+    size_type operator()(const void* buf, size_t size) {
         size_type value = basis;
         const auto* char_buf = reinterpret_cast<const unsigned char*>(buf);
 
-        for (size_t i = 0; i < size; ++i)
-        {
+        for (size_t i = 0; i < size; ++i) {
             // xor the bottom with the current octet
             value ^= char_buf[i];
 
@@ -183,8 +163,7 @@ struct basic_fnv1a_hasher
 
     template <typename String>
     typename std::enable_if<is_string_class<String>::value, size_type>::type
-    operator()(const String& s)
-    {
+    operator()(const String& s) {
         return (*this)(s.data(), s.size());
     }
 };
@@ -202,43 +181,36 @@ using default_hasher = fnv1a_hasher;
 //
 // user-defined literals
 //
-constexpr size_t operator"" _fnv1(const char* s, size_t size)
-{
+constexpr size_t operator"" _fnv1(const char* s, size_t size) {
     return fnv1_hasher::static_hash(s, size);
 }
 
-constexpr size_t operator"" _fnv1a(const char* s, size_t size)
-{
+constexpr size_t operator"" _fnv1a(const char* s, size_t size) {
     return fnv1a_hasher::static_hash(s, size);
 }
 
 // fnv1 (32-bit)
-constexpr size_t operator"" _fnv32(const char* s, size_t size)
-{
+constexpr size_t operator"" _fnv32(const char* s, size_t size) {
     return fnv1_32_hasher::static_hash(s, size);
 }
 
-constexpr size_t operator"" _fnv64(const char* s, size_t size)
-{
+constexpr size_t operator"" _fnv64(const char* s, size_t size) {
     return fnv1_64_hasher::static_hash(s, size);
 }
 
 // fnv1a (32-bit)
-constexpr size_t operator"" _fnv32a(const char* s, size_t size)
-{
+constexpr size_t operator"" _fnv32a(const char* s, size_t size) {
     return fnv1a_32_hasher::static_hash(s, size);
 }
 
-constexpr size_t operator"" _fnv64a(const char* s, size_t size)
-{
+constexpr size_t operator"" _fnv64a(const char* s, size_t size) {
     return fnv1a_64_hasher::static_hash(s, size);
 }
 
 //
 // generic static hash
 //
-constexpr size_t operator"" _hash(const char* s, size_t size)
-{
+constexpr size_t operator"" _hash(const char* s, size_t size) {
     return default_hasher::static_hash(s, size);
 }
 
@@ -247,8 +219,7 @@ constexpr size_t operator"" _hash(const char* s, size_t size)
 //
 
 // generic hash
-inline size_t hash(const void* buf, size_t size)
-{
+inline size_t hash(const void* buf, size_t size) {
     return default_hasher()(buf, size);
 }
 
@@ -256,98 +227,89 @@ inline size_t hash(const char* s) { return default_hasher()(s); }
 
 template <typename String>
 inline typename std::enable_if<is_string_class<String>::value, size_t>::type
-hash(const String& s)
-{
+hash(const String& s) {
     return default_hasher()(s);
 }
 
 // fnv1 (size_t)
 inline size_t fnv1(const char* s) { return fnv1_hasher()(s); }
 
-inline size_t fnv1(const void* buf, size_t size)
-{
+inline size_t fnv1(const void* buf, size_t size) {
     return fnv1_hasher()(buf, size);
 }
 
 template <typename String>
 inline typename std::enable_if<is_string_class<String>::value, size_t>::type
-fnv1(const String& s)
-{
+fnv1(const String& s) {
     return fnv1_hasher()(s);
 }
 
 // fnv1a (size_t)
 inline size_t fnv1a(const char* s) { return fnv1a_hasher()(s); }
 
-inline size_t fnv1a(const void* buf, size_t size)
-{
+inline size_t fnv1a(const void* buf, size_t size) {
     return fnv1a_hasher()(buf, size);
 }
 
 template <typename String>
 inline typename std::enable_if<is_string_class<String>::value, size_t>::type
-fnv1a(const String& s)
-{
+fnv1a(const String& s) {
     return fnv1a_hasher()(s);
 }
 
 // fnv1 (32 bit)
 inline std::uint32_t fnv32(const char* s) { return fnv1_32_hasher()(s); }
 
-inline std::uint32_t fnv32(const void* buf, size_t size)
-{
+inline std::uint32_t fnv32(const void* buf, size_t size) {
     return fnv1_32_hasher()(buf, size);
 }
 
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value, std::uint32_t>::type
-fnv32(const String& s)
-{
+inline
+    typename std::enable_if<is_string_class<String>::value, std::uint32_t>::type
+    fnv32(const String& s) {
     return fnv1_32_hasher()(s);
 }
 
 // fnv1 (64 bit)
 inline std::uint64_t fnv64(const char* s) { return fnv1_64_hasher()(s); }
 
-inline std::uint64_t fnv64(const void* buf, size_t size)
-{
+inline std::uint64_t fnv64(const void* buf, size_t size) {
     return fnv1_64_hasher()(buf, size);
 }
 
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value, std::uint64_t>::type
-fnv64(const String& s)
-{
+inline
+    typename std::enable_if<is_string_class<String>::value, std::uint64_t>::type
+    fnv64(const String& s) {
     return fnv1_64_hasher()(s);
 }
 
 // fnv1a (32 bit)
 inline std::uint32_t fnv32a(const char* s) { return fnv1a_32_hasher()(s); }
 
-inline std::uint32_t fnv32a(const void* buf, size_t size)
-{
+inline std::uint32_t fnv32a(const void* buf, size_t size) {
     return fnv1a_32_hasher()(buf, size);
 }
 
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value, std::uint32_t>::type
-fnv32a(const String& s)
-{
+inline
+    typename std::enable_if<is_string_class<String>::value, std::uint32_t>::type
+    fnv32a(const String& s) {
     return fnv1a_32_hasher()(s);
 }
 
 // fnv1a (64 bit)
 inline std::uint64_t fnv64a(const char* s) { return fnv1a_64_hasher()(s); }
 
-inline std::uint64_t fnv64a(const void* buf, size_t size)
-{
+inline std::uint64_t fnv64a(const void* buf, size_t size) {
     return fnv1a_64_hasher()(buf, size);
 }
 
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value, std::uint64_t>::type
-fnv64a(const String& s)
-{
+inline
+    typename std::enable_if<is_string_class<String>::value, std::uint64_t>::type
+    fnv64a(const String& s) {
     return fnv1a_64_hasher()(s);
 }
 

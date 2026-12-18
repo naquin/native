@@ -29,14 +29,11 @@
 #include <cstring>
 #include <type_traits>
 
-namespace native
-{
-namespace json
-{
+namespace native {
+namespace json {
 
 template <typename Stream>
-class writer
-{
+class writer {
 public:
     writer(Stream& ostr, std::size_t indent = 0);
 
@@ -56,19 +53,15 @@ public:
     void append(T&& key, U&& value);
 
 private:
-    struct state
-    {
-        enum t : unsigned char
-        {
+    struct state {
+        enum t : unsigned char {
             array,
             object,
         } type;
         bool has_elements = false;
 
         state(t type)
-            : type{type}
-        {
-        }
+            : type{type} {}
     };
 
     void _comma();
@@ -96,30 +89,23 @@ private:
 template <typename Stream>
 writer<Stream>::writer(Stream& ostr, std::size_t indent)
     : _ostr{ostr}
-    , _indent_string(indent, ' ')
-{
-}
+    , _indent_string(indent, ' ') {}
 
 template <typename Stream>
-void writer<Stream>::open_array()
-{
+void writer<Stream>::open_array() {
     _ostr.put('[');
     _state.push_back(state::array);
 }
 
 template <typename Stream>
-void writer<Stream>::close_array()
-{
+void writer<Stream>::close_array() {
     _close();
 }
 
 template <typename Stream>
-void writer<Stream>::open_object()
-{
-    if (!_state.empty())
-    {
-        if (_state.back().type == state::array && _state.back().has_elements)
-        {
+void writer<Stream>::open_object() {
+    if (!_state.empty()) {
+        if (_state.back().type == state::array && _state.back().has_elements) {
             _comma();
         }
         _indent();
@@ -129,46 +115,37 @@ void writer<Stream>::open_object()
 }
 
 template <typename Stream>
-void writer<Stream>::close_object()
-{
+void writer<Stream>::close_object() {
     _close();
 }
 
 template <typename Stream>
 template <typename T>
-void writer<Stream>::key(T&& key)
-{
-    if (!_state.empty() && _state.back().has_elements)
-    {
+void writer<Stream>::key(T&& key) {
+    if (!_state.empty() && _state.back().has_elements) {
         _comma();
     }
     _indent();
     _write(key);
     _ostr.put(':');
-    if (!_indent_string.empty())
-    {
+    if (!_indent_string.empty()) {
         _ostr.put(' ');
     }
 }
 
 template <typename Stream>
 template <typename T, typename U>
-void writer<Stream>::append(T&& label, U&& value)
-{
+void writer<Stream>::append(T&& label, U&& value) {
     key(label);
     append(value);
 }
 
 template <typename Stream>
 template <typename T>
-void writer<Stream>::append(T&& value)
-{
-    if (!_state.empty())
-    {
-        if (_state.back().type == state::array)
-        {
-            if (_state.back().has_elements)
-            {
+void writer<Stream>::append(T&& value) {
+    if (!_state.empty()) {
+        if (_state.back().type == state::array) {
+            if (_state.back().has_elements) {
                 _comma();
             }
             _indent();
@@ -183,38 +160,29 @@ template <typename Stream>
 template <typename T>
 typename std::enable_if<
     std::is_integral<T>::value || std::is_floating_point<T>::value, void>::type
-writer<Stream>::_write(T value)
-{
+writer<Stream>::_write(T value) {
     _ostr << value;
 }
 
 template <typename Stream>
-void writer<Stream>::_write(std::nullptr_t)
-{
+void writer<Stream>::_write(std::nullptr_t) {
     _ostr.write("null", 4);
 }
 
 template <typename Stream>
-void writer<Stream>::_write(bool value)
-{
-    if (value)
-    {
+void writer<Stream>::_write(bool value) {
+    if (value) {
         _ostr.write("true", 4);
-    }
-    else
-    {
+    } else {
         _ostr.write("false", 5);
     }
 }
 
 template <typename Stream>
 void writer<Stream>::_encode(const unsigned char* first,
-                             const unsigned char* last)
-{
-    auto write_utf = [=](uint32_t codepoint)
-    {
-        auto hex_digit = [](uint32_t ch) -> char
-        {
+                             const unsigned char* last) {
+    auto write_utf = [=](uint32_t codepoint) {
+        auto hex_digit = [](uint32_t ch) -> char {
             return ch < 10 ? ch + '0' : ch - 10 + 'a';
         };
 
@@ -228,25 +196,17 @@ void writer<Stream>::_encode(const unsigned char* first,
 
     ::native::detail::range_istream<const unsigned char*> istr{first, last};
     _ostr.put('"');
-    for (; istr;)
-    {
-        if (istr.peek() & 0x80)
-        {
+    for (; istr;) {
+        if (istr.peek() & 0x80) {
             uint32_t codepoint = utf8::decode(istr);
-            if (codepoint & 0xFFFF0000)
-            {
+            if (codepoint & 0xFFFF0000) {
                 write_utf((codepoint >> 10) + 0xD7C0);
                 write_utf((codepoint & 0x3FF) + 0xDC00);
-            }
-            else
-            {
+            } else {
                 write_utf(codepoint);
             }
-        }
-        else
-        {
-            switch (istr.peek())
-            {
+        } else {
+            switch (istr.peek()) {
                 case '\b':
                     _ostr.write("\\b", 2);
                     break;
@@ -277,8 +237,7 @@ void writer<Stream>::_encode(const unsigned char* first,
 }
 
 template <typename Stream>
-void writer<Stream>::_write(const char* value)
-{
+void writer<Stream>::_write(const char* value) {
     _encode(reinterpret_cast<const unsigned char*>(value),
             reinterpret_cast<const unsigned char*>(value) + std::strlen(value));
 }
@@ -286,49 +245,40 @@ void writer<Stream>::_write(const char* value)
 template <typename Stream>
 template <typename T>
 typename std::enable_if<is_string_class<T>::value, void>::type
-writer<Stream>::_write(const T& value)
-{
+writer<Stream>::_write(const T& value) {
     _encode(reinterpret_cast<const unsigned char*>(value.data()),
             reinterpret_cast<const unsigned char*>(value.data()) +
                 value.size());
 }
 
 template <typename Stream>
-void writer<Stream>::_comma()
-{
+void writer<Stream>::_comma() {
     _ostr.put(',');
 }
 
 template <typename Stream>
-void writer<Stream>::_indent()
-{
-    if (_indent_string.empty())
-    {
+void writer<Stream>::_indent() {
+    if (_indent_string.empty()) {
         return;
     }
     _ostr.put('\n');
-    for (size_t i = 0; i < _state.size(); ++i)
-    {
+    for (size_t i = 0; i < _state.size(); ++i) {
         _ostr.write(_indent_string.data(), _indent_string.size());
     }
 }
 
 template <typename Stream>
-void writer<Stream>::_close()
-{
-    if (_state.empty())
-    {
+void writer<Stream>::_close() {
+    if (_state.empty()) {
         return;
     }
 
     const auto current_state = _state.back();
     _state.pop_back();
-    if (current_state.has_elements)
-    {
+    if (current_state.has_elements) {
         _indent();
     }
-    switch (current_state.type)
-    {
+    switch (current_state.type) {
         case state::array:
             _ostr.put(']');
             break;
@@ -336,8 +286,7 @@ void writer<Stream>::_close()
             _ostr.put('}');
             break;
     }
-    if (!_state.empty() && _state.back().type == state::object)
-    {
+    if (!_state.empty() && _state.back().type == state::object) {
         _state.back().has_elements = true;
     }
 }

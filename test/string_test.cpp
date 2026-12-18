@@ -14,8 +14,8 @@
 // limitations under the License.
 //
 
-#include "test.h"
 #include "string_test.h"
+#include "test.h"
 
 #include "native/istring.h"
 #include "native/string_conversion.h"
@@ -28,8 +28,7 @@ using std::to_string;
 
 TEST(string, compare) { test_string_compare<istring>(); }
 
-TEST(string, constructors)
-{
+TEST(string, constructors) {
     test_string_constructors<istring>();
 
     istring ctor2(5, 'a');
@@ -41,8 +40,7 @@ TEST(string, constructors)
     EXPECT_EQ(ctor2, ctor7c);
 }
 
-TEST(string, assignment_operators)
-{
+TEST(string, assignment_operators) {
     test_string_assignment_operators<istring>();
 
     string_slice slice_expected("lions");
@@ -52,8 +50,7 @@ TEST(string, assignment_operators)
 
 TEST(string, iterators) { test_string_iterators<istring>(); }
 
-TEST(string, literal)
-{
+TEST(string, literal) {
     auto literal = istring::literal("literal");
     istring literalCopy = literal;
 
@@ -63,15 +60,13 @@ TEST(string, literal)
     EXPECT_EQ(literalCopy, literal);
 }
 
-TEST(string, attributes)
-{
+TEST(string, attributes) {
     test_string_attributes<istring>();
     istring s("foobar");
     EXPECT_EQ(0, strcmp("foobar", s.c_str()));
 }
 
-TEST(string, slice)
-{
+TEST(string, slice) {
     istring s("foobar");
 
     auto slice = s(1, 2);
@@ -81,8 +76,7 @@ TEST(string, slice)
     EXPECT_EQ("bar", slice);
 }
 
-TEST(string, hash)
-{
+TEST(string, hash) {
     istring short_s("foobar");
     EXPECT_EQ("foobar"_hash, short_s.hash());
 
@@ -110,8 +104,7 @@ TEST(string, split) { test_string_split<istring>(); }
 
 TEST(string, OStream) { test_string_ostream<istring>(); }
 
-TEST(string, IStream)
-{
+TEST(string, IStream) {
     {
         std::istringstream input("hello world");
         istring first;
@@ -137,8 +130,7 @@ TEST(string, IStream)
     }
 }
 
-TEST(string, move_semantics)
-{
+TEST(string, move_semantics) {
     // Small string move
     {
         istring src("small");
@@ -186,8 +178,7 @@ TEST(string, move_semantics)
     }
 }
 
-TEST(string, static_coversion)
-{
+TEST(string, static_coversion) {
     {
         constexpr auto actual = to_string_literal<unsigned, 1>::value;
         static_assert(sizeof(to_string_literal<unsigned, 1>::value) == 2, "");

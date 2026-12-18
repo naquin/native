@@ -18,8 +18,7 @@
 
 using namespace native;
 
-TEST(json_parser_test, parse_bool)
-{
+TEST(json_parser_test, parse_bool) {
     std::string str("true");
     numeric_handler<bool> handler;
     auto parser =
@@ -34,8 +33,7 @@ TEST(json_parser_test, parse_bool)
     EXPECT_EQ(false, handler.actual);
 }
 
-TEST(json_parser_test, integers_should_parse_limits)
-{
+TEST(json_parser_test, integers_should_parse_limits) {
     test_integer_limits<unsigned>();
     test_integer_limits<int>();
     test_integer_limits<unsigned long>();
@@ -44,8 +42,7 @@ TEST(json_parser_test, integers_should_parse_limits)
     test_integer_limits<unsigned long long>();
 }
 
-TEST(json_parser_test, integers_should_throw_outside_of_limits)
-{
+TEST(json_parser_test, integers_should_throw_outside_of_limits) {
     EXPECT_ANY_THROW(parse_integer<std::uint32_t>("4294967297")); // 2 ^ 32 + 1
     EXPECT_ANY_THROW(parse_integer<std::uint32_t>("-1"));
 
@@ -62,8 +59,7 @@ TEST(json_parser_test, integers_should_throw_outside_of_limits)
         parse_integer<std::int64_t>("-9223372036854775810")); // -2 ^ 63 + 1
 }
 
-TEST(json_parser_test, integers_should_parse)
-{
+TEST(json_parser_test, integers_should_parse) {
     EXPECT_EQ(0u, parse_integer<unsigned>("0"));
     EXPECT_EQ(42u, parse_integer<unsigned>("42"));
 
@@ -89,8 +85,7 @@ TEST(json_parser_test, integers_should_parse)
               parse_integer<long long>("3808159498143417627"));
 }
 
-TEST(json_parser_test, parse_real_handler)
-{
+TEST(json_parser_test, parse_real_handler) {
     EXPECT_EQ(0.0, parse_real<double>("0.0"));
     EXPECT_EQ(1.0, parse_real<double>("1.0"));
     EXPECT_EQ(-1.0, parse_real<double>("-1.0"));
@@ -135,8 +130,7 @@ TEST(json_parser_test, parse_real_handler)
     //    }
 }
 
-TEST(json_parser_test, numbers_should_check_for_bad_input)
-{
+TEST(json_parser_test, numbers_should_check_for_bad_input) {
     EXPECT_ANY_THROW(
         parse_integer<int>("a")); // JSON doesn't support hex or letters
 
@@ -149,8 +143,7 @@ TEST(json_parser_test, numbers_should_check_for_bad_input)
         parse_integer<int>("1e")); // JSON needs a digit in exponent
 }
 
-TEST(json_parser_test, strings_should_parse)
-{
+TEST(json_parser_test, strings_should_parse) {
     EXPECT_EQ("", parse_string("\"\""));
     EXPECT_EQ("Hello", parse_string("\"Hello\""));
     EXPECT_EQ("Hello\nWorld", parse_string("\"Hello\\nWorld\""));
@@ -186,8 +179,7 @@ TEST(json_parser_test, strings_should_parse)
               parse_string(U"\"\\uD834\\uDD1E\"")); // G clef sign U+1D11E
 }
 
-TEST(json_parser_test, parse_string_transcoding)
-{
+TEST(json_parser_test, parse_string_transcoding) {
     const std::string x = "\"Hello\"";
     const std::u16string expected = u"Hello";
     using Handler = string_handler<char16_t>;
@@ -205,8 +197,7 @@ TEST(json_parser_test, parse_string_transcoding)
     EXPECT_EQ(expected.size(), handler.actual.size());
 }
 
-TEST(json_parser_test, parser_should_parse_around_encoding_errors)
-{
+TEST(json_parser_test, parser_should_parse_around_encoding_errors) {
     EXPECT_THROW(parse_any("[\"\\a\"]"), json::unknown_escape_character);
 
     EXPECT_THROW(parse_any("[\"\\uABCG\"]"), json::incorrect_hex_digit);
@@ -227,8 +218,7 @@ TEST(json_parser_test, parser_should_parse_around_encoding_errors)
     // 3.1 Unexpected continuation bytes
     {
         std::string expected{'\"', 0, '\"'};
-        for (unsigned char c = 0x80u; c <= 0xBFu; ++c)
-        {
+        for (unsigned char c = 0x80u; c <= 0xBFu; ++c) {
             expected[1] = c;
             const auto actual = parse_string(expected);
             EXPECT_EQ(c, static_cast<unsigned char>(actual[0]));
@@ -237,8 +227,7 @@ TEST(json_parser_test, parser_should_parse_around_encoding_errors)
 
     // 3.2 Lonely start characters, 3.5 Impossible bytes
     {
-        for (unsigned ch = 0xC0u; ch <= 0xFFu; ++ch)
-        {
+        for (unsigned ch = 0xC0u; ch <= 0xFFu; ++ch) {
             const std::string expected = {'\"', (char)ch, ' ', '\"'};
             const auto actual = parse_string(expected);
             EXPECT_EQ(ch, static_cast<unsigned char>(actual[0]));
@@ -247,11 +236,9 @@ TEST(json_parser_test, parser_should_parse_around_encoding_errors)
 
     // 4  Overlong sequences
 
-    auto narrow = [](const std::initializer_list<unsigned short> value)
-    {
+    auto narrow = [](const std::initializer_list<unsigned short> value) {
         std::string result;
-        for (const auto c : value)
-        {
+        for (const auto c : value) {
             result.push_back(c);
         }
         return result;
@@ -309,8 +296,7 @@ TEST(json_parser_test, parser_should_parse_around_encoding_errors)
               parse_string<char>(narrow({'\"', 0xED, 0xBF, 0xBF, '\"'})));
 }
 
-TEST(json_parser_test, parser_should_parse_empty_array)
-{
+TEST(json_parser_test, parser_should_parse_empty_array) {
     const std::string str("[ ] ");
 
     using Handler = numeric_array_handler<int, utf8>;
@@ -323,8 +309,7 @@ TEST(json_parser_test, parser_should_parse_empty_array)
     EXPECT_EQ(1u, handler.end_count);
 }
 
-TEST(json_parser_test, parser_should_parse_numeric_array)
-{
+TEST(json_parser_test, parser_should_parse_numeric_array) {
     EXPECT_EQ(std::vector<bool>({true, false, false, true}),
               parse_array<bool>("[true, false, false, true]"));
 
@@ -355,8 +340,7 @@ TEST(json_parser_test, parser_should_parse_numeric_array)
               parse_array<long double>("[1, 2, 3, 4]"));
 }
 
-TEST(json_parser_test, parser_should_detect_malformed_arrays)
-{
+TEST(json_parser_test, parser_should_detect_malformed_arrays) {
     // Must be a comma or ']' after an array element.
     EXPECT_THROW(parse_array<int>("["), std::range_error);
     EXPECT_THROW(parse_array<int>("[}"), std::range_error);
@@ -364,8 +348,7 @@ TEST(json_parser_test, parser_should_detect_malformed_arrays)
                  json::expected_comma_or_close_bracket);
 }
 
-TEST(json_parser_test, parser_should_parse_object)
-{
+TEST(json_parser_test, parser_should_parse_object) {
     const std::string str = "{ "
                             "\"string\" : \"hello\", "
                             "\"true\" : true , "
@@ -411,8 +394,7 @@ TEST(json_parser_test, parser_should_parse_object)
     EXPECT_EQ("array", handler.key_actual[6]);
 }
 
-TEST(json_parser_test, parse_empty_object)
-{
+TEST(json_parser_test, parse_empty_object) {
     const std::string str("{ } ");
     const auto handler = parse_object(str);
 
@@ -434,8 +416,7 @@ TEST(json_parser_test, parse_empty_object)
     EXPECT_TRUE(handler.long_doubles.empty());
 }
 
-TEST(json_parser_test, parser_shold_detect_object_errors)
-{
+TEST(json_parser_test, parser_shold_detect_object_errors) {
     // Name of an object member must be a string
     EXPECT_THROW(parse_object("{null:1}"), json::missing_start_quote);
     EXPECT_THROW(parse_object("{true:1}"), json::missing_start_quote);
@@ -455,8 +436,7 @@ TEST(json_parser_test, parser_shold_detect_object_errors)
                  json::expected_comma_or_close_curly_brace);
 }
 
-TEST(json_parser_test, parser_should_dectect_format_errors)
-{
+TEST(json_parser_test, parser_should_dectect_format_errors) {
     // Text only contains white space(s)
     EXPECT_THROW(parse_any(""), json::expected_object_or_array);
     EXPECT_THROW(parse_any(" "), json::expected_object_or_array);

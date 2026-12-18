@@ -29,14 +29,10 @@ using std::to_string;
 
 /* TEST macro does not include trailing NUL byte in the test vector */
 #define TEST_STRING(x)                                                         \
-    {                                                                          \
-        x, sizeof(x) - 1                                                       \
-    }
+    { x, sizeof(x) - 1 }
 /* TEST0 macro includes the trailing NUL byte in the test vector */
 #define TEST_STRING0(x)                                                        \
-    {                                                                          \
-        x, sizeof(x)                                                           \
-    }
+    { x, sizeof(x) }
 /* REPEAT500 - repeat a string 500 times */
 #define R500(x) R100(x) R100(x) R100(x) R100(x) R100(x)
 #define R100(x)                                                                \
@@ -46,28 +42,23 @@ using std::to_string;
 /*
  * these test vectors are used as part o the FNV test suite
  */
-struct test_vector
-{
+struct test_vector {
     const char* buf; /* start of test vector buffer */
     size_t size;     /* length of test vector */
 };
-struct fnv1_32_test_vector
-{
+struct fnv1_32_test_vector {
     struct test_vector* test; /* test vector buffer to hash */
     std::uint32_t expected;   /* expected FNV-1 32 bit hash value */
 };
-struct fnv1a_32_test_vector
-{
+struct fnv1a_32_test_vector {
     struct test_vector* test; /* test vector buffer to hash */
     std::uint32_t expected;   /* expected FNV-1a 32 bit hash value */
 };
-struct fnv1_64_test_vector
-{
+struct fnv1_64_test_vector {
     struct test_vector* test; /* test vector buffer to hash */
     std::uint64_t expected;   /* expected FNV-1 64 bit hash value */
 };
-struct fnv1a_64_test_vector
-{
+struct fnv1a_64_test_vector {
     struct test_vector* test; /* test vector buffer to hash */
     std::uint64_t expected;   /* expected FNV-1a 64 bit hash value */
 };
@@ -97,64 +88,135 @@ struct fnv1a_64_test_vector
  *  you will be testing against invalid vectors!
  */
 struct test_vector fnv_test_str[] = {
-    TEST_STRING(""), TEST_STRING("a"), TEST_STRING("b"), TEST_STRING("c"),
-    TEST_STRING("d"), TEST_STRING("e"), TEST_STRING("f"), TEST_STRING("fo"),
-    TEST_STRING("foo"), TEST_STRING("foob"), TEST_STRING("fooba"),
-    TEST_STRING("foobar"), TEST_STRING0(""), TEST_STRING0("a"),
-    TEST_STRING0("b"), TEST_STRING0("c"), TEST_STRING0("d"), TEST_STRING0("e"),
-    TEST_STRING0("f"), TEST_STRING0("fo"), TEST_STRING0("foo"),
-    TEST_STRING0("foob"), TEST_STRING0("fooba"), TEST_STRING0("foobar"),
-    TEST_STRING("ch"), TEST_STRING("cho"), TEST_STRING("chon"),
-    TEST_STRING("chong"), TEST_STRING("chongo"), TEST_STRING("chongo "),
-    TEST_STRING("chongo w"), TEST_STRING("chongo wa"),
-    TEST_STRING("chongo was"), TEST_STRING("chongo was "),
-    TEST_STRING("chongo was h"), TEST_STRING("chongo was he"),
-    TEST_STRING("chongo was her"), TEST_STRING("chongo was here"),
-    TEST_STRING("chongo was here!"), TEST_STRING("chongo was here!\n"),
-    TEST_STRING0("ch"), TEST_STRING0("cho"), TEST_STRING0("chon"),
-    TEST_STRING0("chong"), TEST_STRING0("chongo"), TEST_STRING0("chongo "),
-    TEST_STRING0("chongo w"), TEST_STRING0("chongo wa"),
-    TEST_STRING0("chongo was"), TEST_STRING0("chongo was "),
-    TEST_STRING0("chongo was h"), TEST_STRING0("chongo was he"),
-    TEST_STRING0("chongo was her"), TEST_STRING0("chongo was here"),
-    TEST_STRING0("chongo was here!"), TEST_STRING0("chongo was here!\n"),
-    TEST_STRING("cu"), TEST_STRING("cur"), TEST_STRING("curd"),
-    TEST_STRING("curds"), TEST_STRING("curds "), TEST_STRING("curds a"),
-    TEST_STRING("curds an"), TEST_STRING("curds and"),
-    TEST_STRING("curds and "), TEST_STRING("curds and w"),
-    TEST_STRING("curds and wh"), TEST_STRING("curds and whe"),
-    TEST_STRING("curds and whey"), TEST_STRING("curds and whey\n"),
-    TEST_STRING0("cu"), TEST_STRING0("cur"), TEST_STRING0("curd"),
-    TEST_STRING0("curds"), TEST_STRING0("curds "), TEST_STRING0("curds a"),
-    TEST_STRING0("curds an"), TEST_STRING0("curds and"),
-    TEST_STRING0("curds and "), TEST_STRING0("curds and w"),
-    TEST_STRING0("curds and wh"), TEST_STRING0("curds and whe"),
-    TEST_STRING0("curds and whey"), TEST_STRING0("curds and whey\n"),
-    TEST_STRING("hi"), TEST_STRING0("hi"), TEST_STRING("hello"),
-    TEST_STRING0("hello"), TEST_STRING("\xff\x00\x00\x01"),
-    TEST_STRING("\x01\x00\x00\xff"), TEST_STRING("\xff\x00\x00\x02"),
-    TEST_STRING("\x02\x00\x00\xff"), TEST_STRING("\xff\x00\x00\x03"),
-    TEST_STRING("\x03\x00\x00\xff"), TEST_STRING("\xff\x00\x00\x04"),
-    TEST_STRING("\x04\x00\x00\xff"), TEST_STRING("\x40\x51\x4e\x44"),
-    TEST_STRING("\x44\x4e\x51\x40"), TEST_STRING("\x40\x51\x4e\x4a"),
-    TEST_STRING("\x4a\x4e\x51\x40"), TEST_STRING("\x40\x51\x4e\x54"),
-    TEST_STRING("\x54\x4e\x51\x40"), TEST_STRING("127.0.0.1"),
-    TEST_STRING0("127.0.0.1"), TEST_STRING("127.0.0.2"),
-    TEST_STRING0("127.0.0.2"), TEST_STRING("127.0.0.3"),
-    TEST_STRING0("127.0.0.3"), TEST_STRING("64.81.78.68"),
-    TEST_STRING0("64.81.78.68"), TEST_STRING("64.81.78.74"),
-    TEST_STRING0("64.81.78.74"), TEST_STRING("64.81.78.84"),
-    TEST_STRING0("64.81.78.84"), TEST_STRING("feedface"),
-    TEST_STRING0("feedface"), TEST_STRING("feedfacedaffdeed"),
-    TEST_STRING0("feedfacedaffdeed"), TEST_STRING("feedfacedeadbeef"),
-    TEST_STRING0("feedfacedeadbeef"), TEST_STRING("line 1\nline 2\nline 3"),
+    TEST_STRING(""),
+    TEST_STRING("a"),
+    TEST_STRING("b"),
+    TEST_STRING("c"),
+    TEST_STRING("d"),
+    TEST_STRING("e"),
+    TEST_STRING("f"),
+    TEST_STRING("fo"),
+    TEST_STRING("foo"),
+    TEST_STRING("foob"),
+    TEST_STRING("fooba"),
+    TEST_STRING("foobar"),
+    TEST_STRING0(""),
+    TEST_STRING0("a"),
+    TEST_STRING0("b"),
+    TEST_STRING0("c"),
+    TEST_STRING0("d"),
+    TEST_STRING0("e"),
+    TEST_STRING0("f"),
+    TEST_STRING0("fo"),
+    TEST_STRING0("foo"),
+    TEST_STRING0("foob"),
+    TEST_STRING0("fooba"),
+    TEST_STRING0("foobar"),
+    TEST_STRING("ch"),
+    TEST_STRING("cho"),
+    TEST_STRING("chon"),
+    TEST_STRING("chong"),
+    TEST_STRING("chongo"),
+    TEST_STRING("chongo "),
+    TEST_STRING("chongo w"),
+    TEST_STRING("chongo wa"),
+    TEST_STRING("chongo was"),
+    TEST_STRING("chongo was "),
+    TEST_STRING("chongo was h"),
+    TEST_STRING("chongo was he"),
+    TEST_STRING("chongo was her"),
+    TEST_STRING("chongo was here"),
+    TEST_STRING("chongo was here!"),
+    TEST_STRING("chongo was here!\n"),
+    TEST_STRING0("ch"),
+    TEST_STRING0("cho"),
+    TEST_STRING0("chon"),
+    TEST_STRING0("chong"),
+    TEST_STRING0("chongo"),
+    TEST_STRING0("chongo "),
+    TEST_STRING0("chongo w"),
+    TEST_STRING0("chongo wa"),
+    TEST_STRING0("chongo was"),
+    TEST_STRING0("chongo was "),
+    TEST_STRING0("chongo was h"),
+    TEST_STRING0("chongo was he"),
+    TEST_STRING0("chongo was her"),
+    TEST_STRING0("chongo was here"),
+    TEST_STRING0("chongo was here!"),
+    TEST_STRING0("chongo was here!\n"),
+    TEST_STRING("cu"),
+    TEST_STRING("cur"),
+    TEST_STRING("curd"),
+    TEST_STRING("curds"),
+    TEST_STRING("curds "),
+    TEST_STRING("curds a"),
+    TEST_STRING("curds an"),
+    TEST_STRING("curds and"),
+    TEST_STRING("curds and "),
+    TEST_STRING("curds and w"),
+    TEST_STRING("curds and wh"),
+    TEST_STRING("curds and whe"),
+    TEST_STRING("curds and whey"),
+    TEST_STRING("curds and whey\n"),
+    TEST_STRING0("cu"),
+    TEST_STRING0("cur"),
+    TEST_STRING0("curd"),
+    TEST_STRING0("curds"),
+    TEST_STRING0("curds "),
+    TEST_STRING0("curds a"),
+    TEST_STRING0("curds an"),
+    TEST_STRING0("curds and"),
+    TEST_STRING0("curds and "),
+    TEST_STRING0("curds and w"),
+    TEST_STRING0("curds and wh"),
+    TEST_STRING0("curds and whe"),
+    TEST_STRING0("curds and whey"),
+    TEST_STRING0("curds and whey\n"),
+    TEST_STRING("hi"),
+    TEST_STRING0("hi"),
+    TEST_STRING("hello"),
+    TEST_STRING0("hello"),
+    TEST_STRING("\xff\x00\x00\x01"),
+    TEST_STRING("\x01\x00\x00\xff"),
+    TEST_STRING("\xff\x00\x00\x02"),
+    TEST_STRING("\x02\x00\x00\xff"),
+    TEST_STRING("\xff\x00\x00\x03"),
+    TEST_STRING("\x03\x00\x00\xff"),
+    TEST_STRING("\xff\x00\x00\x04"),
+    TEST_STRING("\x04\x00\x00\xff"),
+    TEST_STRING("\x40\x51\x4e\x44"),
+    TEST_STRING("\x44\x4e\x51\x40"),
+    TEST_STRING("\x40\x51\x4e\x4a"),
+    TEST_STRING("\x4a\x4e\x51\x40"),
+    TEST_STRING("\x40\x51\x4e\x54"),
+    TEST_STRING("\x54\x4e\x51\x40"),
+    TEST_STRING("127.0.0.1"),
+    TEST_STRING0("127.0.0.1"),
+    TEST_STRING("127.0.0.2"),
+    TEST_STRING0("127.0.0.2"),
+    TEST_STRING("127.0.0.3"),
+    TEST_STRING0("127.0.0.3"),
+    TEST_STRING("64.81.78.68"),
+    TEST_STRING0("64.81.78.68"),
+    TEST_STRING("64.81.78.74"),
+    TEST_STRING0("64.81.78.74"),
+    TEST_STRING("64.81.78.84"),
+    TEST_STRING0("64.81.78.84"),
+    TEST_STRING("feedface"),
+    TEST_STRING0("feedface"),
+    TEST_STRING("feedfacedaffdeed"),
+    TEST_STRING0("feedfacedaffdeed"),
+    TEST_STRING("feedfacedeadbeef"),
+    TEST_STRING0("feedfacedeadbeef"),
+    TEST_STRING("line 1\nline 2\nline 3"),
     TEST_STRING("chongo <Landon Curt Noll> /\\../\\"),
     TEST_STRING0("chongo <Landon Curt Noll> /\\../\\"),
     TEST_STRING("chongo (Landon Curt Noll) /\\../\\"),
     TEST_STRING0("chongo (Landon Curt Noll) /\\../\\"),
     TEST_STRING("http://antwrp.gsfc.nasa.gov/apod/astropix.html"),
     TEST_STRING("http://en.wikipedia.org/wiki/Fowler_Noll_Vo_hash"),
-    TEST_STRING("http://epod.usra.edu/"), TEST_STRING("http://exoplanet.eu/"),
+    TEST_STRING("http://epod.usra.edu/"),
+    TEST_STRING("http://exoplanet.eu/"),
     TEST_STRING("http://hvo.wr.usgs.gov/cam3/"),
     TEST_STRING("http://hvo.wr.usgs.gov/cams/HMcam/"),
     TEST_STRING("http://hvo.wr.usgs.gov/kilauea/update/deformation.html"),
@@ -207,12 +269,18 @@ struct test_vector fnv_test_str[] = {
     TEST_STRING("http://www.tq-international.com/phpBB3/index.php"),
     TEST_STRING("http://www.travelquesttours.com/index.htm"),
     TEST_STRING("http://www.wunderground.com/global/stations/89606.html"),
-    TEST_STRING(R10("21701")), TEST_STRING(R10("M21701")),
-    TEST_STRING(R10("2^21701-1")), TEST_STRING(R10("\x54\xc5")),
-    TEST_STRING(R10("\xc5\x54")), TEST_STRING(R10("23209")),
-    TEST_STRING(R10("M23209")), TEST_STRING(R10("2^23209-1")),
-    TEST_STRING(R10("\x5a\xa9")), TEST_STRING(R10("\xa9\x5a")),
-    TEST_STRING(R10("391581216093")), TEST_STRING(R10("391581*2^216093-1")),
+    TEST_STRING(R10("21701")),
+    TEST_STRING(R10("M21701")),
+    TEST_STRING(R10("2^21701-1")),
+    TEST_STRING(R10("\x54\xc5")),
+    TEST_STRING(R10("\xc5\x54")),
+    TEST_STRING(R10("23209")),
+    TEST_STRING(R10("M23209")),
+    TEST_STRING(R10("2^23209-1")),
+    TEST_STRING(R10("\x5a\xa9")),
+    TEST_STRING(R10("\xa9\x5a")),
+    TEST_STRING(R10("391581216093")),
+    TEST_STRING(R10("391581*2^216093-1")),
     TEST_STRING(R10("\x05\xf9\x9d\x03\x4c\x81")),
     TEST_STRING(R10("FEDCBA9876543210")),
     TEST_STRING(R10("\xfe\xdc\xba\x98\x76\x54\x32\x10")),
@@ -222,8 +290,10 @@ struct test_vector fnv_test_str[] = {
     TEST_STRING(R10("\x01\x23\x45\x67\x89\xab\xcd\xef")),
     TEST_STRING(R10("1032547698BADCFE")),
     TEST_STRING(R10("\x10\x32\x54\x76\x98\xba\xdc\xfe")),
-    TEST_STRING(R500("\x00")), TEST_STRING(R500("\x07")),
-    TEST_STRING(R500("~")), TEST_STRING(R500("\x7f")),
+    TEST_STRING(R500("\x00")),
+    TEST_STRING(R500("\x07")),
+    TEST_STRING(R500("~")),
+    TEST_STRING(R500("\x7f")),
 };
 
 /*
@@ -1065,10 +1135,8 @@ std::vector<fnv1a_64_test_vector> fnv1a_64_vector = {
 //
 // gtest integration
 //
-TEST(hash, fnv1_32)
-{
-    for (const auto& test : fnv1_32_vector)
-    {
+TEST(hash, fnv1_32) {
+    for (const auto& test : fnv1_32_vector) {
         auto actual = fnv32(test.test->buf, test.test->size);
         EXPECT_EQ(test.expected, actual);
     }
@@ -1079,10 +1147,8 @@ TEST(hash, fnv1_32)
     EXPECT_EQ(fnv32(s), "hello, world!"_fnv32);
 }
 
-TEST(hash, fnv1a_32)
-{
-    for (const auto& test : fnv1a_32_vector)
-    {
+TEST(hash, fnv1a_32) {
+    for (const auto& test : fnv1a_32_vector) {
         auto actual = fnv32a(test.test->buf, test.test->size);
         EXPECT_EQ(test.expected, actual);
     }
@@ -1093,10 +1159,8 @@ TEST(hash, fnv1a_32)
     EXPECT_EQ(fnv32a(s), "hello, world!"_fnv32a);
 }
 
-TEST(hash, fnv1_64)
-{
-    for (const auto& test : fnv1_64_vector)
-    {
+TEST(hash, fnv1_64) {
+    for (const auto& test : fnv1_64_vector) {
         auto actual = fnv64(test.test->buf, test.test->size);
         EXPECT_EQ(test.expected, actual);
     }
@@ -1107,10 +1171,8 @@ TEST(hash, fnv1_64)
     EXPECT_EQ(fnv64(s), "hello, world!"_fnv64);
 }
 
-TEST(hash, fnv1a_64)
-{
-    for (const auto& test : fnv1a_64_vector)
-    {
+TEST(hash, fnv1a_64) {
+    for (const auto& test : fnv1a_64_vector) {
         auto actual = fnv64a(test.test->buf, test.test->size);
         EXPECT_EQ(test.expected, actual);
     }
@@ -1121,8 +1183,7 @@ TEST(hash, fnv1a_64)
     EXPECT_EQ(fnv64a(s), "hello, world!"_fnv64a);
 }
 
-TEST(hash, fnv1a_size_t_uses_fnv1a_hasher)
-{
+TEST(hash, fnv1a_size_t_uses_fnv1a_hasher) {
     const char s[] = "foobar";
 
     // Convenience overloads must match fnv1a_hasher (not fnv1_hasher).
@@ -1135,7 +1196,8 @@ TEST(hash, fnv1a_size_t_uses_fnv1a_hasher)
     EXPECT_NE(fnv1(s), fnv1a(s));
     EXPECT_EQ(fnv1_hasher()(s), fnv1(s));
 
-#if defined(__LP64__) || defined(_WIN64) || (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 8)
+#if defined(__LP64__) || defined(_WIN64) ||                                    \
+    (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 8)
     EXPECT_EQ(fnv64a(s), fnv1a(s));
     EXPECT_EQ(fnv64(s), fnv1(s));
 #else
@@ -1144,13 +1206,11 @@ TEST(hash, fnv1a_size_t_uses_fnv1a_hasher)
 #endif
 
     // Spot-check against known FNV-1a vectors via size_t helpers.
-    for (std::size_t i = 0; i < 12; ++i)
-    {
+    for (std::size_t i = 0; i < 12; ++i) {
         const auto& vec = fnv1a_64_vector[i];
         const auto actual64 = fnv64a(vec.test->buf, vec.test->size);
         EXPECT_EQ(vec.expected, actual64);
-        if (sizeof(std::size_t) == 8)
-        {
+        if (sizeof(std::size_t) == 8) {
             EXPECT_EQ(static_cast<std::size_t>(vec.expected),
                       fnv1a(vec.test->buf, vec.test->size));
         }
