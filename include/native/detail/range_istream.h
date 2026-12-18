@@ -59,14 +59,28 @@ public:
 
     inline bool operator!() const { return _first == _last; }
 
-    inline char_type peek() const { return *_first; }
+    // Safe at end-of-range for MSVC Debug iterator checking.
+    inline char_type peek() const
+    {
+        return (_first == _last) ? char_type{} : *_first;
+    }
 
-    inline void next() { ++_first; }
+    inline void next()
+    {
+        if (_first != _last)
+        {
+            ++_first;
+        }
+    }
 
     inline char_type get()
     {
-        const auto ch = peek();
-        next();
+        if (_first == _last)
+        {
+            return char_type{};
+        }
+        const auto ch = *_first;
+        ++_first;
         return ch;
     }
 
