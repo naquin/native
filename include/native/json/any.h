@@ -201,7 +201,7 @@ private:
     template <typename Writer>
     void _dump(Writer& writer, bool sort_keys) const;
 
-    void _throw_invalid_type() const;
+    [[noreturn]] void _throw_invalid_type() const;
 
     element_type _type;
     union data

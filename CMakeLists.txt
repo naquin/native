@@ -19,6 +19,8 @@ endif()
 
 option(NATIVE_BUILD_TESTS "Build unit tests" ${_NATIVE_BUILD_TESTS_DEFAULT})
 option(NATIVE_BUILD_BENCHMARKS "Build benchmarks (not yet integrated)" OFF)
+option(NATIVE_CHECK_HEADERS
+  "Build standalone compile checks for public headers" OFF)
 
 # -----------------------------------------------------------------------------
 # Header-only library
@@ -83,6 +85,56 @@ if(NATIVE_BUILD_TESTS)
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     DISCOVERY_TIMEOUT 60
   )
+endif()
+
+# -----------------------------------------------------------------------------
+# Standalone public-header compile checks
+# -----------------------------------------------------------------------------
+
+if(NATIVE_CHECK_HEADERS)
+  set(_native_public_headers
+    include/native/config.h
+    include/native/hash.h
+    include/native/istring.h
+    include/native/json.h
+    include/native/string_base.h
+    include/native/string_builder.h
+    include/native/string_common.h
+    include/native/string_conversion.h
+    include/native/string_operators.h
+    include/native/string_slice.h
+    include/native/utf.h
+    include/native/json/any.h
+    include/native/json/conversion.h
+    include/native/json/exceptions.h
+    include/native/json/handler.h
+    include/native/json/input_streams.h
+    include/native/json/parser.h
+    include/native/json/types.h
+    include/native/json/writer.h
+  )
+
+  set(_native_header_check_dir "${CMAKE_CURRENT_BINARY_DIR}/header-checks")
+  file(MAKE_DIRECTORY "${_native_header_check_dir}")
+
+  set(_native_header_check_targets)
+  foreach(_header IN LISTS _native_public_headers)
+    get_filename_component(_name "${_header}" NAME_WE)
+    get_filename_component(_dir "${_header}" DIRECTORY)
+    string(REPLACE "include/" "" _include_path "${_header}")
+    string(REPLACE "/" "_" _target_suffix "${_include_path}")
+    string(REPLACE "." "_" _target_suffix "${_target_suffix}")
+
+    set(_src "${_native_header_check_dir}/check_${_target_suffix}.cpp")
+    file(WRITE "${_src}" "#include \"${_include_path}\"\n")
+
+    add_library(native_header_${_target_suffix} OBJECT "${_src}")
+    target_link_libraries(native_header_${_target_suffix} PRIVATE native::native)
+    target_compile_features(native_header_${_target_suffix} PRIVATE cxx_std_11)
+    list(APPEND _native_header_check_targets native_header_${_target_suffix})
+  endforeach()
+
+  add_custom_target(native_header_checks DEPENDS ${_native_header_check_targets})
 endif()
 
 # -----------------------------------------------------------------------------

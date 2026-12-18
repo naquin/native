@@ -20,6 +20,8 @@
 #include "native/config.h"
 
 #include <exception>
+#include <stdexcept>
+#include <string>
 
 namespace native
 {

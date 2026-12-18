@@ -18,9 +18,11 @@
 #define NATIVE_STRING_SLICE_H__
 
 #include "native/string_base.h"
+#include "native/string_common.h"
 
 #include "native/detail/string_core.h"
 
+#include <limits>
 #include <vector>
 
 namespace native {

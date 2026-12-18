@@ -20,6 +20,7 @@
 #include "native/detail/stream_type.h"
 
 #include <iterator>
+#include <sstream>
 
 namespace native
 {
@@ -128,7 +129,7 @@ struct basic_any<String>::object_item_iterator
     }
 
     const value_type& operator*() const { return *_element; }
-    const value_type* const operator->() const { return &(*_element); }
+    const value_type* operator->() const { return &(*_element); }
 
     object_item_iterator& operator++(int)
     {
@@ -616,6 +617,7 @@ String basic_any<String>::string_value() const
         case json_string:
             return _data._string;
     }
+    NATIVE_UNREACHABLE();
 }
 
 template <typename String>
@@ -638,6 +640,7 @@ long double basic_any<String>::double_value() const
             _throw_invalid_type();
             return 0;
     }
+    NATIVE_UNREACHABLE();
 }
 
 template <typename String>
@@ -660,6 +663,7 @@ long long basic_any<String>::int_value() const
             _throw_invalid_type();
             return 0;
     }
+    NATIVE_UNREACHABLE();
 }
 
 template <typename String>
@@ -682,6 +686,7 @@ bool basic_any<String>::bool_value() const
             _throw_invalid_type();
             return false;
     }
+    NATIVE_UNREACHABLE();
 }
 
 template <typename String>
@@ -702,6 +707,7 @@ bool basic_any<String>::empty() const
         case json_object:
             return _data._object.empty();
     }
+    NATIVE_UNREACHABLE();
 }
 
 template <typename String>
@@ -721,6 +727,7 @@ std::size_t basic_any<String>::size() const
         case json_object:
             return _data._object.size();
     }
+    NATIVE_UNREACHABLE();
 }
 
 //
@@ -889,6 +896,7 @@ basic_any<String>::erase(const_iterator it)
             _throw_invalid_type();
             return basic_any<String>::const_iterator{};
     }
+    NATIVE_UNREACHABLE();
 }
 
 template <typename String>
@@ -908,6 +916,7 @@ basic_any<String>::erase(const_iterator first, const_iterator last)
             _throw_invalid_type();
             return basic_any<String>::const_iterator{};
     }
+    NATIVE_UNREACHABLE();
 }
 
 //
@@ -971,6 +980,7 @@ std::size_t basic_any<String>::erase(const String& key)
         case json_object:
             return _data._object.erase(key);
     }
+    NATIVE_UNREACHABLE();
 }
 
 template <typename String>
@@ -989,6 +999,7 @@ basic_any<String>::erase(typename object::const_iterator it)
         case json_object:
             return _data._object.erase(it);
     }
+    NATIVE_UNREACHABLE();
 }
 
 template <typename String>
@@ -1008,6 +1019,7 @@ basic_any<String>::keys() const
         case json_object:
             return object_range<object_key_iterator>{&_data._object};
     }
+    NATIVE_UNREACHABLE();
 }
 
 template <typename String>
@@ -1027,6 +1039,7 @@ basic_any<String>::values() const
         case json_object:
             return object_range<object_value_iterator>{&_data._object};
     }
+    NATIVE_UNREACHABLE();
 }
 
 template <typename String>
@@ -1046,6 +1059,7 @@ basic_any<String>::items() const
         case json_object:
             return object_range<object_item_iterator>{&_data._object};
     }
+    NATIVE_UNREACHABLE();
 }
 
 //
@@ -1075,6 +1089,7 @@ bool basic_any<String>::operator==(const basic_any<String>& right) const
         case json_object:
             return _data._object == right._data._object;
     }
+    return false;
 }
 
 template <typename String>
@@ -1108,6 +1123,7 @@ bool basic_any<String>::operator<(const basic_any<String>& right) const
         case json_object:
             return false;
     }
+    return false;
 }
 
 template <typename String>
@@ -1129,7 +1145,7 @@ inline bool basic_any<String>::operator>=(const basic_any<String>& right) const
 }
 
 template <typename String>
-void basic_any<String>::_throw_invalid_type() const
+[[noreturn]] void basic_any<String>::_throw_invalid_type() const
 {
     throw std::logic_error("invalid type");
 }

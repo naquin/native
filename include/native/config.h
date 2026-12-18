@@ -17,6 +17,14 @@
 #ifndef NATIVE_CONFIG_H__
 #define NATIVE_CONFIG_H__
 
+#if defined(__GNUC__) || defined(__clang__)
+#define NATIVE_UNREACHABLE() __builtin_unreachable()
+#elif defined(_MSC_VER)
+#define NATIVE_UNREACHABLE() __assume(0)
+#else
+#define NATIVE_UNREACHABLE() ((void)0)
+#endif
+
 namespace native
 {
 

@@ -30,9 +30,11 @@
 
 #include "native/detail/container_ostream.h"
 
-#include <cstdint>
 #include <cmath>
+#include <cstdint>
 #include <limits>
+#include <memory>
+#include <vector>
 
 namespace native
 {

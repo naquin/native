@@ -389,8 +389,9 @@ template <typename Ch>
 template <size_t n>
 constexpr basic_istring<Ch> basic_istring<Ch>::literal(const value_type (&s)[n])
 {
-    return basic_istring<Ch>(core_type(
-        s, n - 1, default_hasher::static_hash(s, n * sizeof(value_type))));
+    // Hash the string contents only (exclude the terminating NUL in `s[n-1]`).
+    return basic_istring<Ch>(
+        core_type(s, n - 1, default_hasher::static_hash(s, n - 1)));
 }
 
 // 0)

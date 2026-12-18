@@ -22,8 +22,12 @@
 #include "native/detail/number_parse.h"
 #include "native/detail/likely.h"
 
-#include <cstring>
 #include <cassert>
+#include <cstdint>
+#include <cstring>
+#include <limits>
+#include <stdexcept>
+#include <type_traits>
 
 namespace native
 {
@@ -45,7 +49,7 @@ namespace detail
 // still not overflow uint16_t.
 constexpr std::int32_t OOR = 10000;
 
-__attribute__((aligned(16))) constexpr std::uint16_t shift1[] = {
+alignas(16) constexpr std::uint16_t shift1[] = {
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, // 0-9
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  10
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  20
@@ -74,7 +78,7 @@ __attribute__((aligned(16))) constexpr std::uint16_t shift1[] = {
     OOR, OOR, OOR, OOR, OOR, OOR                      // 250
 };
 
-__attribute__((aligned(16))) constexpr uint16_t shift10[] = {
+alignas(16) constexpr std::uint16_t shift10[] = {
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, // 0-9
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  10
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  20
@@ -103,7 +107,7 @@ __attribute__((aligned(16))) constexpr uint16_t shift10[] = {
     OOR, OOR, OOR, OOR, OOR, OOR                      // 250
 };
 
-__attribute__((aligned(16))) constexpr uint16_t shift100[] = {
+alignas(16) constexpr std::uint16_t shift100[] = {
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, // 0-9
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  10
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  20
@@ -132,7 +136,7 @@ __attribute__((aligned(16))) constexpr uint16_t shift100[] = {
     OOR, OOR, OOR, OOR, OOR, OOR                      // 250
 };
 
-__attribute__((aligned(16))) constexpr uint16_t shift1000[] = {
+alignas(16) constexpr std::uint16_t shift1000[] = {
     OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR, // 0-9
     OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR, //  10
     OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR, //  20
