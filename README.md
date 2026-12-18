@@ -1,14 +1,15 @@
 native
 ======
 
-The Native Library is intended to provide first class libraries for C++11. The
-code here is designed from the ground up with C++11 so that we can make smarter
-choices and tradeoffs to provide code that will stand the test of time.
+The Native Library provides first-class modern C++ utilities for strings, JSON,
+hashing, and UTF. It is designed as a small, header-only library that favors
+clear tradeoffs and long-term maintainability.
 
 Requirements
 ------------
 
-Compiler that supports C++11.
+A C++ compiler. The CMake `native::native` target currently requires C++11
+(`cxx_std_11`); unit tests need a C++14-capable toolchain for GoogleTest.
 
 Install
 -------
