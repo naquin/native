@@ -46,9 +46,9 @@ namespace detail {
 // Out-of-range flag value, larger than the largest value that can fit in
 // four decimal bytes (9999), but four of these added up together should
 // still not overflow uint16_t.
-constexpr std::int32_t OOR = 10000;
+inline constexpr std::int32_t OOR = 10000;
 
-alignas(16) constexpr std::uint16_t shift1[] = {
+alignas(16) inline constexpr std::uint16_t shift1[] = {
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, // 0-9
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  10
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  20
@@ -77,7 +77,7 @@ alignas(16) constexpr std::uint16_t shift1[] = {
     OOR, OOR, OOR, OOR, OOR, OOR                      // 250
 };
 
-alignas(16) constexpr std::uint16_t shift10[] = {
+alignas(16) inline constexpr std::uint16_t shift10[] = {
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, // 0-9
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  10
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  20
@@ -106,7 +106,7 @@ alignas(16) constexpr std::uint16_t shift10[] = {
     OOR, OOR, OOR, OOR, OOR, OOR                      // 250
 };
 
-alignas(16) constexpr std::uint16_t shift100[] = {
+alignas(16) inline constexpr std::uint16_t shift100[] = {
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, // 0-9
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  10
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  20
@@ -135,7 +135,7 @@ alignas(16) constexpr std::uint16_t shift100[] = {
     OOR, OOR, OOR, OOR, OOR, OOR                      // 250
 };
 
-alignas(16) constexpr std::uint16_t shift1000[] = {
+alignas(16) inline constexpr std::uint16_t shift1000[] = {
     OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR, // 0-9
     OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR, //  10
     OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR, //  20
@@ -173,7 +173,7 @@ struct max_string {
 
 template <typename T>
 T string_to_unsigned(const char* b, const std::size_t size) {
-    static_assert(!std::is_signed<T>::value, "Unsigned type expected");
+    static_assert(!std::is_signed_v<T>, "Unsigned type expected");
 
     const char* e = b + size;
 
@@ -234,29 +234,26 @@ T string_to_unsigned(const char* b, const std::size_t size) {
 }
 
 template <typename T, typename U>
-typename std::enable_if<std::numeric_limits<T>::is_signed, T>::type
-string_to_integer(const number_parse<U>& attribs) {
-    if (attribs.sign) {
-        T number = -string_to_unsigned<typename std::make_unsigned<T>::type>(
-            attribs.buffer, attribs.length);
-        if (!(number <= 0)) {
-            throw std::range_error("Negative overflow.");
+T string_to_integer(const number_parse<U>& attribs) {
+    if constexpr (std::is_signed_v<T>) {
+        if (attribs.sign) {
+            T number = -string_to_unsigned<std::make_unsigned_t<T>>(
+                attribs.buffer, attribs.length);
+            if (!(number <= 0)) {
+                throw std::range_error("Negative overflow.");
+            }
+            return number;
+        } else {
+            T number = string_to_unsigned<std::make_unsigned_t<T>>(
+                attribs.buffer, attribs.length);
+            if (!(number >= 0)) {
+                throw std::range_error("Overflow.");
+            }
+            return number;
         }
-        return number;
     } else {
-        T number = string_to_unsigned<typename std::make_unsigned<T>::type>(
-            attribs.buffer, attribs.length);
-        if (!(number >= 0)) {
-            throw std::range_error("Overflow.");
-        }
-        return number;
+        return string_to_unsigned<T>(attribs.buffer, attribs.length);
     }
-}
-
-template <typename T, typename U>
-typename std::enable_if<!std::numeric_limits<T>::is_signed, T>::type
-string_to_integer(const number_parse<U>& attribs) {
-    return string_to_unsigned<T>(attribs.buffer, attribs.length);
 }
 } // namespace detail
 } // namespace json

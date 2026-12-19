@@ -110,19 +110,19 @@ struct utf8 {
         switch (num_bytes) {
             case 6:
                 codepoint = (codepoint << 6) | (read_byte(istr) & 0x3fu);
-                // fallthrough
+                [[fallthrough]];
             case 5:
                 codepoint = (codepoint << 6) | (read_byte(istr) & 0x3fu);
-                // fallthrough
+                [[fallthrough]];
             case 4:
                 codepoint = (codepoint << 6) | (read_byte(istr) & 0x3fu);
-                // fallthrough
+                [[fallthrough]];
             case 3:
                 codepoint = (codepoint << 6) | (read_byte(istr) & 0x3fu);
-                // fallthrough
+                [[fallthrough]];
             case 2:
                 codepoint = (codepoint << 6) | (read_byte(istr) & 0x3fu);
-                // fallthrough
+                [[fallthrough]];
             case 1:
                 return codepoint;
             default:

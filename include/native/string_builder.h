@@ -53,7 +53,7 @@ public:
     using string_type = basic_string_builder<Ch>;
     using istring_type = basic_istring<Ch>;
 
-    static const size_type npos = -1;
+    static inline constexpr size_type npos = static_cast<size_type>(-1);
 
     // 1) Default constructor. Constructs empty string. The buffer capacity
     //    can be preallocated.
@@ -126,8 +126,8 @@ public:
 
     const_pointer data() const noexcept;
 
-    size_type size() const noexcept;
-    size_type length() const noexcept;
+    [[nodiscard]] size_type size() const noexcept;
+    [[nodiscard]] size_type length() const noexcept;
     size_type max_size() const noexcept;
     size_type capacity() const noexcept;
 
@@ -135,7 +135,7 @@ public:
     void resize(size_t n);
     void clear() noexcept;
 
-    bool empty() const noexcept;
+    [[nodiscard]] bool empty() const noexcept;
 
     slice_type slice() const noexcept;
 
@@ -144,7 +144,7 @@ public:
 
     // Moves the contents into an istring_type.
     // The builder will be empty afterwards.
-    istring_type str();
+    [[nodiscard]] istring_type str();
 
 private:
     friend basic_istring<Ch>;

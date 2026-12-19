@@ -1,8 +1,8 @@
-C++11 JSON
+C++17 JSON
 ==========
 
 Many C++ JSON libraries are either not completely type safe or too slow (or
-both). native::json aims to provide a modern C++11 interface with
+both). native::json aims to provide a modern C++17 interface with
 uncompromising performance.
 
 DOM-style

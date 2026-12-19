@@ -62,7 +62,7 @@ public:
     using slice_type = basic_string_slice<value_type>;
     using string_type = basic_istring<Ch>;
 
-    static const size_type npos;
+    static inline constexpr size_type npos = static_cast<size_type>(-1);
 
     // 1) Default constructor. Constructs empty string.
     basic_string_slice() noexcept;
@@ -124,12 +124,12 @@ public:
     const_reverse_iterator crbegin() const noexcept;
     const_reverse_iterator crend() const noexcept;
 
-    size_type size() const noexcept;
-    size_type length() const noexcept;
+    [[nodiscard]] size_type size() const noexcept;
+    [[nodiscard]] size_type length() const noexcept;
     size_type max_size() const noexcept;
     size_type capacity() const noexcept;
 
-    bool empty() const noexcept;
+    [[nodiscard]] bool empty() const noexcept;
 
     const_reference operator[](size_type pos) const;
 
@@ -143,27 +143,29 @@ public:
     size_type copy(value_type (&s)[Size], size_type pos = 0) const;
     this_type substr(size_type pos = 0, size_type n = npos) const;
 
-    string_type str() const { return string_type(data(), size()); }
+    [[nodiscard]] string_type str() const {
+        return string_type(data(), size());
+    }
     std_type std_str() const;
     // No c_str() on purpose. Splices are NOT NULL TERMINATED!!!
     const_pointer data() const noexcept;
 
     // 1) Split a string by ch.
-    std::vector<basic_string_slice> split(value_type ch) const;
+    [[nodiscard]] std::vector<basic_string_slice> split(value_type ch) const;
 
     // 2) Split a string by s.
-    std::vector<basic_string_slice> split(const_pointer s) const;
+    [[nodiscard]] std::vector<basic_string_slice> split(const_pointer s) const;
 
     // 3) Split a string by str.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value,
-                            std::vector<basic_string_slice>>::type
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>,
+                                   std::vector<basic_string_slice>>
     split(const String& str) const;
 
     // 1) Finds the first substring equal to str. If str.size() is zero, returns
     // pos.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     find(const String& str, size_type pos = 0) const noexcept;
 
     // 2) Finds the first substring equal to the first count characters of the
@@ -182,7 +184,7 @@ public:
     // 1) Finds the last substring equal to str. If str.size() is zero, returns
     //    pos or size()-1, whichever is smaller.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     rfind(const String& str, size_type pos = npos) const noexcept;
 
     // 2) Finds the last substring equal to the first count characters of the
@@ -201,7 +203,7 @@ public:
 
     // 1) Finds the first character equal to one of characters in str.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     find_first_of(const String& str, size_type pos = 0) const noexcept;
 
     // 2) Finds the first character equal to one of characters in the first
@@ -220,7 +222,7 @@ public:
 
     // 1) Finds the last character equal to one of characters in str.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     find_last_of(const String& str, size_type pos = npos) const noexcept;
 
     // 2) Finds the last character equal to one of characters in the first count
@@ -240,7 +242,7 @@ public:
 
     // 1) Finds the first character equal to none of characters in str.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     find_first_not_of(const String& str, size_type pos = 0) const noexcept;
 
     // 2) Finds the first character equal to none of characters in the first
@@ -260,7 +262,7 @@ public:
 
     // 1) Finds the last character equal to none of characters in str.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     find_last_not_of(const String& str, size_type pos = npos) const noexcept;
 
     // 2) Finds the last character equal to none of characters in the first
@@ -285,20 +287,20 @@ public:
     //    str.data(), rlen). For standard strings this function performs
     //    character-by-character lexicographical comparison.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, int>::type
+    std::enable_if_t<is_string_class_v<String>, int>
     compare(const String& str) const noexcept;
 
     // 2) Compares a [pos1, pos1+count1) substring of this string to str as if
     //    by this_type(*this, pos1, count1).compare(str)
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, int>::type
+    std::enable_if_t<is_string_class_v<String>, int>
     compare(size_type pos1, size_type n1, const String& str) const;
 
     // 3) Compares a [pos1, pos1+count1) substring of this string to a substring
     //    [pos2, pas2+count2) of str as if by
     //    this_type(*this, pos1, count1).compare(this_type(str, pos2, count2))
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, int>::type
+    std::enable_if_t<is_string_class_v<String>, int>
     compare(size_type pos1, size_type n1, const String& str, size_type pos2,
             size_type n2) const;
 
@@ -334,10 +336,6 @@ using u32string_slice = basic_string_slice<char32_t>;
 //
 // Implementations
 //
-
-template <typename Ch>
-constexpr const typename basic_string_slice<Ch>::size_type
-    basic_string_slice<Ch>::npos = -1;
 
 // 1) Default constructor. Constructs empty string.
 template <typename Ch>
@@ -523,8 +521,7 @@ basic_string_slice<Ch>::split(const_pointer s) const {
 // 3) Split a string by str.
 template <typename Ch>
 template <typename String>
-typename std::enable_if<is_string_class<String>::value,
-                        std::vector<basic_string_slice<Ch>>>::type
+std::enable_if_t<is_string_class_v<String>, std::vector<basic_string_slice<Ch>>>
 basic_string_slice<Ch>::split(const String& str) const {
     std::vector<slice_type> result;
     if (str.empty()) {
@@ -696,8 +693,8 @@ basic_string_slice<Ch>::data() const noexcept {
 // pos.
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value,
-                               typename basic_string_slice<Ch>::size_type>::type
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_string_slice<Ch>::size_type>
 basic_string_slice<Ch>::find(const String& str, size_type pos) const noexcept {
     return common::find(*this, str.data(), pos, str.size());
 }
@@ -726,8 +723,8 @@ basic_string_slice<Ch>::find(value_type c, size_type pos) const noexcept {
 //
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value,
-                               typename basic_string_slice<Ch>::size_type>::type
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_string_slice<Ch>::size_type>
 basic_string_slice<Ch>::rfind(const String& str, size_type pos) const noexcept {
     return common::rfind(*this, str.data(), pos, str.size());
 }
@@ -756,8 +753,8 @@ basic_string_slice<Ch>::rfind(value_type c, size_type pos) const noexcept {
 //
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value,
-                               typename basic_string_slice<Ch>::size_type>::type
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_string_slice<Ch>::size_type>
 basic_string_slice<Ch>::find_first_of(const String& str,
                                       size_type pos) const noexcept {
     return common::find_first_of(*this, str.data(), pos, str.size());
@@ -789,8 +786,8 @@ basic_string_slice<Ch>::find_first_of(value_type c,
 //
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value,
-                               typename basic_string_slice<Ch>::size_type>::type
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_string_slice<Ch>::size_type>
 basic_string_slice<Ch>::find_last_of(const String& str,
                                      size_type pos) const noexcept {
     return find_last_of(str.data(), pos, str.size());
@@ -822,8 +819,8 @@ basic_string_slice<Ch>::find_last_of(value_type c,
 //
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value,
-                               typename basic_string_slice<Ch>::size_type>::type
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_string_slice<Ch>::size_type>
 basic_string_slice<Ch>::find_first_not_of(const String& str,
                                           size_type pos) const noexcept {
     return find_first_not_of(str.data(), pos, str.size());
@@ -855,8 +852,8 @@ basic_string_slice<Ch>::find_first_not_of(value_type c,
 //
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value,
-                               typename basic_string_slice<Ch>::size_type>::type
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_string_slice<Ch>::size_type>
 basic_string_slice<Ch>::find_last_not_of(const String& str,
                                          size_type pos) const noexcept {
     return common::find_last_not_of(*this, str.data(), pos, str.size());
@@ -888,14 +885,14 @@ basic_string_slice<Ch>::find_last_not_of(value_type c,
 //
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value, int>::type
+inline std::enable_if_t<is_string_class_v<String>, int>
 basic_string_slice<Ch>::compare(const String& str) const noexcept {
     return common::compare(*this, str);
 }
 
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value, int>::type
+inline std::enable_if_t<is_string_class_v<String>, int>
 basic_string_slice<Ch>::compare(size_type pos1, size_type n1,
                                 const String& str) const {
     return common::compare(*this, pos1, n1, str);
@@ -903,7 +900,7 @@ basic_string_slice<Ch>::compare(size_type pos1, size_type n1,
 
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value, int>::type
+inline std::enable_if_t<is_string_class_v<String>, int>
 basic_string_slice<Ch>::compare(size_type pos1, size_type n1, const String& str,
                                 size_type pos2, size_type n2) const {
     return common::compare(*this, pos1, n1, str, pos2, n2);

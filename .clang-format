@@ -49,7 +49,7 @@ SpacesBeforeTrailingComments: 1
 SpacesInAngles: Never
 SpacesInContainerLiterals: true
 SpacesInParens: Never
-Standard: c++11
+Standard: c++17
 TabWidth: 4
 UseTab: Never
 ...

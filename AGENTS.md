@@ -13,11 +13,11 @@ Guidance for coding agents working on this repository.
 
 **Keep the library strictly header-only.** Do not add `.cpp` translation units, compiled library targets, or other non-header sources under `include/`. The only places that may contain compiled sources are `test/` and `benchmarks/`.
 
-The CMake `native::native` INTERFACE target currently declares `cxx_std_11` as its compile feature; raise that baseline only when a PR explicitly modernizes the language requirement.
+The CMake `native::native` INTERFACE target declares `cxx_std_17` as its compile feature.
 
 ## Build, test, and configure
 
-Requires CMake ≥ 3.16 and a C++14-capable compiler for the unit tests (GoogleTest).
+Requires CMake ≥ 3.16 and a C++17-capable compiler (library, unit tests, and benchmarks).
 
 ```bash
 # Configure (Debug preset; also: release, default, benchmarks)
@@ -93,7 +93,7 @@ Only when a released version needs a fix:
 - Target pull requests at **`main`**.
 - Keep PRs **small and focused** (one concern per PR: build system, bug fix, C++ upgrade, benchmark migration, etc.).
 - Prefer fixing bugs with a **regression test** under `test/` when practical.
-- Do not invent or expand scope into library refactors, C++17 upgrades, or Google Benchmark migration unless that is the PR’s explicit goal.
+- Do not invent or expand scope into library refactors or later modernization steps (e.g. `string_view` interop, `json::any`/`std::variant`) unless that is the PR’s explicit goal.
 - Keep the library **strictly header-only**; compiled code belongs only in `test/` and `benchmarks/`.
 - Unit tests must build and run with **GoogleTest + the standard library only**.
 - Benchmarks under `benchmarks/` use **Google Benchmark** only (no Boost); keep them opt-in via `NATIVE_BUILD_BENCHMARKS`.

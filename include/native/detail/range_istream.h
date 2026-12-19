@@ -28,8 +28,8 @@ template <typename Iterator>
 class range_istream {
 public:
     using iterator_type = Iterator;
-    using char_type = typename std::remove_cv<
-        typename std::remove_reference<decltype(*iterator_type())>::type>::type;
+    using char_type = std::remove_cv_t<
+        typename std::remove_reference<decltype(*iterator_type())>::type>;
 
     range_istream(iterator_type first, iterator_type last)
         : _head{first}

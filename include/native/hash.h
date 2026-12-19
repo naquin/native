@@ -106,7 +106,7 @@ struct basic_fnv1_hasher {
     }
 
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     operator()(const String& s) {
         return (*this)(s.data(), s.size());
     }
@@ -161,7 +161,7 @@ struct basic_fnv1a_hasher {
     }
 
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     operator()(const String& s) {
         return (*this)(s.data(), s.size());
     }
@@ -218,14 +218,14 @@ constexpr size_t operator"" _hash(const char* s, size_t size) {
 //
 
 // generic hash
-inline size_t hash(const void* buf, size_t size) {
+[[nodiscard]] inline size_t hash(const void* buf, size_t size) {
     return default_hasher()(buf, size);
 }
 
-inline size_t hash(const char* s) { return default_hasher()(s); }
+[[nodiscard]] inline size_t hash(const char* s) { return default_hasher()(s); }
 
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value, size_t>::type
+[[nodiscard]] inline std::enable_if_t<is_string_class_v<String>, size_t>
 hash(const String& s) {
     return default_hasher()(s);
 }
@@ -238,7 +238,7 @@ inline size_t fnv1(const void* buf, size_t size) {
 }
 
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value, size_t>::type
+inline std::enable_if_t<is_string_class_v<String>, size_t>
 fnv1(const String& s) {
     return fnv1_hasher()(s);
 }
@@ -251,7 +251,7 @@ inline size_t fnv1a(const void* buf, size_t size) {
 }
 
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value, size_t>::type
+inline std::enable_if_t<is_string_class_v<String>, size_t>
 fnv1a(const String& s) {
     return fnv1a_hasher()(s);
 }
@@ -264,9 +264,8 @@ inline std::uint32_t fnv32(const void* buf, size_t size) {
 }
 
 template <typename String>
-inline
-    typename std::enable_if<is_string_class<String>::value, std::uint32_t>::type
-    fnv32(const String& s) {
+inline std::enable_if_t<is_string_class_v<String>, std::uint32_t>
+fnv32(const String& s) {
     return fnv1_32_hasher()(s);
 }
 
@@ -278,9 +277,8 @@ inline std::uint64_t fnv64(const void* buf, size_t size) {
 }
 
 template <typename String>
-inline
-    typename std::enable_if<is_string_class<String>::value, std::uint64_t>::type
-    fnv64(const String& s) {
+inline std::enable_if_t<is_string_class_v<String>, std::uint64_t>
+fnv64(const String& s) {
     return fnv1_64_hasher()(s);
 }
 
@@ -292,9 +290,8 @@ inline std::uint32_t fnv32a(const void* buf, size_t size) {
 }
 
 template <typename String>
-inline
-    typename std::enable_if<is_string_class<String>::value, std::uint32_t>::type
-    fnv32a(const String& s) {
+inline std::enable_if_t<is_string_class_v<String>, std::uint32_t>
+fnv32a(const String& s) {
     return fnv1a_32_hasher()(s);
 }
 
@@ -306,9 +303,8 @@ inline std::uint64_t fnv64a(const void* buf, size_t size) {
 }
 
 template <typename String>
-inline
-    typename std::enable_if<is_string_class<String>::value, std::uint64_t>::type
-    fnv64a(const String& s) {
+inline std::enable_if_t<is_string_class_v<String>, std::uint64_t>
+fnv64a(const String& s) {
     return fnv1a_64_hasher()(s);
 }
 

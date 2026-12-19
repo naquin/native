@@ -44,9 +44,9 @@ namespace detail {
 // Out-of-range flag value, larger than the largest value that can fit in
 // four decimal bytes (9999), but four of these added up together should
 // still not overflow uint16_t.
-constexpr std::int32_t OOR = 10000;
+inline constexpr std::int32_t OOR = 10000;
 
-alignas(16) constexpr std::uint16_t shift1[] = {
+alignas(16) inline constexpr std::uint16_t shift1[] = {
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, // 0-9
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  10
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  20
@@ -75,7 +75,7 @@ alignas(16) constexpr std::uint16_t shift1[] = {
     OOR, OOR, OOR, OOR, OOR, OOR                      // 250
 };
 
-alignas(16) constexpr std::uint16_t shift10[] = {
+alignas(16) inline constexpr std::uint16_t shift10[] = {
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, // 0-9
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  10
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  20
@@ -104,7 +104,7 @@ alignas(16) constexpr std::uint16_t shift10[] = {
     OOR, OOR, OOR, OOR, OOR, OOR                      // 250
 };
 
-alignas(16) constexpr std::uint16_t shift100[] = {
+alignas(16) inline constexpr std::uint16_t shift100[] = {
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, // 0-9
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  10
     OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, OOR, //  20
@@ -133,7 +133,7 @@ alignas(16) constexpr std::uint16_t shift100[] = {
     OOR, OOR, OOR, OOR, OOR, OOR                      // 250
 };
 
-alignas(16) constexpr std::uint16_t shift1000[] = {
+alignas(16) inline constexpr std::uint16_t shift1000[] = {
     OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR, // 0-9
     OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR, //  10
     OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR,  OOR, //  20
@@ -170,7 +170,7 @@ struct max_string {
 
 template <typename T>
 T string_to_unsigned(const char* b, const std::size_t size) {
-    static_assert(!std::is_signed<T>::value, "Unsigned type expected");
+    static_assert(!std::is_signed_v<T>, "Unsigned type expected");
 
     const char* e = b + size;
 
@@ -231,29 +231,26 @@ T string_to_unsigned(const char* b, const std::size_t size) {
 }
 
 template <typename T, typename U>
-typename std::enable_if<std::numeric_limits<T>::is_signed, T>::type
-string_to_integer(const detail::number_parse<U>& attribs) {
-    if (attribs.sign) {
-        T number = -string_to_unsigned<typename std::make_unsigned<T>::type>(
-            attribs.buffer, attribs.length);
-        if (!(number <= 0)) {
-            throw std::range_error("Negative overflow.");
+T string_to_integer(const detail::number_parse<U>& attribs) {
+    if constexpr (std::is_signed_v<T>) {
+        if (attribs.sign) {
+            T number = -string_to_unsigned<std::make_unsigned_t<T>>(
+                attribs.buffer, attribs.length);
+            if (!(number <= 0)) {
+                throw std::range_error("Negative overflow.");
+            }
+            return number;
+        } else {
+            T number = string_to_unsigned<std::make_unsigned_t<T>>(
+                attribs.buffer, attribs.length);
+            if (!(number >= 0)) {
+                throw std::range_error("Overflow.");
+            }
+            return number;
         }
-        return number;
     } else {
-        T number = string_to_unsigned<typename std::make_unsigned<T>::type>(
-            attribs.buffer, attribs.length);
-        if (!(number >= 0)) {
-            throw std::range_error("Overflow.");
-        }
-        return number;
+        return string_to_unsigned<T>(attribs.buffer, attribs.length);
     }
-}
-
-template <typename T, typename U>
-typename std::enable_if<!std::numeric_limits<T>::is_signed, T>::type
-string_to_integer(const detail::number_parse<U>& attribs) {
-    return string_to_unsigned<T>(attribs.buffer, attribs.length);
 }
 
 /**
@@ -312,61 +309,37 @@ inline std::uint32_t uint64_to_buffer_unsafe(uint64_t v, char* const buffer) {
     return result;
 }
 
-template <class T>
-constexpr typename std::enable_if<std::is_same<T, char>::value, size_t>::type
-estimate_space_needed(T) {
-    return 1;
-}
-
 template <class Source>
-typename std::enable_if<std::is_convertible<Source, const char*>::value,
-                        size_t>::type
-estimate_space_needed(Source value) {
-    const char* c = value;
-    if (c) {
-        return std::strlen(c);
+size_t estimate_space_needed(Source value) {
+    if constexpr (std::is_same_v<Source, char>) {
+        return 1;
+    } else if constexpr (std::is_enum_v<Source>) {
+        return estimate_space_needed(
+            static_cast<std::underlying_type_t<Source>>(value));
+    } else if constexpr (std::is_integral_v<Source>) {
+        if constexpr (sizeof(Source) < 4) {
+            using Intermediate =
+                std::conditional_t<std::is_signed_v<Source>, int64_t, uint64_t>;
+            return estimate_space_needed(static_cast<Intermediate>(value));
+        } else if constexpr (std::is_signed_v<Source>) {
+            if (value < 0) {
+                return 1 + digits10(static_cast<uint64_t>(-value));
+            }
+            return digits10(static_cast<uint64_t>(value));
+        } else {
+            return digits10(value);
+        }
+    } else if constexpr (std::is_convertible_v<Source, const char*>) {
+        const char* c = value;
+        if (c) {
+            return std::strlen(c);
+        }
+        return 0;
+    } else {
+        static_assert(!sizeof(Source*),
+                      "unsupported estimate_space_needed type");
+        return 0;
     }
-    return 0;
-}
-
-template <class Source>
-typename std::enable_if<std::is_integral<Source>::value &&
-                            std::is_signed<Source>::value &&
-                            sizeof(Source) >= 4 && sizeof(Source) < 16,
-                        size_t>::type
-estimate_space_needed(Source value) {
-    if (value < 0) {
-        return 1 + digits10(static_cast<uint64_t>(-value));
-    }
-
-    return digits10(static_cast<uint64_t>(value));
-}
-
-template <class Source>
-typename std::enable_if<std::is_integral<Source>::value &&
-                            !std::is_signed<Source>::value &&
-                            sizeof(Source) >= 4 && sizeof(Source) < 16,
-                        size_t>::type
-estimate_space_needed(Source value) {
-    return digits10(value);
-}
-
-template <class Source>
-typename std::enable_if<std::is_integral<Source>::value && sizeof(Source) < 4 &&
-                            !std::is_same<Source, char>::value,
-                        size_t>::type
-estimate_space_needed(Source value) {
-    using Intermediate =
-        typename std::conditional<std::is_signed<Source>::value, int64_t,
-                                  uint64_t>::type;
-    return estimate_space_needed(static_cast<Intermediate>(value));
-}
-
-template <class Source>
-typename std::enable_if<std::is_enum<Source>::value, size_t>::type
-estimate_space_needed(Source value) {
-    return estimate_space_needed(
-        static_cast<typename std::underlying_type<Source>::type>(value));
 }
 
 // int32_t and int64_t to string (by appending) go through here. The
@@ -375,50 +348,29 @@ estimate_space_needed(Source value) {
 // incurs no dynamic allocation below 23 bytes and no number has more
 // than 22 bytes in its textual representation (20 for digits, one for
 // sign, one for the terminating 0).
-
 template <class Stream, class Source>
-typename std::enable_if<std::is_integral<Source>::value &&
-                        std::is_signed<Source>::value &&
-                        sizeof(Source) >= 4>::type
+std::enable_if_t<std::is_integral_v<Source> || std::is_enum_v<Source>>
 stream_append(Stream& stream, Source value) {
-    char buffer[20];
-    if (value < 0) {
-        stream.put('-');
-        stream.write(buffer, uint64_to_buffer_unsafe(-uint64_t(value), buffer));
+    if constexpr (std::is_enum_v<Source>) {
+        stream_append(stream,
+                      static_cast<std::underlying_type_t<Source>>(value));
+    } else if constexpr (sizeof(Source) < 4) {
+        using Intermediate =
+            std::conditional_t<std::is_signed_v<Source>, int64_t, uint64_t>;
+        stream_append(stream, static_cast<Intermediate>(value));
+    } else if constexpr (std::is_signed_v<Source>) {
+        char buffer[20];
+        if (value < 0) {
+            stream.put('-');
+            stream.write(buffer,
+                         uint64_to_buffer_unsafe(-uint64_t(value), buffer));
+        } else {
+            stream.write(buffer, uint64_to_buffer_unsafe(value, buffer));
+        }
     } else {
+        char buffer[20];
         stream.write(buffer, uint64_to_buffer_unsafe(value, buffer));
     }
-}
-
-// As above, but for uint32_t and uint64_t.
-template <class Stream, class Source>
-typename std::enable_if<std::is_integral<Source>::value &&
-                        !std::is_signed<Source>::value &&
-                        sizeof(Source) >= 4>::type
-stream_append(Stream& stream, Source value) {
-    char buffer[20];
-    stream.write(buffer, uint64_to_buffer_unsafe(value, buffer));
-}
-
-// All small signed and unsigned integers to string go through 32-bit
-// types int32_t and uint32_t, respectively.
-template <class Stream, class Source>
-typename std::enable_if<std::is_integral<Source>::value &&
-                        sizeof(Source) < 4>::type
-stream_append(Stream& stream, Source value) {
-    using Intermediate =
-        typename std::conditional<std::is_signed<Source>::value, int64_t,
-                                  uint64_t>::type;
-    stream_append(stream, static_cast<Intermediate>(value));
-}
-
-// Enumerated values get appended as integers.
-template <class Stream, class Source>
-typename std::enable_if<std::is_enum<Source>::value>::type
-stream_append(Stream& stream, Source value) {
-    stream_append(
-        stream,
-        static_cast<typename std::underlying_type<Source>::type>(value));
 }
 
 } // namespace detail

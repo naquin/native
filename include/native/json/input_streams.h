@@ -59,8 +59,8 @@ template <typename Iterator>
 class iterator_stream {
 public:
     using iterator_type = Iterator;
-    using char_type = typename std::remove_cv<
-        typename std::remove_reference<decltype(*iterator_type())>::type>::type;
+    using char_type =
+        std::remove_cv_t<std::remove_reference_t<decltype(*iterator_type())>>;
 
     iterator_stream(iterator_type first, iterator_type last)
         : _head(first)

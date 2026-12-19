@@ -40,14 +40,14 @@ class string_base;
 
 template <class T>
 struct is_string_class {
-    enum {
-        value = std::is_base_of<string_base, T>::value ||
-                std::is_same<T, std::string>::value ||
-                std::is_same<T, std::u16string>::value ||
-                std::is_same<T, std::u32string>::value ||
-                std::is_same<T, std::wstring>::value
-    };
+    static constexpr bool value =
+        std::is_base_of_v<string_base, T> || std::is_same_v<T, std::string> ||
+        std::is_same_v<T, std::u16string> ||
+        std::is_same_v<T, std::u32string> || std::is_same_v<T, std::wstring>;
 };
+
+template <class T>
+inline constexpr bool is_string_class_v = is_string_class<T>::value;
 
 class string_base {
 public:

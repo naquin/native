@@ -60,12 +60,12 @@ namespace json {
 //
 //         // parse any integer
 //         template <typename T>
-//         std::enable_if<std::is_integral<T>::value, void>::type
+//         std::enable_if_t<std::is_integral_v<T>, void>
 //         value(T val) {}
 //
 //         // parse any floating point
 //         template <typename T>
-//         std::enable_if<std::is_floating_point<T>::value, void>::type
+//         std::enable_if_t<std::is_floating_point_v<T>, void>
 //         value(T val) {}
 //     };
 template <typename Ch = char>
