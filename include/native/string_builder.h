@@ -34,6 +34,7 @@ public:
     using this_type = basic_string_builder<Ch>;
     using traits_type = std::char_traits<Ch>;
     using char_type = typename traits_type::char_type;
+    using value_type = char_type;
     using allocator_type = std::allocator<Ch>;
     using size_type = typename allocator_type::size_type;
     using difference_type = typename allocator_type::difference_type;
@@ -47,6 +48,7 @@ public:
     using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
     using std_type = std::basic_string<char_type>;
+    using view_type = std::basic_string_view<char_type>;
     using common = detail::string_common<this_type>;
     using core_type = string_builder_core<Ch>;
     using slice_type = basic_string_slice<char_type>;
@@ -74,6 +76,7 @@ public:
                          size_type n = npos);
     basic_string_builder(const slice_type& str, size_type pos,
                          size_type n = npos);
+    basic_string_builder(view_type str, size_type pos, size_type n = npos);
 
     // 4) Constructs the string with the first count characters of character
     //    string pointed to by s. s can contain null characters. s must not be
@@ -95,6 +98,7 @@ public:
     basic_string_builder(const istring_type& str);
     basic_string_builder(const std_type& str);
     basic_string_builder(const slice_type& str);
+    basic_string_builder(view_type str);
 
     // 8) Move constructor. Constructs the string with the contents of other
     //    using move semantics.
@@ -123,6 +127,7 @@ public:
 
     basic_string_builder& put(char_type ch);
     basic_string_builder& write(const_pointer s, size_type length);
+    basic_string_builder& write(view_type str);
 
     const_pointer data() const noexcept;
 
@@ -141,6 +146,9 @@ public:
 
     slice_type operator()(size_type start) const;
     slice_type operator()(size_type start, size_type end) const;
+
+    [[nodiscard]] view_type view() const noexcept;
+    operator view_type() const noexcept;
 
     // Moves the contents into an istring_type.
     // The builder will be empty afterwards.
@@ -212,6 +220,11 @@ basic_string_builder<Ch>::basic_string_builder(const slice_type& str,
                                                size_type pos, size_type n)
     : _core(str.data() + pos, _substr_length(str, pos, n)) {}
 
+template <typename Ch>
+basic_string_builder<Ch>::basic_string_builder(view_type str, size_type pos,
+                                               size_type n)
+    : _core(str.data() + pos, _substr_length(str, pos, n)) {}
+
 // 4) Constructs the string with the first count characters of character string
 //    pointed to by s. s can contain null characters. s must not be a NULL
 //    pointer.
@@ -251,6 +264,10 @@ basic_string_builder<Ch>::basic_string_builder(const std_type& str)
 
 template <typename Ch>
 basic_string_builder<Ch>::basic_string_builder(const slice_type& str)
+    : _core(str.data(), str.size()) {}
+
+template <typename Ch>
+basic_string_builder<Ch>::basic_string_builder(view_type str)
     : _core(str.data(), str.size()) {}
 
 // 8) Move constructor. Constructs the string with the contents of other using
@@ -332,6 +349,17 @@ typename basic_string_builder<Ch>::slice_type
 basic_string_builder<Ch>::slice() const noexcept {
     return slice_type(this->_core.data(),
                       this->_core.data() + this->_core.size());
+}
+
+template <typename Ch>
+inline typename basic_string_builder<Ch>::view_type
+basic_string_builder<Ch>::view() const noexcept {
+    return view_type(data(), size());
+}
+
+template <typename Ch>
+inline basic_string_builder<Ch>::operator view_type() const noexcept {
+    return view();
 }
 
 //
@@ -531,10 +559,18 @@ basic_string_builder<Ch>& basic_string_builder<Ch>::put(char_type ch) {
 template <typename Ch>
 basic_string_builder<Ch>& basic_string_builder<Ch>::write(const_pointer s,
                                                           size_type length) {
+    if (length == 0) {
+        return *this;
+    }
     const auto size = _core.size();
     _core.resize(size + length);
     std::copy(s, s + length, _core.mutable_data() + size);
     return *this;
+}
+
+template <typename Ch>
+basic_string_builder<Ch>& basic_string_builder<Ch>::write(view_type str) {
+    return write(str.data(), str.size());
 }
 
 //
@@ -575,6 +611,14 @@ basic_string_builder<Ch>&
 operator<<(basic_string_builder<Ch>& s,
            const typename basic_string_builder<Ch>::slice_type& str) {
     s.write(str.data(), str.length());
+    return s;
+}
+
+template <typename Ch>
+basic_string_builder<Ch>&
+operator<<(basic_string_builder<Ch>& s,
+           typename basic_string_builder<Ch>::view_type str) {
+    s.write(str);
     return s;
 }
 

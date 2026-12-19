@@ -1161,5 +1161,13 @@ any_type parse(const Ch (&str)[Size]) {
     return result;
 }
 
+template <typename any_type, typename Ch>
+any_type parse(std::basic_string_view<Ch> str) {
+    any_type result;
+    typename any_type::handler handler{result};
+    parser{}.parse(str.data(), str.size(), handler);
+    return result;
+}
+
 } // namespace json
 } // namespace native

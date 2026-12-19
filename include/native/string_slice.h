@@ -57,6 +57,7 @@ public:
     using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
     using std_type = std::basic_string<value_type>;
+    using view_type = std::basic_string_view<value_type>;
     using common = detail::string_common<this_type>;
     using core_type = string_core<Ch>;
     using slice_type = basic_string_slice<value_type>;
@@ -76,6 +77,7 @@ public:
     basic_string_slice(const std_type& str, size_type pos, size_type n = npos);
     basic_string_slice(const basic_string_slice& str, size_type pos,
                        size_type n = npos);
+    basic_string_slice(view_type str, size_type pos, size_type n = npos);
 
     // 4) Constructs the string with the first count characters of character
     //    string pointed to by s. s can contain null characters. s must not be
@@ -95,6 +97,7 @@ public:
     basic_string_slice(const basic_string_slice& str);
     basic_string_slice(const string_type& str);
     basic_string_slice(const std_type& str);
+    basic_string_slice(view_type str);
 
     // 8) Move constructor. Constructs the string with the contents of other
     //    using move semantics.
@@ -104,6 +107,7 @@ public:
     basic_string_slice& operator=(const basic_string_slice& str);
     basic_string_slice& operator=(const std_type& str);
     basic_string_slice& operator=(const string_type& str);
+    basic_string_slice& operator=(view_type str);
 
     // 2) Replaces the contents with those of str using move semantics. str is
     //    in undefined state after the operation.
@@ -149,6 +153,10 @@ public:
     std_type std_str() const;
     // No c_str() on purpose. Splices are NOT NULL TERMINATED!!!
     const_pointer data() const noexcept;
+
+    // std::basic_string_view interop (views may be non-null-terminated).
+    [[nodiscard]] view_type view() const noexcept;
+    operator view_type() const noexcept;
 
     // 1) Split a string by ch.
     [[nodiscard]] std::vector<basic_string_slice> split(value_type ch) const;
@@ -383,6 +391,18 @@ basic_string_slice<Ch>::basic_string_slice(const string_type& str,
     }
 }
 
+template <typename Ch>
+basic_string_slice<Ch>::basic_string_slice(view_type str, size_type pos,
+                                           size_type n) {
+    if (pos >= str.size()) {
+        this->throw_out_of_range();
+    } else {
+        n = std::min(n, str.size() - pos);
+        _head = str.data() + pos;
+        _length = n;
+    }
+}
+
 // 4) Constructs the string with the first count characters of character
 //    string pointed to by s. s can contain null characters. s must not be
 //    a NULL pointer.
@@ -423,6 +443,11 @@ basic_string_slice<Ch>::basic_string_slice(const std_type& str)
     : _head(str.data())
     , _length(str.size()) {}
 
+template <typename Ch>
+basic_string_slice<Ch>::basic_string_slice(view_type str)
+    : _head(str.data())
+    , _length(str.size()) {}
+
 // 8) Move constructor. Constructs the string with the contents of other
 //    using move semantics.
 template <typename Ch>
@@ -449,6 +474,13 @@ basic_string_slice<Ch>& basic_string_slice<Ch>::operator=(const std_type& str) {
 template <typename Ch>
 basic_string_slice<Ch>&
 basic_string_slice<Ch>::operator=(const string_type& str) {
+    this->_head = str.data();
+    this->_length = str.size();
+    return *this;
+}
+
+template <typename Ch>
+basic_string_slice<Ch>& basic_string_slice<Ch>::operator=(view_type str) {
     this->_head = str.data();
     this->_length = str.size();
     return *this;
@@ -684,6 +716,17 @@ template <typename Ch>
 inline typename basic_string_slice<Ch>::const_pointer
 basic_string_slice<Ch>::data() const noexcept {
     return this->_head;
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::view_type
+basic_string_slice<Ch>::view() const noexcept {
+    return view_type(data(), size());
+}
+
+template <typename Ch>
+inline basic_string_slice<Ch>::operator view_type() const noexcept {
+    return view();
 }
 
 //

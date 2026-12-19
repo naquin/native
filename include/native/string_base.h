@@ -20,6 +20,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <type_traits>
 
 namespace native {
@@ -43,7 +44,11 @@ struct is_string_class {
     static constexpr bool value =
         std::is_base_of_v<string_base, T> || std::is_same_v<T, std::string> ||
         std::is_same_v<T, std::u16string> ||
-        std::is_same_v<T, std::u32string> || std::is_same_v<T, std::wstring>;
+        std::is_same_v<T, std::u32string> || std::is_same_v<T, std::wstring> ||
+        std::is_same_v<T, std::string_view> ||
+        std::is_same_v<T, std::u16string_view> ||
+        std::is_same_v<T, std::u32string_view> ||
+        std::is_same_v<T, std::wstring_view>;
 };
 
 template <class T>

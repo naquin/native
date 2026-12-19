@@ -61,6 +61,7 @@ public:
     using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
     using std_type = std::basic_string<value_type>;
+    using view_type = std::basic_string_view<value_type>;
     using common = detail::string_common<this_type>;
     using core_type = string_core<Ch>;
     using slice_type = basic_string_slice<value_type>;
@@ -82,6 +83,7 @@ public:
     basic_istring(const basic_istring& str, size_type pos, size_type n = npos);
     basic_istring(const std_type& str, size_type pos, size_type n = npos);
     basic_istring(const slice_type& str, size_type pos, size_type n = npos);
+    basic_istring(view_type str, size_type pos, size_type n = npos);
 
     // 4) Constructs the string with the first count characters of character
     //    string pointed to by s. s can contain null characters. s must not be
@@ -102,6 +104,7 @@ public:
     basic_istring(const basic_istring& str);
     basic_istring(const std_type& str);
     basic_istring(const slice_type& str);
+    basic_istring(view_type str);
 
     // 8) Move constructor. Constructs the string with the contents of other
     //    using move semantics.
@@ -118,6 +121,7 @@ public:
     basic_istring& operator=(const basic_istring& str);
     basic_istring& operator=(const std_type& str);
     basic_istring& operator=(const slice_type& str);
+    basic_istring& operator=(view_type str);
 
     // 2) Replaces the contents with those of str using move semantics. str is
     //    in undefined state after the operation.
@@ -137,6 +141,7 @@ public:
     basic_istring& assign(const basic_istring& str);
     basic_istring& assign(const std_type& str);
     basic_istring& assign(const slice_type& str);
+    basic_istring& assign(view_type str);
 
     const_iterator begin() const noexcept;
     const_iterator end() const noexcept;
@@ -174,6 +179,11 @@ public:
     const_pointer data() const noexcept;
     const_pointer c_str() const noexcept;
     std_type std_str() const;
+
+    // std::basic_string_view interop. Do not pass the result of view() to
+    // literal(); views are neither guaranteed static nor null-terminated.
+    [[nodiscard]] view_type view() const noexcept;
+    operator view_type() const noexcept;
 
     // Return a hash for this string. Hashes are computed once and then cached
     // for strings that don't fit in the small string optimization.
@@ -433,6 +443,10 @@ basic_istring<Ch>::basic_istring(const slice_type& str, size_type pos,
                                  size_type n)
     : _core(str.data() + pos, _substr_length(str, pos, n)) {}
 
+template <typename Ch>
+basic_istring<Ch>::basic_istring(view_type str, size_type pos, size_type n)
+    : _core(str.data() + pos, _substr_length(str, pos, n)) {}
+
 // 4) Constructs the string with the first count characters of character string
 //    pointed to by s. s can contain null characters. s must not be a NULL
 //    pointer.
@@ -466,6 +480,10 @@ basic_istring<Ch>::basic_istring(const std_type& str)
 
 template <typename Ch>
 basic_istring<Ch>::basic_istring(const slice_type& str)
+    : _core(str.data(), str.size()) {}
+
+template <typename Ch>
+basic_istring<Ch>::basic_istring(view_type str)
     : _core(str.data(), str.size()) {}
 
 // 8) Move constructor. Constructs the string with the contents of other using
@@ -502,6 +520,12 @@ basic_istring<Ch>& basic_istring<Ch>::operator=(const std_type& str) {
 
 template <typename Ch>
 basic_istring<Ch>& basic_istring<Ch>::operator=(const slice_type& str) {
+    this->_core.assign(str.data(), str.size());
+    return *this;
+}
+
+template <typename Ch>
+basic_istring<Ch>& basic_istring<Ch>::operator=(view_type str) {
     this->_core.assign(str.data(), str.size());
     return *this;
 }
@@ -557,6 +581,12 @@ basic_istring<Ch>& basic_istring<Ch>::assign(const std_type& str) {
 
 template <typename Ch>
 basic_istring<Ch>& basic_istring<Ch>::assign(const slice_type& str) {
+    this->_core.assign(str.data(), str.size());
+    return *this;
+}
+
+template <typename Ch>
+basic_istring<Ch>& basic_istring<Ch>::assign(view_type str) {
     this->_core.assign(str.data(), str.size());
     return *this;
 }
@@ -716,6 +746,17 @@ template <typename Ch>
 typename basic_istring<Ch>::const_pointer
 basic_istring<Ch>::data() const noexcept {
     return this->_core.data();
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::view_type
+basic_istring<Ch>::view() const noexcept {
+    return view_type(data(), size());
+}
+
+template <typename Ch>
+inline basic_istring<Ch>::operator view_type() const noexcept {
+    return view();
 }
 
 //

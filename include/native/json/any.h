@@ -243,6 +243,11 @@ template <typename any_type = any, typename Ch>
 template <typename any_type = any, typename Ch, std::size_t Size>
 [[nodiscard]] any_type parse(const Ch (&str)[Size]);
 
+// Parses a possibly non-null-terminated view (including sub-views into a
+// larger buffer). Only characters in [data(), data()+size()) are considered.
+template <typename any_type = any, typename Ch>
+[[nodiscard]] any_type parse(std::basic_string_view<Ch> str);
+
 } // namespace json
 } // namespace native
 
