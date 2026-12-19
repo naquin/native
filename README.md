@@ -5,6 +5,13 @@ The Native Library provides first-class modern C++ utilities for strings, JSON,
 hashing, and UTF. It is designed as a small, header-only library that favors
 clear tradeoffs and long-term maintainability.
 
+`istring`, `string_slice`, and `string_builder` interoperate with
+`std::string_view` / `std::basic_string_view` (construction, assignment,
+comparisons, hashing/search via `is_string_class`, and conversion through
+`view()` / `operator std::string_view()`). `json::parse` accepts
+`std::string_view`, including non-null-terminated sub-views into larger
+buffers. `istring::literal` remains array-only (static lifetime).
+
 Requirements
 ------------
 

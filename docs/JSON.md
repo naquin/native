@@ -35,6 +35,11 @@ any.dump(std::cout); // write formatted json to stream
 // initialization
 json::any object{{{"foo", 42}, {"bar", "string"}}};
 json::any array{{42, "hello", true, nullptr}};
+
+// std::string_view — including non-null-terminated slices of a larger buffer
+const char buf[] = R"json(xx{"foo":1}trail)json";
+auto view = std::string_view(buf + 2, 9); // {"foo":1}
+auto from_view = native::json::parse(view);
 ```
 
 SAX-style

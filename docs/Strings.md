@@ -81,6 +81,26 @@ istring s = "foobar";
 string_splice splice_s = s(3,6); // "bar"
 ```
 
+std::string_view interop
+------------------------
+
+`istring`, `string_slice`, and `string_builder` accept and produce
+`std::string_view` (or `std::basic_string_view<CharT>`):
+
+```
+std::string_view sv = "hello";
+istring s(sv);
+string_slice slice = sv;
+EXPECT_EQ(sv, s.view());
+
+// Non-null-terminated sub-views are fine (length-aware APIs).
+const char buf[] = "xxhelloyy";
+istring mid(std::string_view(buf + 2, 5));
+
+// literal() stays array-only — views are not static / not necessarily NUL-terminated.
+auto lit = istring::literal("compile-time");
+```
+
 Hashing
 -------
 
