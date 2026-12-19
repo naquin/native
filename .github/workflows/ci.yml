@@ -11,21 +11,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Pin to Ubuntu's clang-format package (currently 18.x on ubuntu-latest) so
-  # local and CI formatting stay deterministic. First-party paths only; vendored
-  # double-conversion is excluded.
+  # Pin runner + package so formatting stays deterministic. ubuntu-latest now
+  # ships clang-format 21, which disagrees with 18 on macro-continuation
+  # alignment. First-party paths only; vendored double-conversion is excluded.
   clang-format:
     name: clang-format
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install clang-format
+      - name: Install clang-format 18
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-format
-          clang-format --version
+          sudo apt-get install -y clang-format-18
+          clang-format-18 --version
 
       - name: Check formatting
         run: |
@@ -36,7 +36,7 @@ jobs:
               ! -path 'include/native/detail/double-conversion/*' \
               | sort
           )
-          clang-format --dry-run --Werror "${files[@]}"
+          clang-format-18 --dry-run --Werror "${files[@]}"
 
   build-test:
     name: ${{ matrix.name }}

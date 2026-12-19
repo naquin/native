@@ -99,5 +99,5 @@ Only when a released version needs a fix:
 - Benchmarks under `benchmarks/` use **Google Benchmark** only (no Boost); keep them opt-in via `NATIVE_BUILD_BENCHMARKS`.
 - Follow **K&R bracing** (opening `{` on the same line as the declaration or control statement). This is configured in `.clang-format` via `BreakBeforeBraces: Attach`. Match the rest of the style there; keep headers self-contained and header-only friendly.
 - Use **`#pragma once`** as the include guard for all first-party headers under `include/native/` (except vendored `detail/double-conversion/`), `test/`, and `benchmarks/`. Do not introduce new `#ifndef` / `#define` / `#endif` header guards.
-- Keep first-party sources clang-format clean. CI runs `clang-format` (Ubuntu `clang-format`, currently 18.x) with `--dry-run --Werror` on first-party files; exclude `include/native/detail/double-conversion/`.
+- Keep first-party sources clang-format clean. CI runs pinned `clang-format-18` on `ubuntu-24.04` with `--dry-run --Werror` on first-party files; exclude `include/native/detail/double-conversion/`. Format locally with clang-format 18 to match CI.
 - First-party compiled targets (`native_tests`, `native_header_checks`, `native_benchmarks`) build with `-Wall -Wextra` (GCC/Clang) or `/W4` (MSVC). Do **not** attach warning flags to the `INTERFACE` `native::native` target.
