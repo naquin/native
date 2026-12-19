@@ -23,7 +23,9 @@
 #include "native/json/conversion.h"
 #include "native/json/types.h"
 
+#include <string_view>
 #include <unordered_map>
+#include <variant>
 #include <vector>
 
 namespace native {
@@ -89,13 +91,13 @@ public:
     basic_any(const object& value);
     basic_any(object&& value);
 
-    basic_any(const basic_any& right);
-    basic_any(basic_any&& right) noexcept;
+    basic_any(const basic_any& right) = default;
+    basic_any(basic_any&& right) noexcept = default;
 
-    basic_any& operator=(const basic_any& right);
-    basic_any& operator=(basic_any&& right) noexcept;
+    basic_any& operator=(const basic_any& right) = default;
+    basic_any& operator=(basic_any&& right) noexcept = default;
 
-    ~basic_any();
+    ~basic_any() = default;
 
     // Returns the data type of this object.
     element_type type() const;
@@ -195,37 +197,22 @@ public:
               std::size_t indent = 0) const;
 
 private:
+    // Alternatives are ordered for clarity; element_type is mapped separately
+    // so public type() / comparisons keep the historical enum values.
+    using storage_type = std::variant<std::nullptr_t, bool, long long,
+                                      long double, string_type, array, object>;
+
     template <typename Writer>
     void _dump(Writer& writer, bool sort_keys) const;
 
     [[noreturn]] void _throw_invalid_type() const;
 
-    element_type _type;
-    union data {
-        data(std::nullptr_t);
-        data(bool value);
-        data(long long value);
-        data(long double value);
-        data(const string_type& value);
-        data(const array& value);
-        data(array&& value);
-        data(const object& value);
-        data(object&& value);
-        data(element_type type, const data& right);
-        data(element_type type, data&& right);
-        ~data();
+    array& _array();
+    const array& _array() const;
+    object& _object();
+    const object& _object() const;
 
-        void assign(element_type, const data& right);
-        void assign(element_type, data&& right);
-
-        std::nullptr_t _null;
-        bool _bool;
-        long long _int;
-        long double _double;
-        string_type _string;
-        array _array;
-        object _object;
-    } _data;
+    storage_type _data;
 };
 
 using any = basic_any<istring>;

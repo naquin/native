@@ -22,11 +22,10 @@
 
 #include "native/json/input_streams.h"
 
-#include "native/json/detail/integers.h"
-#include "native/json/detail/number_parse.h"
-#include "native/json/detail/real.h"
-
 #include "native/detail/implicit_cast.h"
+#include "native/detail/integers.h"
+#include "native/detail/number_parse.h"
+#include "native/detail/real.h"
 
 #include <string>
 #include <type_traits>
@@ -117,20 +116,20 @@ std::enable_if_t<std::is_integral_v<T> && !std::is_same_v<T, bool> &&
                      is_string_class_v<U>,
                  T>
 to(const U& value) {
-    detail::number_parse<T> p;
+    ::native::detail::number_parse<T> p;
     auto stream = make_parser_range_iterator(value.begin(), value.end());
     p.to_buffer(stream);
-    return detail::string_to_integer<T>(p);
+    return ::native::detail::string_to_integer<T>(p);
 }
 
 // string to real
 template <typename T, typename U>
 std::enable_if_t<std::is_floating_point_v<T> && is_string_class_v<U>, T>
 to(const U& value) {
-    detail::number_parse<T> p;
+    ::native::detail::number_parse<T> p;
     auto stream = make_parser_range_iterator(value.begin(), value.end());
     p.to_buffer(stream);
-    return detail::string_to_real<T>(p);
+    return ::native::detail::string_to_real<T>(p);
 }
 
 namespace detail {
