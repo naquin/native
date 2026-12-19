@@ -21,6 +21,8 @@
 #include "native/detail/likely.h"
 #include "native/detail/number_parse.h"
 
+#include "native/string_conversion.h"
+
 #include <cassert>
 #include <cstdint>
 #include <cstring>
@@ -165,7 +167,8 @@ alignas(16) inline constexpr std::uint16_t shift1000[] = {
 // Maximum value of number when represented as a string
 template <class T>
 struct max_string {
-    static const char* const value;
+    constexpr static const char* const value =
+        to_string_literal<T, std::numeric_limits<T>::max()>::value;
 };
 
 template <typename T>

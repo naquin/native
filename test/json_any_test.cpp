@@ -255,3 +255,123 @@ TEST(json_any_test, parse_std_string) {
 
     EXPECT_EQ(json, value.dump(true, 2));
 }
+
+TEST(json_any_test, copy_move_and_self_assignment) {
+    json::any original{{{"name", "native"}, {"count", 7}, {"ok", true}}};
+    json::any copy = original;
+    EXPECT_EQ(original, copy);
+    EXPECT_TRUE(copy.is_object());
+    EXPECT_EQ(7, copy["count"].int_value());
+
+    json::any& alias = copy;
+    copy = alias; // self-assignment must be safe
+    EXPECT_EQ(original, copy);
+
+    json::any moved = std::move(copy);
+    EXPECT_EQ(original, moved);
+    EXPECT_EQ("native", moved["name"].string_value());
+
+    json::any again = original;
+    again = std::move(original);
+    EXPECT_TRUE(again.is_object());
+    EXPECT_EQ(7, again["count"].int_value());
+}
+
+TEST(json_any_test, switch_all_variant_alternatives) {
+    json::any value; // null
+    EXPECT_TRUE(value.is_null());
+    EXPECT_EQ(json::json_null, value.type());
+
+    value = true;
+    EXPECT_TRUE(value.is_bool());
+    EXPECT_TRUE(value.bool_value());
+
+    value = 42;
+    EXPECT_TRUE(value.is_int());
+    EXPECT_EQ(42, value.int_value());
+
+    value = 3.5;
+    EXPECT_TRUE(value.is_double());
+    EXPECT_DOUBLE_EQ(3.5, static_cast<double>(value.double_value()));
+
+    value = "hello";
+    EXPECT_TRUE(value.is_string());
+    EXPECT_EQ("hello", value.string_value());
+
+    value = json::any{{1, false, "x"}};
+    EXPECT_TRUE(value.is_array());
+    EXPECT_EQ(3, value.size());
+    EXPECT_EQ(1, value[0].int_value());
+
+    value = json::any::object{{"a", 1}, {"b", "two"}};
+    EXPECT_TRUE(value.is_object());
+    EXPECT_EQ(2, value.size());
+    EXPECT_EQ(1, value["a"].int_value());
+
+    value = nullptr;
+    EXPECT_TRUE(value.is_null());
+
+    // element_type constructors for each alternative
+    EXPECT_TRUE(json::any{json::json_null}.is_null());
+    EXPECT_TRUE(json::any{json::json_bool}.is_bool());
+    EXPECT_TRUE(json::any{json::json_integer}.is_int());
+    EXPECT_TRUE(json::any{json::json_real}.is_double());
+    EXPECT_TRUE(json::any{json::json_string}.is_string());
+    EXPECT_TRUE(json::any{json::json_array}.is_array());
+    EXPECT_TRUE(json::any{json::json_object}.is_object());
+}
+
+TEST(json_any_test, nested_structures_and_comparisons) {
+    json::any nested_list{{1, 2, json::any::object{{"n", 3}}}};
+    json::any left{json::any::object{{"list", nested_list}, {"flag", false}}};
+    json::any right = left;
+    EXPECT_EQ(left, right);
+    EXPECT_FALSE(left != right);
+
+    right["flag"] = true;
+    EXPECT_NE(left, right);
+
+    json::any smaller{1};
+    json::any larger{2};
+    EXPECT_LT(smaller, larger);
+    EXPECT_LE(smaller, larger);
+    EXPECT_GT(larger, smaller);
+    EXPECT_GE(larger, smaller);
+
+    // Distinct types compare by element_type enum order.
+    EXPECT_LT(json::any{nullptr}, json::any{json::json_array});
+}
+
+TEST(json_any_test, parse_dump_round_trip) {
+    // Parser requires a top-level object or array; cover nested scalars inside.
+    const char* samples[] = {
+        "[]",
+        "{}",
+        "[null,true,false,0,-42,3.25,\"hello\"]",
+        "[1,true,\"x\",null]",
+        "{\"a\":1,\"b\":[2,3],\"c\":{\"d\":false}}",
+    };
+
+    for (const char* sample : samples) {
+        auto parsed = json::parse(sample);
+        auto dumped = parsed.dump();
+        auto reparsed = json::parse(dumped);
+        EXPECT_EQ(parsed, reparsed) << sample;
+    }
+
+    // Constructed scalar/container values dump and re-parse when wrapped.
+    json::any wrapped{json::json_object};
+    wrapped["n"] = nullptr;
+    wrapped["b"] = true;
+    wrapped["i"] = -7;
+    wrapped["r"] = 1.5;
+    wrapped["s"] = "hi";
+    json::any arr{json::json_array};
+    arr.push_back(1);
+    arr.push_back(2);
+    arr.push_back(3);
+    wrapped["a"] = arr;
+    wrapped["o"] = json::any::object{{"k", 1}};
+    auto round = json::parse(wrapped.dump(true));
+    EXPECT_EQ(wrapped, round);
+}

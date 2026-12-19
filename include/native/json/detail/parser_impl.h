@@ -22,12 +22,11 @@
 #include "native/json/handler.h"
 #include "native/json/input_streams.h"
 
-#include "native/json/detail/integers.h"
-#include "native/json/detail/real.h"
+#include "native/detail/container_ostream.h"
+#include "native/detail/integers.h"
+#include "native/detail/real.h"
 
 #include "native/utf.h"
-
-#include "native/detail/container_ostream.h"
 
 #include <cmath>
 #include <cstdint>
@@ -38,6 +37,11 @@
 namespace native {
 namespace json {
 namespace detail {
+
+// Shared number utilities live in native::detail (canonical).
+using ::native::detail::number_parse;
+using ::native::detail::string_to_integer;
+using ::native::detail::string_to_real;
 
 // clang-format off
 static constexpr char escape[256] = {

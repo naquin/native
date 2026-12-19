@@ -21,8 +21,10 @@
 #include "native/json/writer.h"
 #include "native/string_builder.h"
 
+#include <algorithm>
 #include <iterator>
 #include <sstream>
+#include <utility>
 
 namespace native {
 namespace json {
@@ -155,220 +157,88 @@ private:
 };
 
 template <typename String>
-inline basic_any<String>::data::data(std::nullptr_t)
-    : _null{nullptr} {}
-
-template <typename String>
-inline basic_any<String>::data::data(bool value)
-    : _bool{value} {}
-
-template <typename String>
-inline basic_any<String>::data::data(long long value)
-    : _int{value} {}
-
-template <typename String>
-inline basic_any<String>::data::data(long double value)
-    : _double{value} {}
-
-template <typename String>
-inline basic_any<String>::data::data(const String& value)
-    : _string{value} {}
-
-template <typename String>
-inline basic_any<String>::data::data(const array& value)
-    : _array{value} {}
-
-template <typename String>
-inline basic_any<String>::data::data(array&& value)
-    : _array{} {
-    _array.reserve(value.size());
-    for (auto& element : value) {
-        _array.emplace_back(std::move(element));
-    }
-}
-
-template <typename String>
-inline basic_any<String>::data::data(const object& value)
-    : _object{value} {}
-
-template <typename String>
-inline basic_any<String>::data::data(object&& value)
-    : _object{std::move(value)} {}
-
-template <typename String>
-inline basic_any<String>::data::data(element_type type,
-                                     const basic_any<String>::data& right) {
-    assign(type, right);
-}
-
-template <typename String>
-inline basic_any<String>::data::data(element_type type,
-                                     basic_any<String>::data&& right) {
-    assign(type, std::move(right));
-}
-
-template <typename String>
-void basic_any<String>::data::assign(element_type type,
-                                     const basic_any<String>::data& right) {
-    switch (type) {
-        case json_null:
-            _null = nullptr;
-            break;
-        case json_bool:
-            _bool = right._bool;
-            break;
-        case json_integer:
-            _int = right._int;
-            break;
-        case json_real:
-            _double = right._double;
-            break;
-        case json_string:
-            new (&_string) string_type{right._string};
-            break;
-        case json_array:
-            new (&_array) array;
-            _array.assign(right._array.begin(), right._array.end());
-            break;
-        case json_object:
-            new (&_object) object{right._object};
-            break;
-    }
-}
-
-template <typename String>
-void basic_any<String>::data::assign(element_type type,
-                                     basic_any<String>::data&& right) {
-    switch (type) {
-        case json_null:
-            _null = nullptr;
-            break;
-        case json_bool:
-            _bool = right._bool;
-            break;
-        case json_integer:
-            _int = right._int;
-            break;
-        case json_real:
-            _double = right._double;
-            break;
-        case json_string:
-            new (&_string) string_type{right._string};
-            break;
-        case json_array:
-            new (&_array) array;
-            _array.reserve(right._array.size());
-            for (auto& element : right._array) {
-                _array.emplace_back(std::move(element));
-            }
-            break;
-        case json_object:
-            new (&_object) object{std::move(right._object)};
-            break;
-    }
-}
-
-template <typename String>
-basic_any<String>::data::~data() {}
-
-template <typename String>
 inline basic_any<String>::basic_any() noexcept
-    : _type{json_null}
-    , _data{nullptr} {}
-
-template <typename String>
-basic_any<String>::basic_any(element_type type)
-    : _type{type}
-    , _data{nullptr} {
-    switch (type) {
-        case json_null:
-            _data._null = nullptr;
-            break;
-        case json_bool:
-            _data._bool = false;
-            break;
-        case json_integer:
-            _data._int = 0;
-            break;
-        case json_real:
-            _data._double = 0.0;
-            break;
-        case json_string:
-            new (&_data._string) string_type;
-            break;
-        case json_array:
-            new (&_data._array) array;
-            break;
-        case json_object:
-            new (&_data._object) object;
-            break;
-    }
-}
+    : _data{nullptr} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(std::nullptr_t) noexcept
-    : _type{json_null}
-    , _data{nullptr} {}
+    : _data{nullptr} {}
+
+template <typename String>
+basic_any<String>::basic_any(element_type type)
+    : _data{nullptr} {
+    switch (type) {
+        case json_null:
+            _data = nullptr;
+            break;
+        case json_bool:
+            _data = false;
+            break;
+        case json_integer:
+            _data = 0LL;
+            break;
+        case json_real:
+            _data = 0.0L;
+            break;
+        case json_string:
+            _data = string_type{};
+            break;
+        case json_array:
+            _data = array{};
+            break;
+        case json_object:
+            _data = object{};
+            break;
+    }
+}
 
 template <typename String>
 inline basic_any<String>::basic_any(bool value)
-    : _type(json_bool)
-    , _data{value} {}
+    : _data{value} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(short value)
-    : _type(json_integer)
-    , _data{static_cast<long long>(value)} {}
+    : _data{static_cast<long long>(value)} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(unsigned short value)
-    : _type(json_integer)
-    , _data{static_cast<long long>(value)} {}
+    : _data{static_cast<long long>(value)} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(int value)
-    : _type(json_integer)
-    , _data{static_cast<long long>(value)} {}
+    : _data{static_cast<long long>(value)} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(unsigned value)
-    : _type(json_integer)
-    , _data{static_cast<long long>(value)} {}
+    : _data{static_cast<long long>(value)} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(long value)
-    : _type(json_integer)
-    , _data{static_cast<long long>(value)} {}
+    : _data{static_cast<long long>(value)} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(unsigned long value)
-    : _type(json_integer)
-    , _data{static_cast<long long>(value)} {}
+    : _data{static_cast<long long>(value)} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(long long value)
-    : _type(json_integer)
-    , _data{static_cast<long long>(value)} {}
+    : _data{value} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(unsigned long long value)
-    : _type(json_integer)
-    , _data{static_cast<long long>(value)} {}
+    : _data{static_cast<long long>(value)} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(float value)
-    : _type{json_real}
-    , _data{static_cast<long double>(value)} {}
+    : _data{static_cast<long double>(value)} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(double value)
-    : _type{json_real}
-    , _data{static_cast<long double>(value)} {}
+    : _data{static_cast<long double>(value)} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(long double value)
-    : _type{json_real}
-    , _data{value} {}
+    : _data{value} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(const char* value)
@@ -376,114 +246,78 @@ inline basic_any<String>::basic_any(const char* value)
 
 template <typename String>
 inline basic_any<String>::basic_any(const string_type& value)
-    : _type{json_string}
-    , _data{value} {}
+    : _data{value} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(const array& value)
-    : _type{json_array}
-    , _data{value} {}
+    : _data{value} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(array&& value)
-    : _type{json_array}
-    , _data{std::move(value)} {}
+    : _data{std::move(value)} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(const object& value)
-    : _type{json_object}
-    , _data{value} {}
+    : _data{value} {}
 
 template <typename String>
 inline basic_any<String>::basic_any(object&& value)
-    : _type{json_object}
-    , _data{std::move(value)} {}
-
-template <typename String>
-inline basic_any<String>::basic_any(const basic_any<String>& right)
-    : _type{right._type}
-    , _data{right._type, right._data} {}
-
-template <typename String>
-inline basic_any<String>::basic_any(basic_any<String>&& right) noexcept
-    : _type{right._type}
-    , _data{right._type, right._data} {}
-
-template <typename String>
-inline basic_any<String>&
-basic_any<String>::operator=(const basic_any<String>& right) {
-    this->~basic_any();
-    _type = right._type;
-    _data.assign(_type, right._data);
-    return *this;
-}
-
-template <typename String>
-inline basic_any<String>&
-basic_any<String>::operator=(basic_any<String>&& right) noexcept {
-    this->~basic_any();
-    _type = right._type;
-    _data.assign(_type, std::move(right._data));
-    return *this;
-}
-
-template <typename String>
-basic_any<String>::~basic_any() {
-    switch (_type) {
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-            break;
-        case json_string:
-            _data._string.~string_type();
-            break;
-        case json_array:
-            _data._array.~array();
-            break;
-        case json_object:
-            _data._object.~object();
-            break;
-    }
-}
+    : _data{std::move(value)} {}
 
 template <typename String>
 inline element_type basic_any<String>::type() const {
-    return _type;
+    switch (_data.index()) {
+        case 0:
+            return json_null;
+        case 1:
+            return json_bool;
+        case 2:
+            return json_integer;
+        case 3:
+            return json_real;
+        case 4:
+            return json_string;
+        case 5:
+            return json_array;
+        case 6:
+            return json_object;
+    }
+    NATIVE_UNREACHABLE();
 }
 
 template <typename String>
 inline bool basic_any<String>::is_null() const {
-    return _type == json_null;
+    return std::holds_alternative<std::nullptr_t>(_data);
 }
+
 template <typename String>
 inline bool basic_any<String>::is_object() const {
-    return _type == json_object;
+    return std::holds_alternative<object>(_data);
 }
 
 template <typename String>
 inline bool basic_any<String>::is_array() const {
-    return _type == json_array;
+    return std::holds_alternative<array>(_data);
 }
 
 template <typename String>
 inline bool basic_any<String>::is_bool() const {
-    return _type == json_bool;
+    return std::holds_alternative<bool>(_data);
 }
 
 template <typename String>
 inline bool basic_any<String>::is_double() const {
-    return _type == json_real;
+    return std::holds_alternative<long double>(_data);
 }
 
 template <typename String>
 inline bool basic_any<String>::is_int() const {
-    return _type == json_integer;
+    return std::holds_alternative<long long>(_data);
 }
 
 template <typename String>
 inline bool basic_any<String>::is_string() const {
-    return _type == json_string;
+    return std::holds_alternative<string_type>(_data);
 }
 
 template <typename String>
@@ -492,122 +326,150 @@ inline bool basic_any<String>::is_number() const {
 }
 
 template <typename String>
-String basic_any<String>::string_value() const {
-    switch (_type) {
-        case json_null:
-        case json_object:
-        case json_array:
-            return string_type{};
-        case json_bool:
-            return to<string_type>(_data._bool);
-        case json_real:
-            return to<string_type>(_data._double);
-        case json_integer:
-            return to<string_type>(_data._int);
-        case json_string:
-            return _data._string;
+inline typename basic_any<String>::array& basic_any<String>::_array() {
+    if (auto* value = std::get_if<array>(&_data)) {
+        return *value;
     }
-    NATIVE_UNREACHABLE();
+    _throw_invalid_type();
+}
+
+template <typename String>
+inline const typename basic_any<String>::array&
+basic_any<String>::_array() const {
+    if (const auto* value = std::get_if<array>(&_data)) {
+        return *value;
+    }
+    _throw_invalid_type();
+}
+
+template <typename String>
+inline typename basic_any<String>::object& basic_any<String>::_object() {
+    if (auto* value = std::get_if<object>(&_data)) {
+        return *value;
+    }
+    _throw_invalid_type();
+}
+
+template <typename String>
+inline const typename basic_any<String>::object&
+basic_any<String>::_object() const {
+    if (const auto* value = std::get_if<object>(&_data)) {
+        return *value;
+    }
+    _throw_invalid_type();
+}
+
+template <typename String>
+String basic_any<String>::string_value() const {
+    return std::visit(
+        [](const auto& value) -> string_type {
+            using T = std::decay_t<decltype(value)>;
+            if constexpr (std::is_same_v<T, std::nullptr_t> ||
+                          std::is_same_v<T, array> ||
+                          std::is_same_v<T, object>) {
+                return string_type{};
+            } else if constexpr (std::is_same_v<T, string_type>) {
+                return value;
+            } else {
+                return to<string_type>(value);
+            }
+        },
+        _data);
 }
 
 template <typename String>
 long double basic_any<String>::double_value() const {
-    switch (_type) {
-        case json_null:
-            return 0.0;
-        case json_string:
-            return to<long double>(_data._string);
-        case json_bool:
-            return _data._bool;
-        case json_real:
-            return _data._double;
-        case json_integer:
-            return _data._int;
-        case json_array:
-        case json_object:
-            _throw_invalid_type();
-            return 0;
-    }
-    NATIVE_UNREACHABLE();
+    return std::visit(
+        [this](const auto& value) -> long double {
+            using T = std::decay_t<decltype(value)>;
+            if constexpr (std::is_same_v<T, std::nullptr_t>) {
+                return 0.0;
+            } else if constexpr (std::is_same_v<T, string_type>) {
+                return to<long double>(value);
+            } else if constexpr (std::is_same_v<T, bool> ||
+                                 std::is_same_v<T, long long> ||
+                                 std::is_same_v<T, long double>) {
+                return static_cast<long double>(value);
+            } else {
+                _throw_invalid_type();
+            }
+        },
+        _data);
 }
 
 template <typename String>
 long long basic_any<String>::int_value() const {
-    switch (_type) {
-        case json_null:
-            return 0;
-        case json_string:
-            return to<long long>(_data._string);
-        case json_bool:
-            return _data._bool;
-        case json_real:
-            return to<long long>(_data._double);
-        case json_integer:
-            return _data._int;
-        case json_array:
-        case json_object:
-            _throw_invalid_type();
-            return 0;
-    }
-    NATIVE_UNREACHABLE();
+    return std::visit(
+        [this](const auto& value) -> long long {
+            using T = std::decay_t<decltype(value)>;
+            if constexpr (std::is_same_v<T, std::nullptr_t>) {
+                return 0;
+            } else if constexpr (std::is_same_v<T, string_type>) {
+                return to<long long>(value);
+            } else if constexpr (std::is_same_v<T, bool> ||
+                                 std::is_same_v<T, long long>) {
+                return static_cast<long long>(value);
+            } else if constexpr (std::is_same_v<T, long double>) {
+                return to<long long>(value);
+            } else {
+                _throw_invalid_type();
+            }
+        },
+        _data);
 }
 
 template <typename String>
 bool basic_any<String>::bool_value() const {
-    switch (_type) {
-        case json_null:
-            return false;
-        case json_bool:
-            return _data._bool;
-        case json_integer:
-            return to<bool>(_data._int);
-        case json_real:
-            return to<bool>(_data._double);
-        case json_string:
-            return to<bool>(_data._string);
-        case json_array:
-        case json_object:
-            _throw_invalid_type();
-            return false;
-    }
-    NATIVE_UNREACHABLE();
+    return std::visit(
+        [this](const auto& value) -> bool {
+            using T = std::decay_t<decltype(value)>;
+            if constexpr (std::is_same_v<T, std::nullptr_t>) {
+                return false;
+            } else if constexpr (std::is_same_v<T, bool>) {
+                return value;
+            } else if constexpr (std::is_same_v<T, long long> ||
+                                 std::is_same_v<T, long double> ||
+                                 std::is_same_v<T, string_type>) {
+                return to<bool>(value);
+            } else {
+                _throw_invalid_type();
+            }
+        },
+        _data);
 }
 
 template <typename String>
 bool basic_any<String>::empty() const {
-    switch (_type) {
-        case json_null:
-            return true;
-        case json_bool:
-        case json_integer:
-        case json_real:
-            return false;
-        case json_string:
-            return _data._string.empty();
-        case json_array:
-            return _data._array.empty();
-        case json_object:
-            return _data._object.empty();
-    }
-    NATIVE_UNREACHABLE();
+    return std::visit(
+        [](const auto& value) -> bool {
+            using T = std::decay_t<decltype(value)>;
+            if constexpr (std::is_same_v<T, std::nullptr_t>) {
+                return true;
+            } else if constexpr (std::is_same_v<T, bool> ||
+                                 std::is_same_v<T, long long> ||
+                                 std::is_same_v<T, long double>) {
+                return false;
+            } else {
+                return value.empty();
+            }
+        },
+        _data);
 }
 
 template <typename String>
 std::size_t basic_any<String>::size() const {
-    switch (_type) {
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-            _throw_invalid_type();
-        case json_string:
-            return _data._string.size();
-        case json_array:
-            return _data._array.size();
-        case json_object:
-            return _data._object.size();
-    }
-    NATIVE_UNREACHABLE();
+    return std::visit(
+        [this](const auto& value) -> std::size_t {
+            using T = std::decay_t<decltype(value)>;
+            if constexpr (std::is_same_v<T, string_type> ||
+                          std::is_same_v<T, array> ||
+                          std::is_same_v<T, object>) {
+                return value.size();
+            } else {
+                _throw_invalid_type();
+            }
+        },
+        _data);
 }
 
 //
@@ -616,162 +478,79 @@ std::size_t basic_any<String>::size() const {
 template <typename String>
 inline typename basic_any<String>::const_iterator
 basic_any<String>::begin() const {
-    if (_type != json_array) {
-        _throw_invalid_type();
-    }
-    return _data._array.begin();
+    return _array().begin();
 }
 
 template <typename String>
 inline typename basic_any<String>::const_iterator
 basic_any<String>::end() const {
-    if (_type != json_array) {
-        _throw_invalid_type();
-    }
-    return _data._array.end();
+    return _array().end();
 }
 
 template <typename String>
 basic_any<String>& basic_any<String>::front() {
-    if (_type != json_array) {
-        _throw_invalid_type();
-    }
-    return _data._array.front();
+    return _array().front();
 }
 
 template <typename String>
 const basic_any<String>& basic_any<String>::front() const {
-    if (_type != json_array) {
-        _throw_invalid_type();
-    }
-    return _data._array.front();
+    return _array().front();
 }
 
 template <typename String>
 basic_any<String>& basic_any<String>::back() {
-    if (_type != json_array) {
-        _throw_invalid_type();
-    }
-    return _data._array.back();
+    return _array().back();
 }
 
 template <typename String>
 const basic_any<String>& basic_any<String>::back() const {
-    if (_type != json_array) {
-        _throw_invalid_type();
-    }
-    return _data._array.back();
+    return _array().back();
 }
 
 template <typename String>
 inline basic_any<String>& basic_any<String>::operator[](std::size_t i) {
-    return _data._array[i];
+    return _array()[i];
 }
 
 template <typename String>
 inline const basic_any<String>&
 basic_any<String>::operator[](std::size_t i) const {
-    return _data._array[i];
+    return _array()[i];
 }
 
 template <typename String>
 void basic_any<String>::push_back(const basic_any<String>& value) {
-    switch (_type) {
-        case json_array:
-            return _data._array.push_back(value);
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-        case json_string:
-        case json_object:
-            _throw_invalid_type();
-    }
+    _array().push_back(value);
 }
 
 template <typename String>
 void basic_any<String>::emplace_back(basic_any<String>&& value) {
-    switch (_type) {
-        case json_array:
-            // vector::emplace_back returns a reference since C++17; keep this
-            // void method from returning that reference.
-            _data._array.emplace_back(std::move(value));
-            return;
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-        case json_string:
-        case json_object:
-            _throw_invalid_type();
-    }
+    // vector::emplace_back returns a reference since C++17; keep this
+    // void method from returning that reference.
+    _array().emplace_back(std::move(value));
 }
 
 template <typename String>
 void basic_any<String>::pop_back() {
-    switch (_type) {
-        case json_array:
-            return _data._array.pop_back();
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-        case json_string:
-        case json_object:
-            _throw_invalid_type();
-    }
+    _array().pop_back();
 }
 
 template <typename String>
 void basic_any<String>::resize(std::size_t n,
                                const basic_any<String>& defaultValue) {
-    switch (_type) {
-        case json_array:
-            return _data._array.resize(n, defaultValue);
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-        case json_string:
-        case json_object:
-            _throw_invalid_type();
-    }
+    _array().resize(n, defaultValue);
 }
 
 template <typename String>
 typename basic_any<String>::const_iterator
 basic_any<String>::erase(const_iterator it) {
-    switch (_type) {
-        case json_array:
-            return _data._array.erase(it);
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-        case json_string:
-        case json_object:
-            _throw_invalid_type();
-            return basic_any<String>::const_iterator{};
-    }
-    NATIVE_UNREACHABLE();
+    return _array().erase(it);
 }
 
 template <typename String>
 typename basic_any<String>::const_iterator
 basic_any<String>::erase(const_iterator first, const_iterator last) {
-    switch (_type) {
-        case json_array:
-            return _data._array.erase(first, last);
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-        case json_string:
-        case json_object:
-            _throw_invalid_type();
-            return basic_any<String>::const_iterator{};
-    }
-    NATIVE_UNREACHABLE();
+    return _array().erase(first, last);
 }
 
 //
@@ -779,14 +558,14 @@ basic_any<String>::erase(const_iterator first, const_iterator last) {
 //
 template <typename String>
 basic_any<String>& basic_any<String>::operator[](const String& key) {
-    return _data._object[key];
+    return _object()[key];
 }
 
 template <typename String>
 const basic_any<String>&
 basic_any<String>::operator[](const String& key) const {
-    const auto it = _data._object.find(key);
-    if (it == _data._object.end()) {
+    const auto it = _object().find(key);
+    if (it == _object().end()) {
         throw std::out_of_range(
             "basic_any<String>::operator[] key out of range");
     }
@@ -796,20 +575,8 @@ basic_any<String>::operator[](const String& key) const {
 template <typename String>
 typename basic_any<String>::object::const_iterator
 basic_any<String>::find(const String& key) const {
-    switch (_type) {
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-        case json_string:
-        case json_array:
-            _throw_invalid_type();
-        case json_object:
-            break;
-    }
-
-    auto it = _data._object.find(key);
-    if (it == _data._object.end()) {
+    auto it = _object().find(key);
+    if (it == _object().end()) {
         return typename object::const_iterator{};
     }
     return it;
@@ -817,89 +584,34 @@ basic_any<String>::find(const String& key) const {
 
 template <typename String>
 std::size_t basic_any<String>::erase(const String& key) {
-    switch (_type) {
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-        case json_string:
-        case json_array:
-            _throw_invalid_type();
-        case json_object:
-            return _data._object.erase(key);
-    }
-    NATIVE_UNREACHABLE();
+    return _object().erase(key);
 }
 
 template <typename String>
 typename basic_any<String>::object::const_iterator
 basic_any<String>::erase(typename object::const_iterator it) {
-    switch (_type) {
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-        case json_string:
-        case json_array:
-            _throw_invalid_type();
-        case json_object:
-            return _data._object.erase(it);
-    }
-    NATIVE_UNREACHABLE();
+    return _object().erase(it);
 }
 
 template <typename String>
 typename basic_any<String>::template object_range<
     typename basic_any<String>::object_key_iterator>
 basic_any<String>::keys() const {
-    switch (_type) {
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-        case json_string:
-        case json_array:
-            _throw_invalid_type();
-        case json_object:
-            return object_range<object_key_iterator>{&_data._object};
-    }
-    NATIVE_UNREACHABLE();
+    return object_range<object_key_iterator>{&_object()};
 }
 
 template <typename String>
 typename basic_any<String>::template object_range<
     typename basic_any<String>::object_value_iterator>
 basic_any<String>::values() const {
-    switch (_type) {
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-        case json_string:
-        case json_array:
-            _throw_invalid_type();
-        case json_object:
-            return object_range<object_value_iterator>{&_data._object};
-    }
-    NATIVE_UNREACHABLE();
+    return object_range<object_value_iterator>{&_object()};
 }
 
 template <typename String>
 typename basic_any<String>::template object_range<
     typename basic_any<String>::object_item_iterator>
 basic_any<String>::items() const {
-    switch (_type) {
-        case json_null:
-        case json_bool:
-        case json_integer:
-        case json_real:
-        case json_string:
-        case json_array:
-            _throw_invalid_type();
-        case json_object:
-            return object_range<object_item_iterator>{&_data._object};
-    }
-    NATIVE_UNREACHABLE();
+    return object_range<object_item_iterator>{&_object()};
 }
 
 //
@@ -907,57 +619,44 @@ basic_any<String>::items() const {
 //
 template <typename String>
 bool basic_any<String>::operator==(const basic_any<String>& right) const {
-    if (_type != right._type) {
-        return false;
-    }
-    switch (_type) {
-        case json_null:
-            return true;
-        case json_bool:
-            return _data._bool == right._data._bool;
-        case json_integer:
-            return _data._int == right._data._int;
-        case json_real:
-            return _data._double == right._data._double;
-        case json_string:
-            return _data._string == right._data._string;
-        case json_array:
-            return _data._array == right._data._array;
-        case json_object:
-            return _data._object == right._data._object;
-    }
-    return false;
+    return _data == right._data;
 }
 
 template <typename String>
 inline bool
 basic_any<String>::operator!=(const basic_any<String>& right) const {
-    return *this != right;
+    return !(*this == right);
 }
 
 template <typename String>
 bool basic_any<String>::operator<(const basic_any<String>& right) const {
-    if (_type != right._type) {
-        return _type < right._type;
+    if (type() != right.type()) {
+        return type() < right.type();
     }
 
-    switch (_type) {
+    // Compare values for ordered alternatives. Null and object are not ordered
+    // relative to each other (historical behavior). Do not use variant's
+    // operator< — nullptr_t and unordered_map are not less-than comparable.
+    switch (type()) {
         case json_null:
             return false;
         case json_bool:
-            return _data._bool < right._data._bool;
+            return std::get<bool>(_data) < std::get<bool>(right._data);
         case json_integer:
-            return _data._int < right._data._int;
+            return std::get<long long>(_data) <
+                   std::get<long long>(right._data);
         case json_real:
-            return _data._double < right._data._double;
+            return std::get<long double>(_data) <
+                   std::get<long double>(right._data);
         case json_string:
-            return _data._string < right._data._string;
+            return std::get<string_type>(_data) <
+                   std::get<string_type>(right._data);
         case json_array:
-            return _data._array < right._data._array;
+            return std::get<array>(_data) < std::get<array>(right._data);
         case json_object:
             return false;
     }
-    return false;
+    NATIVE_UNREACHABLE();
 }
 
 template <typename String>
@@ -985,56 +684,50 @@ template <typename String>
 template <typename String>
 template <typename Writer>
 void basic_any<String>::_dump(Writer& writer, bool sort_keys) const {
-    switch (_type) {
-        case json_null:
-            writer.append(nullptr);
-            break;
-        case json_bool:
-            writer.append(_data._bool);
-            break;
-        case json_integer:
-            writer.append(_data._int);
-            break;
-        case json_real:
-            writer.append(_data._double);
-            break;
-        case json_string:
-            writer.append(_data._string);
-            break;
-        case json_array:
-            writer.open_array();
-            for (const auto& element : _data._array) {
-                element._dump(writer, sort_keys);
-            }
-            writer.close_array();
-            break;
-        case json_object:
-            writer.open_object();
-            if (sort_keys) {
-                std::vector<const typename object::value_type*> items;
-                items.reserve(_data._object.size());
-                for (const auto& element : _data._object) {
-                    items.push_back(&element);
+    std::visit(
+        [&](const auto& value) {
+            using T = std::decay_t<decltype(value)>;
+            if constexpr (std::is_same_v<T, std::nullptr_t>) {
+                writer.append(nullptr);
+            } else if constexpr (std::is_same_v<T, bool> ||
+                                 std::is_same_v<T, long long> ||
+                                 std::is_same_v<T, long double> ||
+                                 std::is_same_v<T, string_type>) {
+                writer.append(value);
+            } else if constexpr (std::is_same_v<T, array>) {
+                writer.open_array();
+                for (const auto& element : value) {
+                    element._dump(writer, sort_keys);
                 }
+                writer.close_array();
+            } else if constexpr (std::is_same_v<T, object>) {
+                writer.open_object();
+                if (sort_keys) {
+                    std::vector<const typename object::value_type*> items;
+                    items.reserve(value.size());
+                    for (const auto& element : value) {
+                        items.push_back(&element);
+                    }
 
-                std::sort(items.begin(), items.end(),
-                          [](const typename object::value_type* left,
-                             const typename object::value_type* right) {
-                              return left->first < right->first;
-                          });
-                for (const auto& element : items) {
-                    writer.key(element->first);
-                    element->second._dump(writer, sort_keys);
+                    std::sort(items.begin(), items.end(),
+                              [](const typename object::value_type* left,
+                                 const typename object::value_type* right) {
+                                  return left->first < right->first;
+                              });
+                    for (const auto& element : items) {
+                        writer.key(element->first);
+                        element->second._dump(writer, sort_keys);
+                    }
+                } else {
+                    for (const auto& element : value) {
+                        writer.key(element.first);
+                        element.second._dump(writer, sort_keys);
+                    }
                 }
-            } else {
-                for (const auto& element : _data._object) {
-                    writer.key(element.first);
-                    element.second._dump(writer, sort_keys);
-                }
+                writer.close_object();
             }
-            writer.close_object();
-            break;
-    }
+        },
+        _data);
 }
 
 template <typename String>
