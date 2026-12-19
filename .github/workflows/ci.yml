@@ -200,3 +200,40 @@ jobs:
 
       - name: Smoke-run benchmarks
         run: ./build-bench/native_benchmarks --benchmark_min_time=1x
+
+  # Install native to a temp prefix, then build a standalone consumer that only
+  # uses find_package(native CONFIG REQUIRED) + native::native.
+  packaging:
+    name: packaging-consumer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Configure (installable package, no tests)
+        run: |
+          cmake -S . -B build-pkg \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DNATIVE_BUILD_TESTS=OFF \
+            -DNATIVE_BUILD_BENCHMARKS=OFF \
+            -DNATIVE_INSTALL=ON
+
+      - name: Install to temporary prefix
+        run: |
+          cmake --install build-pkg --prefix "${RUNNER_TEMP}/native-prefix"
+
+      - name: Configure standalone consumer
+        run: |
+          cmake -S test/packaging/consumer -B build-consumer \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="${RUNNER_TEMP}/native-prefix"
+
+      - name: Build and run consumer smoke test
+        run: |
+          cmake --build build-consumer --parallel
+          ./build-consumer/native_consumer_smoke
