@@ -1,20 +1,25 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(native
-  VERSION 0.1.0
+  VERSION 0.2.0
   DESCRIPTION "Header-only C++17 libraries (strings, JSON, hash, UTF)"
   LANGUAGES CXX
 )
+
+include(GNUInstallDirs)
 
 # -----------------------------------------------------------------------------
 # Options
 # -----------------------------------------------------------------------------
 
-# Build tests by default only when this is the top-level project.
+# Defaults that only apply when this is the top-level project (CMake < 3.21
+# does not define PROJECT_IS_TOP_LEVEL).
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
   set(_NATIVE_BUILD_TESTS_DEFAULT ON)
+  set(_NATIVE_INSTALL_DEFAULT ON)
 else()
   set(_NATIVE_BUILD_TESTS_DEFAULT OFF)
+  set(_NATIVE_INSTALL_DEFAULT OFF)
 endif()
 
 option(NATIVE_BUILD_TESTS "Build unit tests" ${_NATIVE_BUILD_TESTS_DEFAULT})
@@ -27,6 +32,8 @@ option(NATIVE_BENCHMARK_RAPIDJSON
   "Enable optional RapidJSON comparison benchmarks" OFF)
 option(NATIVE_CHECK_HEADERS
   "Build standalone compile checks for public headers" OFF)
+option(NATIVE_INSTALL "Generate install/export package targets"
+  ${_NATIVE_INSTALL_DEFAULT})
 
 # -----------------------------------------------------------------------------
 # Header-only library
@@ -37,7 +44,7 @@ add_library(native::native ALIAS native)
 
 target_include_directories(native INTERFACE
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<INSTALL_INTERFACE:include>
+  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
 # C++17 is the library baseline (modernization Step 6).
@@ -222,4 +229,48 @@ if(NATIVE_BUILD_BENCHMARKS)
         ${NATIVE_RAPIDJSON_INCLUDE_DIR})
     endif()
   endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# Install / find_package packaging (header-only)
+# -----------------------------------------------------------------------------
+
+if(NATIVE_INSTALL)
+  include(CMakePackageConfigHelpers)
+
+  install(TARGETS native
+    EXPORT nativeTargets
+  )
+
+  install(DIRECTORY include/native
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+  )
+
+  set(_NATIVE_CMAKE_INSTALL_DIR
+    ${CMAKE_INSTALL_LIBDIR}/cmake/native)
+
+  install(EXPORT nativeTargets
+    FILE nativeTargets.cmake
+    NAMESPACE native::
+    DESTINATION ${_NATIVE_CMAKE_INSTALL_DIR}
+  )
+
+  configure_package_config_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/nativeConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/nativeConfig.cmake
+    INSTALL_DESTINATION ${_NATIVE_CMAKE_INSTALL_DIR}
+  )
+
+  write_basic_package_version_file(
+    ${CMAKE_CURRENT_BINARY_DIR}/nativeConfigVersion.cmake
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
+    ARCH_INDEPENDENT
+  )
+
+  install(FILES
+    ${CMAKE_CURRENT_BINARY_DIR}/nativeConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/nativeConfigVersion.cmake
+    DESTINATION ${_NATIVE_CMAKE_INSTALL_DIR}
+  )
 endif()

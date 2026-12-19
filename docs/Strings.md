@@ -139,8 +139,9 @@ String Builder
 Benchmarks
 ==========
 
-- Mac OS 10.9 2.4 GHz Intel Core i5
-- Results taken from fastest performance in 100,000 iterations
+Current microbenchmarks live under `benchmarks/` and use Google Benchmark
+(`cmake --preset benchmarks`). Historical charts below are from an older
+baseline (Mac OS 10.9 era) and are illustrative only.
 
 ![](https://raw.github.com/syvex/native-wiki/master/benchmark-assign.png)
 
