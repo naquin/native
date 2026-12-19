@@ -124,13 +124,13 @@ public:
 
     // If this object is a container type (string, array, object) and is empty
     // then true is returned. False otherwise.
-    bool empty() const;
+    [[nodiscard]] bool empty() const;
 
     // If this object is a container type, then the number of elements is
     // returned.
     //
     // Otherwise std::logic_error is thrown.
-    std::size_t size() const;
+    [[nodiscard]] std::size_t size() const;
 
     //
     // Array methods. If this object is not an array, then std::logic_error is
@@ -189,7 +189,8 @@ public:
     void dump(std::ostream& ostr, bool sort_keys = false,
               std::size_t indent = 0) const;
 
-    string_type dump(bool sort_keys = false, std::size_t indent = 0) const;
+    [[nodiscard]] string_type dump(bool sort_keys = false,
+                                   std::size_t indent = 0) const;
     void dump(std::string& str, bool sort_keys = false,
               std::size_t indent = 0) const;
 
@@ -231,16 +232,16 @@ using any = basic_any<istring>;
 
 // Initialize by parsing JSON from the given source.
 template <typename any_type = any, typename IStream>
-any_type parse_stream(IStream& istr);
+[[nodiscard]] any_type parse_stream(IStream& istr);
 
 template <typename any_type = any>
-any_type parse(const typename any_type::string_type& str);
+[[nodiscard]] any_type parse(const typename any_type::string_type& str);
 
 template <typename any_type = any, typename Ch>
-any_type parse(const Ch* str, std::size_t length);
+[[nodiscard]] any_type parse(const Ch* str, std::size_t length);
 
 template <typename any_type = any, typename Ch, std::size_t Size>
-any_type parse(const Ch (&str)[Size]);
+[[nodiscard]] any_type parse(const Ch (&str)[Size]);
 
 } // namespace json
 } // namespace native

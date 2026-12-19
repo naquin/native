@@ -36,8 +36,7 @@ namespace json {
 
 // integer to integer
 template <typename T, typename U>
-typename std::enable_if<
-    std::is_integral<U>::value && std::is_integral<T>::value, T>::type
+std::enable_if_t<std::is_integral_v<U> && std::is_integral_v<T>, T>
 to(U value) {
     // no range check
     return static_cast<T>(value);
@@ -45,9 +44,7 @@ to(U value) {
 
 // real to real
 template <typename T, typename U>
-typename std::enable_if<std::is_floating_point<U>::value &&
-                            std::is_floating_point<T>::value,
-                        T>::type
+std::enable_if_t<std::is_floating_point_v<U> && std::is_floating_point_v<T>, T>
 to(U value) {
     // no range check
     return implicit_cast<T>(value);
@@ -55,8 +52,7 @@ to(U value) {
 
 // integer to real
 template <typename T, typename U>
-typename std::enable_if<
-    std::is_integral<U>::value && std::is_floating_point<T>::value, T>::type
+std::enable_if_t<std::is_integral_v<U> && std::is_floating_point_v<T>, T>
 to(U value) {
     // no range check
     return implicit_cast<T>(value);
@@ -64,8 +60,7 @@ to(U value) {
 
 // real to integer
 template <typename T, typename U>
-typename std::enable_if<
-    std::is_floating_point<U>::value && std::is_integral<T>::value, T>::type
+std::enable_if_t<std::is_floating_point_v<U> && std::is_integral_v<T>, T>
 to(U value) {
     // no range check
     return implicit_cast<T>(value);
@@ -73,17 +68,14 @@ to(U value) {
 
 // integer to string
 template <typename T, typename U>
-typename std::enable_if<is_string_class<T>::value && std::is_integral<U>::value,
-                        T>::type
-to(U value) {
+std::enable_if_t<is_string_class_v<T> && std::is_integral_v<U>, T> to(U value) {
     // TODO: optimize
     return std::to_string(value);
 }
 
 // real to string
 template <typename T, typename U>
-typename std::enable_if<
-    is_string_class<T>::value && std::is_floating_point<U>::value, T>::type
+std::enable_if_t<is_string_class_v<T> && std::is_floating_point_v<U>, T>
 to(U value) {
     // TODO: optimize
     return std::to_string(value);
@@ -91,29 +83,26 @@ to(U value) {
 
 // bool to string
 template <typename T>
-typename std::enable_if<is_string_class<T>::value, T>::type to(bool value) {
+std::enable_if_t<is_string_class_v<T>, T> to(bool value) {
     return value ? "true" : "false";
 }
 
 // string to string
 template <typename T, typename U>
-const typename std::enable_if<
-    is_string_class<T>::value && is_string_class<U>::value, T>::type&
+const std::enable_if_t<is_string_class_v<T> && is_string_class_v<U>, T>&
 to(const U& value) {
     return value;
 }
 
 // char array to string
 template <typename T>
-typename std::enable_if<is_string_class<T>::value, T>::type
-to(const char* value) {
+std::enable_if_t<is_string_class_v<T>, T> to(const char* value) {
     return value;
 }
 
 // string to bool
 template <typename T, typename U>
-typename std::enable_if<
-    std::is_same<T, bool>::value && is_string_class<U>::value, T>::type
+std::enable_if_t<std::is_same_v<T, bool> && is_string_class_v<U>, T>
 to(const U& value) {
     if (value.empty()) {
         return false;
@@ -124,10 +113,9 @@ to(const U& value) {
 
 // string to integer
 template <typename T, typename U>
-typename std::enable_if<std::is_integral<T>::value &&
-                            !std::is_same<T, bool>::value &&
-                            is_string_class<U>::value,
-                        T>::type
+std::enable_if_t<std::is_integral_v<T> && !std::is_same_v<T, bool> &&
+                     is_string_class_v<U>,
+                 T>
 to(const U& value) {
     detail::number_parse<T> p;
     auto stream = make_parser_range_iterator(value.begin(), value.end());
@@ -137,8 +125,7 @@ to(const U& value) {
 
 // string to real
 template <typename T, typename U>
-typename std::enable_if<
-    std::is_floating_point<T>::value && is_string_class<U>::value, T>::type
+std::enable_if_t<std::is_floating_point_v<T> && is_string_class_v<U>, T>
 to(const U& value) {
     detail::number_parse<T> p;
     auto stream = make_parser_range_iterator(value.begin(), value.end());
@@ -148,26 +135,23 @@ to(const U& value) {
 
 namespace detail {
 template <typename T>
-typename std::enable_if<is_string_class<T>::value, T>::type append_to() {
+std::enable_if_t<is_string_class_v<T>, T> append_to() {
     return T{};
 }
 
 template <typename T, typename U>
-typename std::enable_if<is_string_class<T>::value, T>::type
-append_to(U&& value) {
+std::enable_if_t<is_string_class_v<T>, T> append_to(U&& value) {
     return to<T>(value);
 }
 
 template <typename T, typename U, typename... Args>
-typename std::enable_if<is_string_class<T>::value, T>::type
-append_to(U&& value, Args&&... args) {
+std::enable_if_t<is_string_class_v<T>, T> append_to(U&& value, Args&&... args) {
     return to<T>(value) + append_to<T>(std::forward<Args>(args)...);
 }
 } // namespace detail
 
 template <typename T, typename U, typename... Args>
-typename std::enable_if<is_string_class<T>::value, T>::type to(U&& value,
-                                                               Args&&... args) {
+std::enable_if_t<is_string_class_v<T>, T> to(U&& value, Args&&... args) {
     return detail::append_to<T>(std::forward<U>(value),
                                 std::forward<Args>(args)...);
 }

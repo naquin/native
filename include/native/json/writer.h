@@ -72,13 +72,10 @@ private:
     void _write(bool value);
     void _write(const char* value);
     template <typename T>
-    typename std::enable_if<std::is_integral<T>::value ||
-                                std::is_floating_point<T>::value,
-                            void>::type
+    std::enable_if_t<std::is_integral_v<T> || std::is_floating_point_v<T>, void>
     _write(T value);
     template <typename T>
-    typename std::enable_if<is_string_class<T>::value, void>::type
-    _write(const T& value);
+    std::enable_if_t<is_string_class_v<T>, void> _write(const T& value);
 
     Stream& _ostr;
     istring _indent_string;
@@ -157,8 +154,7 @@ void writer<Stream>::append(T&& value) {
 
 template <typename Stream>
 template <typename T>
-typename std::enable_if<
-    std::is_integral<T>::value || std::is_floating_point<T>::value, void>::type
+std::enable_if_t<std::is_integral_v<T> || std::is_floating_point_v<T>, void>
 writer<Stream>::_write(T value) {
     _ostr << value;
 }
@@ -225,7 +221,7 @@ void writer<Stream>::_encode(const unsigned char* first,
                 case '\\':
                 case '"':
                     _ostr.put('\\');
-                    // fallthrough
+                    [[fallthrough]];
                 default:
                     _ostr.put(istr.peek());
                     break;
@@ -244,7 +240,7 @@ void writer<Stream>::_write(const char* value) {
 
 template <typename Stream>
 template <typename T>
-typename std::enable_if<is_string_class<T>::value, void>::type
+std::enable_if_t<is_string_class_v<T>, void>
 writer<Stream>::_write(const T& value) {
     _encode(reinterpret_cast<const unsigned char*>(value.data()),
             reinterpret_cast<const unsigned char*>(value.data()) +

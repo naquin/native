@@ -70,12 +70,12 @@ inline float string_to_real<float>(const number_parse<float>& attribs) {
     return attribs.sign ? -converted : converted;
 }
 
-constexpr int kConvMaxDecimalInShortestLow = -6;
-constexpr int kConvMaxDecimalInShortestHigh = 21;
+inline constexpr int kConvMaxDecimalInShortestLow = -6;
+inline constexpr int kConvMaxDecimalInShortestHigh = 21;
 
 // Wrapper around DoubleToStringConverter
 template <class Stream, class Source>
-typename std::enable_if<std::is_floating_point<Source>::value>::type
+std::enable_if_t<std::is_floating_point_v<Source>>
 stream_append(Stream& stream, Source value,
               double_conversion::DoubleToStringConverter::DtoaMode mode,
               unsigned int numDigits) {
@@ -108,8 +108,8 @@ stream_append(Stream& stream, Source value,
 
 // As above, but for floating point
 template <class Stream, class Source>
-typename std::enable_if<std::is_floating_point<Source>::value>::type
-stream_append(Stream& stream, Source value) {
+std::enable_if_t<std::is_floating_point_v<Source>> stream_append(Stream& stream,
+                                                                 Source value) {
     stream_append(stream, value,
                   double_conversion::DoubleToStringConverter::SHORTEST, 0);
 }

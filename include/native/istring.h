@@ -67,7 +67,7 @@ public:
     using string_type = basic_istring<Ch>;
     using builer_type = basic_string_builder<Ch>;
 
-    static const size_type npos;
+    static inline constexpr size_type npos = static_cast<size_type>(-1);
 
     // 1) Default constructor. Constructs empty string.
     constexpr basic_istring() noexcept;
@@ -149,12 +149,12 @@ public:
     const_reverse_iterator crbegin() const noexcept;
     const_reverse_iterator crend() const noexcept;
 
-    size_type size() const noexcept;
-    size_type length() const noexcept;
+    [[nodiscard]] size_type size() const noexcept;
+    [[nodiscard]] size_type length() const noexcept;
     size_type max_size() const noexcept;
     size_type capacity() const noexcept;
 
-    bool empty() const noexcept;
+    [[nodiscard]] bool empty() const noexcept;
 
     slice_type operator()(size_type start) const;
     slice_type operator()(size_type start, size_type end) const;
@@ -177,12 +177,12 @@ public:
 
     // Return a hash for this string. Hashes are computed once and then cached
     // for strings that don't fit in the small string optimization.
-    size_type hash() const;
+    [[nodiscard]] size_type hash() const;
 
     // 1) Finds the first substring equal to str. If str.size() is zero, returns
     // pos.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     find(const String& str, size_type pos = 0) const noexcept;
 
     // 2) Finds the first substring equal to the first count characters of the
@@ -201,7 +201,7 @@ public:
     // 1) Finds the last substring equal to str. If str.size() is zero, returns
     //    pos or size()-1, whichever is smaller.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     rfind(const String& str, size_type pos = npos) const noexcept;
 
     // 2) Finds the last substring equal to the first count characters of the
@@ -220,7 +220,7 @@ public:
 
     // 1) Finds the first character equal to one of characters in str.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     find_first_of(const String& str, size_type pos = 0) const noexcept;
 
     // 2) Finds the first character equal to one of characters in the first
@@ -239,7 +239,7 @@ public:
 
     // 1) Finds the last character equal to one of characters in str.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     find_last_of(const String& str, size_type pos = npos) const noexcept;
 
     // 2) Finds the last character equal to one of characters in the first count
@@ -259,7 +259,7 @@ public:
 
     // 1) Finds the first character equal to none of characters in str.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     find_first_not_of(const String& str, size_type pos = 0) const noexcept;
 
     // 2) Finds the first character equal to none of characters in the first
@@ -279,7 +279,7 @@ public:
 
     // 1) Finds the last character equal to none of characters in str.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, size_type>::type
+    std::enable_if_t<is_string_class_v<String>, size_type>
     find_last_not_of(const String& str, size_type pos = npos) const noexcept;
 
     // 2) Finds the last character equal to none of characters in the first
@@ -304,20 +304,20 @@ public:
     //    str.data(), rlen). For standard strings this function performs
     //    character-by-character lexicographical comparison.
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, int>::type
+    std::enable_if_t<is_string_class_v<String>, int>
     compare(const String& str) const noexcept;
 
     // 2) Compares a [pos1, pos1+count1) substring of this string to str as if
     //    by this_type(*this, pos1, count1).compare(str)
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, int>::type
+    std::enable_if_t<is_string_class_v<String>, int>
     compare(size_type pos1, size_type n1, const String& str) const;
 
     // 3) Compares a [pos1, pos1+count1) substring of this string to a substring
     //    [pos2, pas2+count2) of str as if by
     //    this_type(*this, pos1, count1).compare(this_type(str, pos2, count2))
     template <typename String>
-    typename std::enable_if<is_string_class<String>::value, int>::type
+    std::enable_if_t<is_string_class_v<String>, int>
     compare(size_type pos1, size_type n1, const String& str, size_type pos2,
             size_type n2) const;
 
@@ -378,10 +378,6 @@ std::basic_istream<Ch>& operator>>(std::basic_istream<Ch>& istr,
 //
 // basic_istring
 //
-template <typename Ch>
-constexpr const typename basic_istring<Ch>::size_type basic_istring<Ch>::npos =
-    -1;
-
 template <typename Ch>
 template <size_t n>
 constexpr basic_istring<Ch>
@@ -737,8 +733,8 @@ inline typename basic_istring<Ch>::size_type basic_istring<Ch>::hash() const {
 // pos.
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value,
-                               typename basic_istring<Ch>::size_type>::type
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_istring<Ch>::size_type>
 basic_istring<Ch>::find(const String& str, size_type pos) const noexcept {
     return common::find(*this, str.data(), pos, str.size());
 }
@@ -767,8 +763,8 @@ basic_istring<Ch>::find(value_type c, size_type pos) const noexcept {
 //
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value,
-                               typename basic_istring<Ch>::size_type>::type
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_istring<Ch>::size_type>
 basic_istring<Ch>::rfind(const String& str, size_type pos) const noexcept {
     return common::rfind(*this, str.data(), pos, str.size());
 }
@@ -797,8 +793,8 @@ basic_istring<Ch>::rfind(value_type c, size_type pos) const noexcept {
 //
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value,
-                               typename basic_istring<Ch>::size_type>::type
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_istring<Ch>::size_type>
 basic_istring<Ch>::find_first_of(const String& str,
                                  size_type pos) const noexcept {
     return common::find_first_of(*this, str.data(), pos, str.size());
@@ -829,8 +825,8 @@ basic_istring<Ch>::find_first_of(value_type c, size_type pos) const noexcept {
 //
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value,
-                               typename basic_istring<Ch>::size_type>::type
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_istring<Ch>::size_type>
 basic_istring<Ch>::find_last_of(const String& str,
                                 size_type pos) const noexcept {
     return find_last_of(str.data(), pos, str.size());
@@ -860,8 +856,8 @@ basic_istring<Ch>::find_last_of(value_type c, size_type pos) const noexcept {
 //
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value,
-                               typename basic_istring<Ch>::size_type>::type
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_istring<Ch>::size_type>
 basic_istring<Ch>::find_first_not_of(const String& str,
                                      size_type pos) const noexcept {
     return find_first_not_of(str.data(), pos, str.size());
@@ -893,8 +889,8 @@ basic_istring<Ch>::find_first_not_of(value_type c,
 //
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value,
-                               typename basic_istring<Ch>::size_type>::type
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_istring<Ch>::size_type>
 basic_istring<Ch>::find_last_not_of(const String& str,
                                     size_type pos) const noexcept {
     return common::find_last_not_of(*this, str.data(), pos, str.size());
@@ -926,14 +922,14 @@ basic_istring<Ch>::find_last_not_of(value_type c,
 //
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value, int>::type
+inline std::enable_if_t<is_string_class_v<String>, int>
 basic_istring<Ch>::compare(const String& str) const noexcept {
     return common::compare(*this, str);
 }
 
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value, int>::type
+inline std::enable_if_t<is_string_class_v<String>, int>
 basic_istring<Ch>::compare(size_type pos1, size_type n1,
                            const String& str) const {
     return common::compare(*this, pos1, n1, str);
@@ -941,7 +937,7 @@ basic_istring<Ch>::compare(size_type pos1, size_type n1,
 
 template <typename Ch>
 template <typename String>
-inline typename std::enable_if<is_string_class<String>::value, int>::type
+inline std::enable_if_t<is_string_class_v<String>, int>
 basic_istring<Ch>::compare(size_type pos1, size_type n1, const String& str,
                            size_type pos2, size_type n2) const {
     return common::compare(*this, pos1, n1, str, pos2, n2);

@@ -61,15 +61,12 @@ static constexpr char escape[256] = {
 // clang-format on
 
 template <typename T>
-typename std::enable_if<sizeof(T) == 1, bool>::type
-is_escape_character(const T ch) {
-    return escape[static_cast<unsigned char>(ch)];
-}
-
-template <typename T>
-typename std::enable_if<sizeof(T) != 1, bool>::type
-is_escape_character(const T ch) {
-    return ch < 256 && escape[static_cast<unsigned char>(ch)];
+bool is_escape_character(const T ch) {
+    if constexpr (sizeof(T) == 1) {
+        return escape[static_cast<unsigned char>(ch)];
+    } else {
+        return ch < 256 && escape[static_cast<unsigned char>(ch)];
+    }
 }
 
 template <typename SourceEncoding, typename TargetEncoding>
@@ -528,25 +525,14 @@ public:
     }
 
     template <typename T>
-    inline
-        typename std::enable_if<std::numeric_limits<T>::is_signed, void>::type
-        parse_integer() {
+    inline void parse_integer() {
         detail::number_parse<T> attribs;
         attribs.to_buffer(stream);
-        handler.value(detail::string_to_integer<T>(attribs));
-    }
-
-    template <typename T>
-    inline
-        typename std::enable_if<!std::numeric_limits<T>::is_signed, void>::type
-        parse_integer() {
-        detail::number_parse<T> attribs;
-        attribs.to_buffer(stream);
-        if (attribs.sign) {
-            throw unexpected_signed_value(stream.line(), stream.column());
+        if constexpr (!std::is_signed_v<T>) {
+            if (attribs.sign) {
+                throw unexpected_signed_value(stream.line(), stream.column());
+            }
         }
-
-        // if negative, then read as signed and convert...hope for the best?
         handler.value(detail::string_to_integer<T>(attribs));
     }
 

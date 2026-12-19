@@ -8,8 +8,8 @@ clear tradeoffs and long-term maintainability.
 Requirements
 ------------
 
-A C++ compiler. The CMake `native::native` target currently requires C++11
-(`cxx_std_11`); unit tests and benchmarks need a C++14-capable toolchain
+A C++17 compiler. The CMake `native::native` target requires C++17
+(`cxx_std_17`); unit tests and benchmarks build as C++17 as well
 (GoogleTest / Google Benchmark).
 
 Install

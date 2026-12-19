@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 
 project(native
   VERSION 0.1.0
-  DESCRIPTION "Header-only C++11 libraries (strings, JSON, hash, UTF)"
+  DESCRIPTION "Header-only C++17 libraries (strings, JSON, hash, UTF)"
   LANGUAGES CXX
 )
 
@@ -40,8 +40,8 @@ target_include_directories(native INTERFACE
   $<INSTALL_INTERFACE:include>
 )
 
-# Keep C++11 as the library baseline for this PR.
-target_compile_features(native INTERFACE cxx_std_11)
+# C++17 is the library baseline (modernization Step 6).
+target_compile_features(native INTERFACE cxx_std_17)
 
 # Strict warnings for first-party compiled targets only (tests, header checks,
 # benchmarks). Never attach these to the INTERFACE native::native target so
@@ -97,9 +97,8 @@ if(NATIVE_BUILD_TESTS)
     Threads::Threads
   )
 
-  # GoogleTest 1.15 requires C++14 to compile against its headers; the library
-  # itself remains C++11 via native::native.
-  target_compile_features(native_tests PRIVATE cxx_std_14)
+  # Inherit C++17 from native::native; keep an explicit feature for clarity.
+  target_compile_features(native_tests PRIVATE cxx_std_17)
   native_enable_warnings(native_tests)
 
   include(GoogleTest)
@@ -152,7 +151,7 @@ if(NATIVE_CHECK_HEADERS)
 
     add_library(native_header_${_target_suffix} OBJECT "${_src}")
     target_link_libraries(native_header_${_target_suffix} PRIVATE native::native)
-    target_compile_features(native_header_${_target_suffix} PRIVATE cxx_std_11)
+    target_compile_features(native_header_${_target_suffix} PRIVATE cxx_std_17)
     native_enable_warnings(native_header_${_target_suffix})
     list(APPEND _native_header_check_targets native_header_${_target_suffix})
   endforeach()
@@ -198,8 +197,8 @@ if(NATIVE_BUILD_BENCHMARKS)
     Threads::Threads
   )
 
-  # Google Benchmark requires C++14+; the library itself remains C++11.
-  target_compile_features(native_benchmarks PRIVATE cxx_std_14)
+  # Inherit C++17 from native::native; keep an explicit feature for clarity.
+  target_compile_features(native_benchmarks PRIVATE cxx_std_17)
   native_enable_warnings(native_benchmarks)
 
   # Absolute path so sample.json is found regardless of cwd.

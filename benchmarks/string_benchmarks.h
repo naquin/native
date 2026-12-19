@@ -36,7 +36,7 @@ void benchmark_string_copy(String s, size_t n) {
 
 template <typename String>
 void benchmark_string_hash(String& s) {
-    size_t hash = std::hash<typename std::remove_cv<String>::type>()(s);
+    size_t hash = std::hash<std::remove_cv_t<String>>()(s);
     benchmark::DoNotOptimize(hash);
 }
 
