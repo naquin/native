@@ -14,100 +14,79 @@
 // limitations under the License.
 //
 
-#include "benchmark.h"
+#include "json_sample.h"
 
 #include "native/json/parser.h"
 
-#include <boost/timer/timer.hpp>
+#include <benchmark/benchmark.h>
+
+#include <sstream>
+#include <string>
 
 #if defined(RAPID_JSON)
 #include "rapidjson/reader.h"
 #endif
 
-#include <fstream>
-
-class json_parser_benchmark : public benchmark_test
-{
+class JsonParserBenchmark : public benchmark::Fixture {
 public:
-    json_parser_benchmark(const char* fixture, const char* name)
-        : benchmark_test{fixture, name, 1000}
-    {
-    }
+  void SetUp(const ::benchmark::State&) override {
+    text_ = load_benchmark_sample_json();
+  }
 
-    void SetUp() override
-    {
-        std::ifstream istr(_filename);
-
-        istr.seekg(0, std::ios::seek_dir::end);
-        auto size = istr.tellg();
-
-        _text.resize(size);
-
-        istr.seekg(0, std::ios::seek_dir::beg);
-
-        istr.read(&_text[0], size);
-    }
-
-    std::string _filename = "sample.json";
-    std::string _text;
+protected:
+  std::string text_;
 };
 
-BENCHMARK(json_parser_benchmark, parse_string_empty_handler)
-{
-    native::json::parser parser;
-    native::json::handler<> handler;
-    auto func = [&]()
-    {
-        parser.parse(_text, handler);
-    };
-    benchmark("parse_string_empty_handler", func);
+BENCHMARK_F(JsonParserBenchmark, ParseStringEmptyHandler)
+(benchmark::State& state) {
+  native::json::parser parser;
+  native::json::handler<> handler;
+  for (auto _ : state) {
+    parser.parse(text_, handler);
+    benchmark::DoNotOptimize(handler);
+  }
 }
 
-BENCHMARK(json_parser_benchmark, parse_iterator_empty_handler)
-{
-    native::json::parser parser;
-    native::json::handler<> handler;
-    auto func = [&]()
-    {
-        parser.parse(_text.cbegin(), _text.cend(), handler);
-    };
-    benchmark("parse_iterator_empty_handler", func);
+BENCHMARK_F(JsonParserBenchmark, ParseIteratorEmptyHandler)
+(benchmark::State& state) {
+  native::json::parser parser;
+  native::json::handler<> handler;
+  for (auto _ : state) {
+    parser.parse(text_.cbegin(), text_.cend(), handler);
+    benchmark::DoNotOptimize(handler);
+  }
 }
 
-BENCHMARK(json_parser_benchmark, parse_raw_string_empty_handler)
-{
-    native::json::parser parser;
-    native::json::handler<> handler;
-    auto func = [&]()
-    {
-        parser.parse(_text.c_str(), _text.size(), handler);
-    };
-    benchmark("parse_raw_string_empty_handler", func);
+BENCHMARK_F(JsonParserBenchmark, ParseRawStringEmptyHandler)
+(benchmark::State& state) {
+  native::json::parser parser;
+  native::json::handler<> handler;
+  for (auto _ : state) {
+    parser.parse(text_.c_str(), text_.size(), handler);
+    benchmark::DoNotOptimize(handler);
+  }
 }
 
-BENCHMARK(json_parser_benchmark, parse_stream_empty_handler)
-{
-    native::json::parser parser;
-    native::json::handler<> handler;
-    auto func = [&]()
-    {
-        std::istringstream istr(_text);
-        parser.parse_stream(istr, handler);
-    };
-
-    benchmark("parse_stream_empty_handler", func);
+BENCHMARK_F(JsonParserBenchmark, ParseStreamEmptyHandler)
+(benchmark::State& state) {
+  native::json::parser parser;
+  native::json::handler<> handler;
+  for (auto _ : state) {
+    std::istringstream istr(text_);
+    parser.parse_stream(istr, handler);
+    benchmark::DoNotOptimize(handler);
+  }
 }
 
 #if defined(RAPID_JSON)
-BENCHMARK(json_parser_benchmark, rapidjson_parse_string_empty_handler)
-{
+BENCHMARK_F(JsonParserBenchmark, RapidJsonParseStringEmptyHandler)
+(benchmark::State& state) {
+  for (auto _ : state) {
     rapidjson::BaseReaderHandler<> h;
     rapidjson::Reader reader;
-    auto func = [&]()
-    {
-        rapidjson::StringStream s(_text.c_str());
-        reader.Parse<0>(s, h);
-    };
-    benchmark("rapid_json_empty_handler", func);
+    rapidjson::StringStream s(text_.c_str());
+    reader.Parse<0>(s, h);
+    benchmark::DoNotOptimize(h);
+  }
 }
 #endif

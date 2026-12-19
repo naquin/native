@@ -14,87 +14,62 @@
 // limitations under the License.
 //
 
-#include "benchmark.h"
+#include "json_sample.h"
 
 #include "native/json/any.h"
 
-#include <boost/timer/timer.hpp>
+#include <benchmark/benchmark.h>
 
 #include <fstream>
 #include <sstream>
+#include <string>
 
 #if defined(JSON11)
 #include "json11.hpp"
 #endif
 
-class json_any_benchmark : public benchmark_test
-{
+class JsonAnyBenchmark : public benchmark::Fixture {
 public:
-    json_any_benchmark(const char* fixture, const char* name)
-        : benchmark_test{fixture, name, 10}
-    {
-    }
+  void SetUp(const ::benchmark::State&) override {
+    filename_ = NATIVE_BENCHMARK_SAMPLE_JSON;
+    text_ = load_benchmark_sample_json();
+  }
 
-    void SetUp() override
-    {
-        std::ifstream istr(_filename);
-
-        istr.seekg(0, std::ios::seek_dir::end);
-        auto size = istr.tellg();
-
-        _text.resize(size);
-
-        istr.seekg(0, std::ios::seek_dir::beg);
-
-        istr.read(&_text[0], size);
-    }
-
-    std::string _filename = "sample.json";
-    std::string _text;
+protected:
+  std::string filename_;
+  std::string text_;
 };
 
-BENCHMARK(json_any_benchmark, parse_string)
-{
-    auto func = [&]()
-    {
-        native::json::parse(_text);
-    };
-    benchmark("parse_string", func);
+BENCHMARK_F(JsonAnyBenchmark, ParseString)(benchmark::State& state) {
+  for (auto _ : state) {
+    auto value = native::json::parse(text_);
+    benchmark::DoNotOptimize(value);
+  }
 }
 
-BENCHMARK(json_any_benchmark, parse_istringstream)
-{
-    auto func = [&]()
-    {
-        std::istringstream istr(_text);
-        native::json::parse_stream(istr);
-    };
-
-    benchmark("parse_stream", func);
+BENCHMARK_F(JsonAnyBenchmark, ParseIstringstream)(benchmark::State& state) {
+  for (auto _ : state) {
+    std::istringstream istr(text_);
+    auto value = native::json::parse_stream(istr);
+    benchmark::DoNotOptimize(value);
+  }
 }
 
-BENCHMARK(json_any_benchmark, parse_ifstream)
-{
-    auto func = [&]()
-    {
-        std::ifstream istr(_filename);
-        native::json::parse_stream(istr);
-    };
-    
-    benchmark("parse_stream", func);
+BENCHMARK_F(JsonAnyBenchmark, ParseIfstream)(benchmark::State& state) {
+  for (auto _ : state) {
+    std::ifstream istr(filename_);
+    auto value = native::json::parse_stream(istr);
+    benchmark::DoNotOptimize(value);
+  }
 }
 
 #if defined(JSON11)
-BENCHMARK(json_any_benchmark, json11_parse_string)
-{
-    auto func = [&]()
-    {
-        json11::Json json;
-        std::string error;
-        json.parse(_text, error);
-        EXPECT_EQ("", error);
-    };
-    benchmark("parse_string", func);
+BENCHMARK_F(JsonAnyBenchmark, Json11ParseString)(benchmark::State& state) {
+  for (auto _ : state) {
+    std::string error;
+    auto json = json11::Json::parse(text_, error);
+    benchmark::DoNotOptimize(json);
+    benchmark::DoNotOptimize(error);
+  }
 }
-
 #endif

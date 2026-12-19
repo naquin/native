@@ -139,3 +139,37 @@ jobs:
 
       - name: Build standalone header checks
         run: cmake --build build-headers --target native_header_checks --parallel
+
+  benchmarks:
+    name: benchmarks (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Configure benchmarks
+        env:
+          CXX: ${{ matrix.compiler }}
+        run: |
+          cmake -S . -B build-bench \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DNATIVE_BUILD_TESTS=OFF \
+            -DNATIVE_BUILD_BENCHMARKS=ON
+
+      - name: Build benchmarks
+        run: cmake --build build-bench --target native_benchmarks --parallel
+
+      - name: List benchmarks
+        run: ./build-bench/native_benchmarks --benchmark_list_tests
+
+      - name: Smoke-run benchmarks
+        run: ./build-bench/native_benchmarks --benchmark_min_time=1x
