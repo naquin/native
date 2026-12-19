@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_JSON_EXCEPTIONS_H__
-#define NATIVE_JSON_EXCEPTIONS_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -91,5 +90,3 @@ NATIVE_JSON_EXCEPTION_DECL(unexpected_character,
                            "An unexpected character was found")
 } // namespace json
 } // namespace native
-
-#endif

@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_HASH_H__
-#define NATIVE_HASH_H__
+#pragma once
 
 #include "native/string_base.h"
 
@@ -314,5 +313,3 @@ inline
 }
 
 } // namespace native
-
-#endif

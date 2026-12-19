@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_JSON_INPUT_STREAMS_H__
-#define NATIVE_JSON_INPUT_STREAMS_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -123,8 +122,8 @@ public:
 
     istream_stream(istream_type& istr)
         : _istr(istr)
-        , _line()
         , _current(istr.get())
+        , _line()
         , _col_start() {}
 
     inline std::size_t line() const { return _line; }
@@ -158,14 +157,12 @@ private:
 template <typename Iterator>
 iterator_stream<Iterator> make_parser_range_iterator(Iterator first,
                                                      Iterator last) {
-    return std::move(iterator_stream<Iterator>(first, last));
+    return iterator_stream<Iterator>(first, last);
 }
 
 template <typename IStream>
 istream_stream<IStream> make_parser_range_string(IStream& istr) {
-    return std::move(istream_stream<IStream>(istr));
+    return istream_stream<IStream>(istr);
 }
 } // namespace json
 } // namespace native
-
-#endif

@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_JSON_CONVERSION_H__
-#define NATIVE_JSON_CONVERSION_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -175,5 +174,3 @@ typename std::enable_if<is_string_class<T>::value, T>::type to(U&& value,
 
 } // namespace json
 } // namespace native
-
-#endif

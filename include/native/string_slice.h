@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_STRING_SLICE_H__
-#define NATIVE_STRING_SLICE_H__
+#pragma once
 
 #include "native/string_base.h"
 #include "native/string_common.h"
@@ -144,7 +143,7 @@ public:
     size_type copy(value_type (&s)[Size], size_type pos = 0) const;
     this_type substr(size_type pos = 0, size_type n = npos) const;
 
-    string_type str() const { return std::move(string_type(data(), size())); }
+    string_type str() const { return string_type(data(), size()); }
     std_type std_str() const;
     // No c_str() on purpose. Splices are NOT NULL TERMINATED!!!
     const_pointer data() const noexcept;
@@ -681,7 +680,7 @@ basic_string_slice<Ch> basic_string_slice<Ch>::substr(size_type pos,
 template <typename Ch>
 inline typename basic_string_slice<Ch>::std_type
 basic_string_slice<Ch>::std_str() const {
-    return std::move(std_type(data(), size()));
+    return std_type(data(), size());
 }
 
 template <typename Ch>
@@ -942,5 +941,3 @@ inline std::basic_ostream<Ch>& operator<<(std::basic_ostream<Ch>& ostr,
 // extraction results, so no operator>> is provided.
 
 } // namespace native
-
-#endif

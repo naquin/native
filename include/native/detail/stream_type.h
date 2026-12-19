@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_JSON_DETAIL_STREAM_TYPE_H__
-#define NATIVE_JSON_DETAIL_STREAM_TYPE_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -42,5 +41,3 @@ struct stream_type<std::string> {
 
 } // namespace detail
 } // namespace native
-
-#endif

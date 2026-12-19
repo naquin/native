@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_BASIC_STRING_H__
-#define NATIVE_BASIC_STRING_H__
+#pragma once
 
 #include "native/hash.h"
 #include "native/string_base.h"
@@ -708,7 +707,7 @@ basic_istring<Ch> basic_istring<Ch>::substr(size_type pos, size_type n) const {
 
 template <typename Ch>
 typename basic_istring<Ch>::std_type basic_istring<Ch>::std_str() const {
-    return std::move(std_type(data(), size()));
+    return std_type(data(), size());
 }
 
 template <typename Ch>
@@ -996,5 +995,3 @@ struct hash<native::basic_istring<Ch>> {
 };
 
 } // namespace std
-
-#endif

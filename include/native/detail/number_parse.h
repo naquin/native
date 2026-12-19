@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef native_number_parse_h__
-#define native_number_parse_h__
+#pragma once
 
 #include "native/config.h"
 
@@ -218,5 +217,3 @@ struct number_parse {
 };
 } // namespace detail
 } // namespace native
-
-#endif

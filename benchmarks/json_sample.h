@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_JSON_SAMPLE_H__
-#define NATIVE_JSON_SAMPLE_H__
+#pragma once
 
 #include <fstream>
 #include <stdexcept>
@@ -26,25 +25,23 @@
 #endif
 
 inline std::string load_benchmark_sample_json() {
-  const char* path = NATIVE_BENCHMARK_SAMPLE_JSON;
-  std::ifstream istr(path, std::ios::binary);
-  if (!istr) {
-    throw std::runtime_error(
-        std::string("failed to open benchmark sample JSON: ") + path);
-  }
+    const char* path = NATIVE_BENCHMARK_SAMPLE_JSON;
+    std::ifstream istr(path, std::ios::binary);
+    if (!istr) {
+        throw std::runtime_error(
+            std::string("failed to open benchmark sample JSON: ") + path);
+    }
 
-  istr.seekg(0, std::ios::end);
-  const auto size = istr.tellg();
-  if (size < 0) {
-    throw std::runtime_error(
-        std::string("failed to size benchmark sample JSON: ") + path);
-  }
+    istr.seekg(0, std::ios::end);
+    const auto size = istr.tellg();
+    if (size < 0) {
+        throw std::runtime_error(
+            std::string("failed to size benchmark sample JSON: ") + path);
+    }
 
-  std::string text;
-  text.resize(static_cast<std::size_t>(size));
-  istr.seekg(0, std::ios::beg);
-  istr.read(&text[0], size);
-  return text;
+    std::string text;
+    text.resize(static_cast<std::size_t>(size));
+    istr.seekg(0, std::ios::beg);
+    istr.read(&text[0], size);
+    return text;
 }
-
-#endif

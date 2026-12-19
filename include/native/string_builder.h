@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_STRING_BUILDER_H__
-#define NATIVE_STRING_BUILDER_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -592,5 +591,3 @@ struct hash<native::basic_string_builder<Ch>> {
 };
 
 } // namespace std
-
-#endif

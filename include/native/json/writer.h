@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_JSON_WRITER_H__
-#define NATIVE_JSON_WRITER_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -226,6 +225,7 @@ void writer<Stream>::_encode(const unsigned char* first,
                 case '\\':
                 case '"':
                     _ostr.put('\\');
+                    // fallthrough
                 default:
                     _ostr.put(istr.peek());
                     break;
@@ -293,5 +293,3 @@ void writer<Stream>::_close() {
 
 } // namespace json
 } // namespace native
-
-#endif

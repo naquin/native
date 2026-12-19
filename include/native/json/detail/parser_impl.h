@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_JSON_PARSER_IMPL_H__
-#define NATIVE_JSON_PARSER_IMPL_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -597,7 +596,7 @@ make_parser_impl(Iterator first, Iterator last, Handler& handler) {
     using impl_type =
         parser_impl<stream_type, Handler, source_encoding, target_encoding>;
     stream_type stream(first, last);
-    return std::move(impl_type(std::move(stream), handler));
+    return impl_type(std::move(stream), handler);
 }
 
 template <typename Handler, typename Stream>
@@ -611,7 +610,7 @@ make_parser_impl(Stream&& stream, Handler& handler) {
     using target_encoding = source_encoding;
     using impl_type =
         parser_impl<stream_type, Handler, source_encoding, target_encoding>;
-    return std::move(impl_type(std::move(stream), handler));
+    return impl_type(std::move(stream), handler);
 }
 
 template <typename Handler, typename Iterator>
@@ -633,5 +632,3 @@ make_shared_parser_impl(Iterator first, Iterator last, Handler& handler) {
 } // namespace detail
 } // namespace json
 } // namespace native
-
-#endif

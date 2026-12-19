@@ -14,15 +14,30 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_REAL_H__
-#define NATIVE_REAL_H__
+#pragma once
 
 #include "native/config.h"
 
 #include "native/detail/integers.h"
 
+// Vendored double-conversion can trip -Wmaybe-uninitialized under GCC -O1+;
+// keep warnings strict for first-party code without editing vendored sources.
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+#endif
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4701)
+#endif
 #include "native/detail/double-conversion/double-conversion.h"
 #include "native/detail/double-conversion/strtod.h"
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 namespace native {
 namespace detail {
@@ -101,5 +116,3 @@ stream_append(Stream& stream, Source value) {
 
 } // namespace detail
 } // namespace native
-
-#endif

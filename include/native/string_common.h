@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_STRING_COMMON_H__
-#define NATIVE_STRING_COMMON_H__
+#pragma once
 
 #include "native/string_base.h"
 
@@ -431,5 +430,3 @@ struct string_common {
 
 } // namespace detail
 } // namespace native
-
-#endif

@@ -14,6 +14,8 @@
 // limitations under the License.
 //
 
+#pragma once
+
 #include "native/detail/stream_type.h"
 #include "native/json/parser.h"
 #include "native/json/writer.h"
@@ -1061,7 +1063,7 @@ void basic_any<String>::dump(std::string& str, bool sort_keys,
 }
 
 template <typename String>
-class basic_any<String>::handler {
+struct basic_any<String>::handler {
 public:
     using char_type = char;
 
