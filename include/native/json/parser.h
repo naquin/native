@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_JSON_PARSER_H__
-#define NATIVE_JSON_PARSER_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -98,5 +97,3 @@ using parser = basic_parser<utf8, utf8>;
 
 } // namespace json
 } // namespace native
-
-#endif

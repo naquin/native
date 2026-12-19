@@ -14,9 +14,6 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_TEST_H__
-#define NATIVE_TEST_H__
+#pragma once
 
 #include "gtest/gtest.h"
-
-#endif

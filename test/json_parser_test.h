@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef native_json_parser_test_h__
-#define native_json_parser_test_h__
+#pragma once
 
 #include "test.h"
 
@@ -106,7 +105,6 @@ void test_integer_limits() {
 
 template <typename Ch>
 std::basic_string<Ch> parse_string(const std::basic_string<Ch>& str) {
-    using Encoding = typename native::encoding<Ch>::type;
     using Handler = string_handler<Ch>;
     Handler handler;
     auto parser = native::json::detail::make_parser_impl(str.cbegin(),
@@ -122,7 +120,6 @@ std::basic_string<Ch> parse_string(const Ch (&str)[Size]) {
 
 template <typename Ch>
 void parse_any(const std::basic_string<Ch>& str) {
-    using Encoding = typename native::encoding<Ch>::type;
     using Handler = native::json::handler<Ch>;
     Handler handler;
     auto parser = native::json::detail::make_parser_impl(str.cbegin(),
@@ -152,7 +149,8 @@ struct numeric_array_handler
         return native::json::type_mapper<T>::value;
     }
 
-    native::json::data_type key(const char_type* key, std::size_t length) {
+    native::json::data_type key(const char_type* /*key*/,
+                                std::size_t /*length*/) {
         return native::json::type_mapper<T>::value;
     }
 
@@ -193,7 +191,7 @@ struct object_handler : native::json::handler<Ch> {
 
     native::json::data_type start_array() { return native::json::type_int; }
 
-    native::json::data_type key(const char_type* key, std::size_t length) {
+    native::json::data_type key(const char_type* key, std::size_t /*length*/) {
         key_actual.push_back(key);
         switch (key[0]) {
             case 'a':
@@ -310,5 +308,3 @@ template <typename Ch>
 object_handler<Ch> parse_object(const Ch* str) {
     return parse_object(std::basic_string<Ch>(str));
 }
-
-#endif

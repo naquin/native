@@ -11,6 +11,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Pin to Ubuntu's clang-format package (currently 18.x on ubuntu-latest) so
+  # local and CI formatting stay deterministic. First-party paths only; vendored
+  # double-conversion is excluded.
+  clang-format:
+    name: clang-format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install clang-format
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format
+          clang-format --version
+
+      - name: Check formatting
+        run: |
+          mapfile -t files < <(
+            find include/native test benchmarks \
+              \( -name '*.h' -o -name '*.hpp' -o -name '*.hh' -o -name '*.hxx' \
+                 -o -name '*.c' -o -name '*.cc' -o -name '*.cpp' -o -name '*.cxx' \) \
+              ! -path 'include/native/detail/double-conversion/*' \
+              | sort
+          )
+          clang-format --dry-run --Werror "${files[@]}"
+
   build-test:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}

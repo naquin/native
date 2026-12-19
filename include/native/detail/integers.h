@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_INTEGERS_H__
-#define NATIVE_INTEGERS_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -424,5 +423,3 @@ stream_append(Stream& stream, Source value) {
 
 } // namespace detail
 } // namespace native
-
-#endif

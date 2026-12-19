@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_STRING_BENCHMARKS_H__
-#define NATIVE_STRING_BENCHMARKS_H__
+#pragma once
 
 #include "native/istring.h"
 
@@ -29,74 +28,59 @@
 
 template <typename String>
 void benchmark_string_copy(String s, size_t n) {
-  for (size_t i = 0; i < n; ++i) {
-    String s2 = s;
-    benchmark::DoNotOptimize(s2);
-  }
+    for (size_t i = 0; i < n; ++i) {
+        String s2 = s;
+        benchmark::DoNotOptimize(s2);
+    }
 }
 
 template <typename String>
 void benchmark_string_hash(String& s) {
-  size_t hash = std::hash<typename std::remove_cv<String>::type>()(s);
-  benchmark::DoNotOptimize(hash);
+    size_t hash = std::hash<typename std::remove_cv<String>::type>()(s);
+    benchmark::DoNotOptimize(hash);
 }
 
 template <typename String>
 void benchmark_string_index(String& s) {
-  typename String::value_type ch = s[0];
-  for (std::size_t i = 1; i < s.size(); ++i) {
-    ch = std::max(ch, s[i]);
-  }
-  benchmark::DoNotOptimize(ch);
+    typename String::value_type ch = s[0];
+    for (std::size_t i = 1; i < s.size(); ++i) {
+        ch = std::max(ch, s[i]);
+    }
+    benchmark::DoNotOptimize(ch);
 }
 
 template <typename String>
 void benchmark_string_substr(const String& s) {
-  auto sub = s.substr(5, 30);
-  benchmark::DoNotOptimize(sub);
+    auto sub = s.substr(5, 30);
+    benchmark::DoNotOptimize(sub);
 }
 
 template <typename String>
 std::vector<String> benchmark_create_unordered_map_keys() {
-  return {
-      {"zero"},
-      {"one"},
-      {"two"},
-      {"three"},
-      {"four"},
-      {"five"},
-      {"six"},
-      {"seven"},
-      {"eight"},
-      {"nine"},
-      {"ten"},
-      {"eleven"},
-      {"twelve"},
-      {"thirteen"},
-      {"fourteen"},
-      {"fifteen"},
-  };
+    return {
+        {"zero"},   {"one"},      {"two"},      {"three"},
+        {"four"},   {"five"},     {"six"},      {"seven"},
+        {"eight"},  {"nine"},     {"ten"},      {"eleven"},
+        {"twelve"}, {"thirteen"}, {"fourteen"}, {"fifteen"},
+    };
 }
 
 template <typename String>
 std::unordered_map<String, unsigned>
 benchmark_create_unordered_map(const std::vector<String>& keys) {
-  std::unordered_map<String, unsigned> result;
-  unsigned i = 0;
-  for (const auto& key : keys) {
-    result.emplace(key, i++);
-  }
-  return result;
+    std::unordered_map<String, unsigned> result;
+    unsigned i = 0;
+    for (const auto& key : keys) {
+        result.emplace(key, i++);
+    }
+    return result;
 }
 
 template <typename String>
-void benchmark_unordered_map(
-    const std::vector<String>& keys,
-    const std::unordered_map<String, unsigned>& map) {
-  for (const auto& key : keys) {
-    auto it = map.find(key);
-    benchmark::DoNotOptimize(it);
-  }
+void benchmark_unordered_map(const std::vector<String>& keys,
+                             const std::unordered_map<String, unsigned>& map) {
+    for (const auto& key : keys) {
+        auto it = map.find(key);
+        benchmark::DoNotOptimize(it);
+    }
 }
-
-#endif

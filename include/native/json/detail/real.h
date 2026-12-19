@@ -14,14 +14,27 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_JSON_REAL_H__
-#define NATIVE_JSON_REAL_H__
+#pragma once
 
 #include "native/config.h"
 
 #include "native/json/detail/integers.h"
 
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+#endif
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4701)
+#endif
 #include "native/detail/double-conversion/strtod.h"
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 namespace native {
 namespace json {
@@ -58,5 +71,3 @@ inline float string_to_real<float>(const number_parse<float>& attribs) {
 } // namespace detail
 } // namespace json
 } // namespace native
-
-#endif

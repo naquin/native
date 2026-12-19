@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef native_json_integers_h__
-#define native_json_integers_h__
+#pragma once
 
 #include "native/config.h"
 
@@ -262,5 +261,3 @@ string_to_integer(const number_parse<U>& attribs) {
 } // namespace detail
 } // namespace json
 } // namespace native
-
-#endif

@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_STRING_BASE_H__
-#define NATIVE_STRING_BASE_H__
+#pragma once
 
 #include <iosfwd>
 #include <memory>
@@ -60,5 +59,3 @@ inline void string_base::throw_out_of_range() const {
 }
 
 } // namespace native
-
-#endif

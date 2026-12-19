@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_STRING_BUILDER_CORE_H__
-#define NATIVE_STRING_BUILDER_CORE_H__
+#pragma once
 
 #include "native/hash.h"
 
@@ -204,5 +203,3 @@ private:
 };
 
 } // namespace native
-
-#endif

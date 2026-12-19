@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_STRING_TEST_H__
-#define NATIVE_STRING_TEST_H__
+#pragma once
 
 #include "native/istring.h"
 #include "native/string_slice.h"
@@ -421,5 +420,3 @@ void test_string_ostream() {
 
     EXPECT_EQ("foobar", ostr.str());
 }
-
-#endif

@@ -14,11 +14,8 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_JSON_H__
-#define NATIVE_JSON_H__
+#pragma once
 
 #include "native/config.h"
 
 #include "native/json/any.h"
-
-#endif

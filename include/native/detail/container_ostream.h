@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_DETAIL_CONTAINER_OSTREAM_H__
-#define NATIVE_DETAIL_CONTAINER_OSTREAM_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -41,5 +40,3 @@ private:
 
 } // namespace detail
 } // namespace native
-
-#endif

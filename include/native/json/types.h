@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_JSON_TYPES_H__
-#define NATIVE_JSON_TYPES_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -159,5 +158,3 @@ struct type_mapper<long double> {
 };
 } // namespace json
 } // namespace native
-
-#endif

@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_STRING_CONVERSION_H__
-#define NATIVE_STRING_CONVERSION_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -66,5 +65,3 @@ template <typename Integer, Integer num>
 struct to_string_literal : detail::expand<(num < 0), detail::const_abs(num)> {};
 
 } // namespace native
-
-#endif

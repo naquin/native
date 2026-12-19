@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_UTF_H__
-#define NATIVE_UTF_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -111,14 +110,19 @@ struct utf8 {
         switch (num_bytes) {
             case 6:
                 codepoint = (codepoint << 6) | (read_byte(istr) & 0x3fu);
+                // fallthrough
             case 5:
                 codepoint = (codepoint << 6) | (read_byte(istr) & 0x3fu);
+                // fallthrough
             case 4:
                 codepoint = (codepoint << 6) | (read_byte(istr) & 0x3fu);
+                // fallthrough
             case 3:
                 codepoint = (codepoint << 6) | (read_byte(istr) & 0x3fu);
+                // fallthrough
             case 2:
                 codepoint = (codepoint << 6) | (read_byte(istr) & 0x3fu);
+                // fallthrough
             case 1:
                 return codepoint;
             default:
@@ -213,5 +217,3 @@ struct encoding<char32_t> {
 };
 
 } // namespace native
-
-#endif

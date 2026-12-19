@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_JSON_ANY_H__
-#define NATIVE_JSON_ANY_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -247,5 +246,3 @@ any_type parse(const Ch (&str)[Size]);
 } // namespace native
 
 #include "native/json/detail/any_impl.h"
-
-#endif

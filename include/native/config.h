@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_CONFIG_H__
-#define NATIVE_CONFIG_H__
+#pragma once
 
 #if defined(__GNUC__) || defined(__clang__)
 #define NATIVE_UNREACHABLE() __builtin_unreachable()
@@ -26,5 +25,3 @@
 #endif
 
 namespace native {} // namespace native
-
-#endif

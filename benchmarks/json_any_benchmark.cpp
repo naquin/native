@@ -30,46 +30,46 @@
 
 class JsonAnyBenchmark : public benchmark::Fixture {
 public:
-  void SetUp(const ::benchmark::State&) override {
-    filename_ = NATIVE_BENCHMARK_SAMPLE_JSON;
-    text_ = load_benchmark_sample_json();
-  }
+    void SetUp(const ::benchmark::State&) override {
+        filename_ = NATIVE_BENCHMARK_SAMPLE_JSON;
+        text_ = load_benchmark_sample_json();
+    }
 
 protected:
-  std::string filename_;
-  std::string text_;
+    std::string filename_;
+    std::string text_;
 };
 
 BENCHMARK_F(JsonAnyBenchmark, ParseString)(benchmark::State& state) {
-  for (auto _ : state) {
-    auto value = native::json::parse(text_);
-    benchmark::DoNotOptimize(value);
-  }
+    for (auto _ : state) {
+        auto value = native::json::parse(text_);
+        benchmark::DoNotOptimize(value);
+    }
 }
 
 BENCHMARK_F(JsonAnyBenchmark, ParseIstringstream)(benchmark::State& state) {
-  for (auto _ : state) {
-    std::istringstream istr(text_);
-    auto value = native::json::parse_stream(istr);
-    benchmark::DoNotOptimize(value);
-  }
+    for (auto _ : state) {
+        std::istringstream istr(text_);
+        auto value = native::json::parse_stream(istr);
+        benchmark::DoNotOptimize(value);
+    }
 }
 
 BENCHMARK_F(JsonAnyBenchmark, ParseIfstream)(benchmark::State& state) {
-  for (auto _ : state) {
-    std::ifstream istr(filename_);
-    auto value = native::json::parse_stream(istr);
-    benchmark::DoNotOptimize(value);
-  }
+    for (auto _ : state) {
+        std::ifstream istr(filename_);
+        auto value = native::json::parse_stream(istr);
+        benchmark::DoNotOptimize(value);
+    }
 }
 
 #if defined(JSON11)
 BENCHMARK_F(JsonAnyBenchmark, Json11ParseString)(benchmark::State& state) {
-  for (auto _ : state) {
-    std::string error;
-    auto json = json11::Json::parse(text_, error);
-    benchmark::DoNotOptimize(json);
-    benchmark::DoNotOptimize(error);
-  }
+    for (auto _ : state) {
+        std::string error;
+        auto json = json11::Json::parse(text_, error);
+        benchmark::DoNotOptimize(json);
+        benchmark::DoNotOptimize(error);
+    }
 }
 #endif

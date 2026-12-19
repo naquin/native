@@ -21,8 +21,7 @@
  * @author Tudor Bosman (tudorb@fb.com)
  */
 
-#ifndef NATIVE_LIKELY_H_
-#define NATIVE_LIKELY_H_
+#pragma once
 
 #if defined(__GNUC__) || defined(__clang__)
 #define NATIVE_LIKELY(x) (__builtin_expect(!!(x), 1))
@@ -31,5 +30,3 @@
 #define NATIVE_LIKELY(x) (x)
 #define NATIVE_UNLIKELY(x) (x)
 #endif
-
-#endif /* NATIVE_LIKELY_H_ */

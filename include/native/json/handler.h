@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_JSON_HANDLER_H__
-#define NATIVE_JSON_HANDLER_H__
+#pragma once
 
 #include "native/config.h"
 
@@ -88,27 +87,25 @@ public:
     // The character pointer to key will remain valid until the next key is
     // parsed. This means that it is safe to store for data types, but not
     // object types!
-    data_type key(const char_type* key, std::size_t length) {
+    data_type key(const char_type* /*key*/, std::size_t /*length*/) {
         return type_unknown; // return the expected type
     }
 
-    void value(const char_type* val, std::size_t length) {}
+    void value(const char_type* /*val*/, std::size_t /*length*/) {}
     void value(std::nullptr_t) {}
-    void value(bool val) {}
-    void value(short val) {}
-    void value(unsigned short val) {}
-    void value(int val) {}
-    void value(unsigned val) {}
-    void value(long val) {}
-    void value(unsigned long val) {}
-    void value(long long val) {}
-    void value(unsigned long long val) {}
-    void value(float val) {}
-    void value(double val) {}
-    void value(long double val) {}
+    void value(bool /*val*/) {}
+    void value(short /*val*/) {}
+    void value(unsigned short /*val*/) {}
+    void value(int /*val*/) {}
+    void value(unsigned /*val*/) {}
+    void value(long /*val*/) {}
+    void value(unsigned long /*val*/) {}
+    void value(long long /*val*/) {}
+    void value(unsigned long long /*val*/) {}
+    void value(float /*val*/) {}
+    void value(double /*val*/) {}
+    void value(long double /*val*/) {}
 };
 
 } // namespace json
 } // namespace native
-
-#endif

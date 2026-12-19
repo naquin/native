@@ -43,6 +43,17 @@ target_include_directories(native INTERFACE
 # Keep C++11 as the library baseline for this PR.
 target_compile_features(native INTERFACE cxx_std_11)
 
+# Strict warnings for first-party compiled targets only (tests, header checks,
+# benchmarks). Never attach these to the INTERFACE native::native target so
+# consumers and fetched third-party deps are unaffected.
+function(native_enable_warnings target)
+  if(MSVC)
+    target_compile_options(${target} PRIVATE /W4)
+  else()
+    target_compile_options(${target} PRIVATE -Wall -Wextra)
+  endif()
+endfunction()
+
 # -----------------------------------------------------------------------------
 # Unit tests (GoogleTest via FetchContent)
 # -----------------------------------------------------------------------------
@@ -89,6 +100,7 @@ if(NATIVE_BUILD_TESTS)
   # GoogleTest 1.15 requires C++14 to compile against its headers; the library
   # itself remains C++11 via native::native.
   target_compile_features(native_tests PRIVATE cxx_std_14)
+  native_enable_warnings(native_tests)
 
   include(GoogleTest)
   gtest_discover_tests(native_tests
@@ -141,6 +153,7 @@ if(NATIVE_CHECK_HEADERS)
     add_library(native_header_${_target_suffix} OBJECT "${_src}")
     target_link_libraries(native_header_${_target_suffix} PRIVATE native::native)
     target_compile_features(native_header_${_target_suffix} PRIVATE cxx_std_11)
+    native_enable_warnings(native_header_${_target_suffix})
     list(APPEND _native_header_check_targets native_header_${_target_suffix})
   endforeach()
 
@@ -187,6 +200,7 @@ if(NATIVE_BUILD_BENCHMARKS)
 
   # Google Benchmark requires C++14+; the library itself remains C++11.
   target_compile_features(native_benchmarks PRIVATE cxx_std_14)
+  native_enable_warnings(native_benchmarks)
 
   # Absolute path so sample.json is found regardless of cwd.
   target_compile_definitions(native_benchmarks PRIVATE

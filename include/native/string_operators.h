@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_STRING_OPERATORS_H__
-#define NATIVE_STRING_OPERATORS_H__
+#pragma once
 
 #include "native/string_base.h"
 #include "native/string_common.h"
@@ -645,5 +644,3 @@ bool operator>=(const basic_string_builder<Ch>& lhs,
 }
 
 } // namespace native
-
-#endif

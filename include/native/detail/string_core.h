@@ -14,8 +14,7 @@
 // limitations under the License.
 //
 
-#ifndef NATIVE_STRING_CORE_H__
-#define NATIVE_STRING_CORE_H__
+#pragma once
 
 #include "native/hash.h"
 
@@ -552,7 +551,13 @@ struct string_core : string_core_base<Ch> {
         return 0;
     }
 
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+#endif
     inline const_pointer data() const {
+        // GCC -Wmaybe-uninitialized under TSan/-O1 false-positives on these
+        // union member reads even when the active storage is fully initialized.
         switch (this->type()) {
             case storage::static_:
                 return _static.head;
@@ -564,6 +569,9 @@ struct string_core : string_core_base<Ch> {
         assert(false && "unknown string storage type");
         return nullptr;
     }
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
     inline size_t hash() const {
         switch (this->type()) {
@@ -597,5 +605,3 @@ const typename string_core_base<Ch>::value_type
     string_core_base<Ch>::static_data::empty_value[1] = {0};
 
 } // namespace native
-
-#endif
