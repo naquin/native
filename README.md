@@ -9,7 +9,8 @@ Requirements
 ------------
 
 A C++ compiler. The CMake `native::native` target currently requires C++11
-(`cxx_std_11`); unit tests need a C++14-capable toolchain for GoogleTest.
+(`cxx_std_11`); unit tests and benchmarks need a C++14-capable toolchain
+(GoogleTest / Google Benchmark).
 
 Install
 -------
@@ -27,7 +28,36 @@ ctest --preset debug
 
 GoogleTest is fetched automatically via CMake FetchContent when `NATIVE_BUILD_TESTS` is enabled (default for top-level builds). See `AGENTS.md` for options and layout.
 
-Benchmarks under `benchmarks/` still use Boost.Timer and are not yet wired into CMake.
+Benchmarks
+----------
+
+Microbenchmarks under `benchmarks/` use [Google Benchmark](https://github.com/google/benchmark) (fetched via CMake FetchContent when `NATIVE_BUILD_BENCHMARKS=ON`). They are opt-in so normal test builds stay fast.
+
+```bash
+# Release preset with benchmarks enabled
+cmake --preset benchmarks
+cmake --build --preset benchmarks
+
+# Or configure manually:
+# cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+#   -DNATIVE_BUILD_TESTS=OFF -DNATIVE_BUILD_BENCHMARKS=ON
+
+# List registered benchmarks
+./build/benchmarks/native_benchmarks --benchmark_list_tests
+
+# Smoke run (one iteration / short time)
+./build/benchmarks/native_benchmarks --benchmark_min_time=1x
+
+# Full run
+./build/benchmarks/native_benchmarks
+```
+
+Optional third-party comparison suites (default OFF):
+
+| Option | Define | Include path variable |
+|--------|--------|------------------------|
+| `NATIVE_BENCHMARK_JSON11` | `JSON11` | `NATIVE_JSON11_INCLUDE_DIR` |
+| `NATIVE_BENCHMARK_RAPIDJSON` | `RAPID_JSON` | `NATIVE_RAPIDJSON_INCLUDE_DIR` |
 
 Docs
 ----

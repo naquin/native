@@ -18,7 +18,13 @@ else()
 endif()
 
 option(NATIVE_BUILD_TESTS "Build unit tests" ${_NATIVE_BUILD_TESTS_DEFAULT})
-option(NATIVE_BUILD_BENCHMARKS "Build benchmarks (not yet integrated)" OFF)
+# Benchmarks stay opt-in so normal test builds stay fast; CI enables them
+# explicitly (see the benchmarks job / -DNATIVE_BUILD_BENCHMARKS=ON).
+option(NATIVE_BUILD_BENCHMARKS "Build microbenchmarks (Google Benchmark)" OFF)
+option(NATIVE_BENCHMARK_JSON11
+  "Enable optional json11 comparison benchmarks" OFF)
+option(NATIVE_BENCHMARK_RAPIDJSON
+  "Enable optional RapidJSON comparison benchmarks" OFF)
 option(NATIVE_CHECK_HEADERS
   "Build standalone compile checks for public headers" OFF)
 
@@ -142,12 +148,64 @@ if(NATIVE_CHECK_HEADERS)
 endif()
 
 # -----------------------------------------------------------------------------
-# Benchmarks (placeholder — migration to Google Benchmark is a later PR)
+# Benchmarks (Google Benchmark via FetchContent)
 # -----------------------------------------------------------------------------
 
 if(NATIVE_BUILD_BENCHMARKS)
-  message(STATUS
-    "NATIVE_BUILD_BENCHMARKS is ON, but benchmarks are not yet wired into "
-    "CMake (still use Boost.Timer). Migration is planned for a later PR."
+  include(FetchContent)
+
+  set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+  set(BENCHMARK_ENABLE_GTEST_TESTS OFF CACHE BOOL "" FORCE)
+  set(BENCHMARK_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+
+  FetchContent_Declare(
+    googlebenchmark
+    URL https://github.com/google/benchmark/archive/refs/tags/v1.9.1.zip
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
   )
+  FetchContent_MakeAvailable(googlebenchmark)
+
+  set(NATIVE_BENCHMARK_SOURCES
+    benchmarks/string_benchmarks.cpp
+    benchmarks/string_builder_benchmarks.cpp
+    benchmarks/json_any_benchmark.cpp
+    benchmarks/json_parser_benchmark.cpp
+  )
+
+  find_package(Threads REQUIRED)
+
+  add_executable(native_benchmarks ${NATIVE_BENCHMARK_SOURCES})
+  target_include_directories(native_benchmarks PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks
+  )
+  target_link_libraries(native_benchmarks PRIVATE
+    native::native
+    benchmark::benchmark
+    benchmark::benchmark_main
+    Threads::Threads
+  )
+
+  # Google Benchmark requires C++14+; the library itself remains C++11.
+  target_compile_features(native_benchmarks PRIVATE cxx_std_14)
+
+  # Absolute path so sample.json is found regardless of cwd.
+  target_compile_definitions(native_benchmarks PRIVATE
+    "NATIVE_BENCHMARK_SAMPLE_JSON=\"${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/sample.json\""
+  )
+
+  if(NATIVE_BENCHMARK_JSON11)
+    target_compile_definitions(native_benchmarks PRIVATE JSON11)
+    if(NATIVE_JSON11_INCLUDE_DIR)
+      target_include_directories(native_benchmarks PRIVATE
+        ${NATIVE_JSON11_INCLUDE_DIR})
+    endif()
+  endif()
+
+  if(NATIVE_BENCHMARK_RAPIDJSON)
+    target_compile_definitions(native_benchmarks PRIVATE RAPID_JSON)
+    if(NATIVE_RAPIDJSON_INCLUDE_DIR)
+      target_include_directories(native_benchmarks PRIVATE
+        ${NATIVE_RAPIDJSON_INCLUDE_DIR})
+    endif()
+  endif()
 endif()

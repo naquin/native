@@ -20,7 +20,7 @@ The CMake `native::native` INTERFACE target currently declares `cxx_std_11` as i
 Requires CMake ≥ 3.16 and a C++14-capable compiler for the unit tests (GoogleTest).
 
 ```bash
-# Configure (Debug preset; also: release, default)
+# Configure (Debug preset; also: release, default, benchmarks)
 cmake --preset debug
 
 # Build
@@ -30,6 +30,11 @@ cmake --build --preset debug
 ctest --preset debug
 # Or from the build tree:
 # ctest --test-dir build/debug --output-on-failure
+
+# Optional microbenchmarks (Release; FetchContent Google Benchmark)
+cmake --preset benchmarks
+cmake --build --preset benchmarks
+./build/benchmarks/native_benchmarks --benchmark_min_time=1x
 ```
 
 Useful CMake options:
@@ -37,7 +42,7 @@ Useful CMake options:
 | Option | Default (top-level) | Default (as subproject) | Purpose |
 |--------|---------------------|-------------------------|---------|
 | `NATIVE_BUILD_TESTS` | `ON` | `OFF` | Build unit tests (GoogleTest via FetchContent) |
-| `NATIVE_BUILD_BENCHMARKS` | `OFF` | `OFF` | Reserved; benchmarks are not yet CMake-integrated |
+| `NATIVE_BUILD_BENCHMARKS` | `OFF` | `OFF` | Build microbenchmarks (Google Benchmark via FetchContent); use the `benchmarks` preset or CI job |
 
 Consumers can add this repo with `add_subdirectory` / FetchContent and link `native::native`.
 
@@ -47,7 +52,7 @@ Consumers can add this repo with `add_subdirectory` / FetchContent and link `nat
 include/native/          # Public headers (and detail/)
 include/native/detail/double-conversion/  # Vendored double-conversion
 test/                    # GoogleTest unit tests
-benchmarks/              # Microbenchmarks (Boost.Timer today; Google Benchmark later)
+benchmarks/              # Microbenchmarks (Google Benchmark; opt-in via NATIVE_BUILD_BENCHMARKS)
 docs/                    # Design notes (Strings, JSON)
 CMakeLists.txt           # Header-only INTERFACE library + optional tests
 CMakePresets.json        # debug / release / default presets
@@ -90,6 +95,6 @@ Only when a released version needs a fix:
 - Prefer fixing bugs with a **regression test** under `test/` when practical.
 - Do not invent or expand scope into library refactors, C++17 upgrades, or Google Benchmark migration unless that is the PR’s explicit goal.
 - Keep the library **strictly header-only**; compiled code belongs only in `test/` and `benchmarks/`.
-- Unit tests must build and run with **GoogleTest + the standard library only** (no Boost in `test/`).
-- Benchmarks under `benchmarks/` still depend on Boost.Timer; leave them alone unless migrating them.
+- Unit tests must build and run with **GoogleTest + the standard library only**.
+- Benchmarks under `benchmarks/` use **Google Benchmark** only (no Boost); keep them opt-in via `NATIVE_BUILD_BENCHMARKS`.
 - Follow **K&R bracing** (opening `{` on the same line as the declaration or control statement). This is configured in `.clang-format` via `BreakBeforeBraces: Attach`. Match the rest of the style there; keep headers self-contained and header-only friendly.

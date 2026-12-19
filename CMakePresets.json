@@ -63,6 +63,18 @@
         "CMAKE_CXX_COMPILER": "g++",
         "CMAKE_CXX_FLAGS": "-O1 -g -fno-omit-frame-pointer -fsanitize=thread -fno-sanitize-recover=thread"
       }
+    },
+    {
+      "name": "benchmarks",
+      "displayName": "Benchmarks (Release)",
+      "description": "Release build with Google Benchmark microbenchmarks enabled",
+      "inherits": "default",
+      "binaryDir": "${sourceDir}/build/benchmarks",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "NATIVE_BUILD_TESTS": "OFF",
+        "NATIVE_BUILD_BENCHMARKS": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -85,6 +97,10 @@
     {
       "name": "tsan",
       "configurePreset": "tsan"
+    },
+    {
+      "name": "benchmarks",
+      "configurePreset": "benchmarks"
     }
   ],
   "testPresets": [
