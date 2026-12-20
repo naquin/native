@@ -81,6 +81,38 @@ istring s = "foobar";
 string_splice splice_s = s(3,6); // "bar"
 ```
 
+Predicates, trim, replace, join, split
+--------------------------------------
+
+`istring` and `string_slice` provide Python/Go-inspired helpers that work under
+C++17 and C++23. Overloads accept `std::basic_string_view<CharT>`,
+`is_string_class` types, `const CharT*`, and `CharT` without ambiguity.
+
+```
+istring s = "  foo::bar::baz  ";
+
+s.starts_with("  foo");   // true
+s.contains("bar");        // true
+s.strip();                // "foo::bar::baz" (default ASCII whitespace)
+s.lstrip().rstrip('.');   // custom sets via view / char / string-like
+
+s.removeprefix("  ");     // Python-style names (not mutating size-based
+s.removesuffix("  ");     // remove_prefix(n) — avoids string_view clashes)
+
+s.replace("::", "/");     // "  foo/bar/baz  "; optional max_count
+s.replace("", "-");       // empty old → insert between chars (Python)
+
+istring(",").join(std::vector<const char*>{"a", "b"}); // "a,b"
+join(std::string_view("|"), std::vector<istring>{...});
+
+auto parts = s.strip().split("::", /*maxsplit=*/1); // {"foo", "bar::baz"}
+// maxsplit = npos → unlimited; 0 → whole string as one element
+```
+
+On `string_slice`, trim / affix removal return a non-owning sub-slice.
+`replace` and `join` always allocate an `istring`. `istring::split` returns
+`vector<string_slice>` views into the owned string (same as `string_slice::split`).
+
 std::string_view interop
 ------------------------
 

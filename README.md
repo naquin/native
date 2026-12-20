@@ -8,7 +8,7 @@ INTERFACE target) — there is no runtime library to link.
 
 | Area | Highlights |
 |------|------------|
-| Strings | `native::istring`, `string_slice`, `string_builder`; SSO + shared buffers; cached / compile-time hashes via `istring::literal` |
+| Strings | `native::istring`, `string_slice`, `string_builder`; SSO + shared buffers; cached / compile-time hashes via `istring::literal`; predicates (`starts_with` / `ends_with` / `contains`), trim, `removeprefix` / `removesuffix`, `replace`, `join`, `split` with `maxsplit` |
 | `string_view` | Construction, assignment, comparisons, and `view()` / `operator std::string_view()` on string types; length-aware APIs accept non-NUL-terminated sub-views |
 | `filesystem::path` | C++17+ (`NATIVE_HAS_FILESYSTEM`): `istring(path)`, `to_path()`, explicit `path` conversion, and `path / istring` (or `string_slice`) concatenation |
 | C++20/23 (optional) | Feature-test-guarded `std::format` / `<=>` for `istring` & `string_slice`; transparent `std::hash` for heterogeneous `unordered_map` lookup (`std::equal_to<>`) — C++17 baseline unchanged |

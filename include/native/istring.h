@@ -24,6 +24,7 @@
 
 #include "native/detail/filesystem_path.h"
 #include "native/detail/string_core.h"
+#include "native/detail/string_ops.h"
 
 #include <limits>
 #include <type_traits>
@@ -210,6 +211,95 @@ public:
     // for strings that don't fit in the small string optimization.
     [[nodiscard]] size_type hash() const;
 
+    // Predicates (C++20 string_view-style; also accept is_string_class types).
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, bool>
+    starts_with(const String& str) const noexcept;
+    [[nodiscard]] bool starts_with(const_pointer s) const noexcept;
+    [[nodiscard]] bool starts_with(value_type c) const noexcept;
+
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, bool>
+    ends_with(const String& str) const noexcept;
+    [[nodiscard]] bool ends_with(const_pointer s) const noexcept;
+    [[nodiscard]] bool ends_with(value_type c) const noexcept;
+
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, bool>
+    contains(const String& str) const noexcept;
+    [[nodiscard]] bool contains(const_pointer s) const noexcept;
+    [[nodiscard]] bool contains(value_type c) const noexcept;
+
+    // Trim ASCII whitespace by default, or a custom character set. Returns a
+    // new istring (shares storage when the result equals *this).
+    [[nodiscard]] this_type strip() const;
+    [[nodiscard]] this_type lstrip() const;
+    [[nodiscard]] this_type rstrip() const;
+
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, this_type>
+    strip(const String& chars) const;
+    [[nodiscard]] this_type strip(const_pointer chars) const;
+    [[nodiscard]] this_type strip(value_type c) const;
+
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, this_type>
+    lstrip(const String& chars) const;
+    [[nodiscard]] this_type lstrip(const_pointer chars) const;
+    [[nodiscard]] this_type lstrip(value_type c) const;
+
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, this_type>
+    rstrip(const String& chars) const;
+    [[nodiscard]] this_type rstrip(const_pointer chars) const;
+    [[nodiscard]] this_type rstrip(value_type c) const;
+
+    // Python-style prefix/suffix removal. Named removeprefix/removesuffix to
+    // avoid clashing with a future std::string_view-style
+    // remove_prefix(size_type) mutator.
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, this_type>
+    removeprefix(const String& prefix) const;
+    [[nodiscard]] this_type removeprefix(const_pointer prefix) const;
+    [[nodiscard]] this_type removeprefix(value_type c) const;
+
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, this_type>
+    removesuffix(const String& suffix) const;
+    [[nodiscard]] this_type removesuffix(const_pointer suffix) const;
+    [[nodiscard]] this_type removesuffix(value_type c) const;
+
+    // Replace occurrences of old_str with new_str. max_count = npos means
+    // unlimited. Empty old_str inserts new_str between characters
+    // (Python-compatible). No-match returns *this.
+    template <typename Old, typename New>
+    [[nodiscard]] std::enable_if_t<
+        is_string_class_v<Old> && is_string_class_v<New>, this_type>
+    replace(const Old& old_str, const New& new_str,
+            size_type max_count = npos) const;
+    [[nodiscard]] this_type replace(const_pointer old_str,
+                                    const_pointer new_str,
+                                    size_type max_count = npos) const;
+    [[nodiscard]] this_type replace(value_type old_ch, value_type new_ch,
+                                    size_type max_count = npos) const;
+
+    // Join the string representations of elements in range, using *this as
+    // the separator. Accepts ranges of istring, string_slice, string_view,
+    // std::string, and const CharT*.
+    template <typename Range>
+    [[nodiscard]] this_type join(const Range& range) const;
+
+    // Split into non-owning slices of *this. maxsplit = npos means unlimited;
+    // 0 returns a single slice covering the whole string.
+    [[nodiscard]] std::vector<slice_type>
+    split(value_type ch, size_type maxsplit = npos) const;
+    [[nodiscard]] std::vector<slice_type>
+    split(const_pointer s, size_type maxsplit = npos) const;
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>,
+                                   std::vector<slice_type>>
+    split(const String& str, size_type maxsplit = npos) const;
+
     // 1) Finds the first substring equal to str. If str.size() is zero, returns
     // pos.
     template <typename String>
@@ -393,6 +483,26 @@ using istring = basic_istring<char>;
 using wistring = basic_istring<wchar_t>;
 using u16istring = basic_istring<char16_t>;
 using u32istring = basic_istring<char32_t>;
+
+// Join elements of `range` with separator `sep`. Equivalent to
+// basic_istring<Ch>(sep).join(range) for string-like separators.
+template <typename Ch, typename Range>
+[[nodiscard]] inline basic_istring<Ch> join(std::basic_string_view<Ch> sep,
+                                            const Range& range) {
+    auto built = detail::join_to_std<Ch>(sep, range);
+    return basic_istring<Ch>(built.data(), built.size());
+}
+
+template <typename Ch, typename Range>
+[[nodiscard]] inline basic_istring<Ch> join(const basic_istring<Ch>& sep,
+                                            const Range& range) {
+    return sep.join(range);
+}
+
+template <typename Ch, typename Range>
+[[nodiscard]] inline basic_istring<Ch> join(const Ch* sep, const Range& range) {
+    return join(std::basic_string_view<Ch>(sep), range);
+}
 
 template <typename Ch>
 std::basic_ostream<Ch>& operator<<(std::basic_ostream<Ch>& ostr,
@@ -805,6 +915,274 @@ inline basic_istring<Ch>::operator std::filesystem::path() const {
 template <typename Ch>
 inline typename basic_istring<Ch>::size_type basic_istring<Ch>::hash() const {
     return this->_core.hash();
+}
+
+//
+// Predicates
+//
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>, bool>
+basic_istring<Ch>::starts_with(const String& str) const noexcept {
+    return detail::starts_with_data<traits_type>(data(), size(), str.data(),
+                                                 str.size());
+}
+
+template <typename Ch>
+inline bool basic_istring<Ch>::starts_with(const_pointer s) const noexcept {
+    return detail::starts_with_data<traits_type>(data(), size(), s,
+                                                 traits_type::length(s));
+}
+
+template <typename Ch>
+inline bool basic_istring<Ch>::starts_with(value_type c) const noexcept {
+    return !empty() && traits_type::eq(front(), c);
+}
+
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>, bool>
+basic_istring<Ch>::ends_with(const String& str) const noexcept {
+    return detail::ends_with_data<traits_type>(data(), size(), str.data(),
+                                               str.size());
+}
+
+template <typename Ch>
+inline bool basic_istring<Ch>::ends_with(const_pointer s) const noexcept {
+    return detail::ends_with_data<traits_type>(data(), size(), s,
+                                               traits_type::length(s));
+}
+
+template <typename Ch>
+inline bool basic_istring<Ch>::ends_with(value_type c) const noexcept {
+    return !empty() && traits_type::eq(back(), c);
+}
+
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>, bool>
+basic_istring<Ch>::contains(const String& str) const noexcept {
+    return detail::contains_data<traits_type>(data(), size(), str.data(),
+                                              str.size());
+}
+
+template <typename Ch>
+inline bool basic_istring<Ch>::contains(const_pointer s) const noexcept {
+    return detail::contains_data<traits_type>(data(), size(), s,
+                                              traits_type::length(s));
+}
+
+template <typename Ch>
+inline bool basic_istring<Ch>::contains(value_type c) const noexcept {
+    return detail::contains_char<traits_type>(data(), size(), c);
+}
+
+//
+// Trim — reuse slice views, then materialize only when the span changes.
+//
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type basic_istring<Ch>::strip() const {
+    return strip(detail::ascii_whitespace_view<Ch>());
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type basic_istring<Ch>::lstrip() const {
+    return lstrip(detail::ascii_whitespace_view<Ch>());
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type basic_istring<Ch>::rstrip() const {
+    return rstrip(detail::ascii_whitespace_view<Ch>());
+}
+
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_istring<Ch>::this_type>
+basic_istring<Ch>::strip(const String& chars) const {
+    const slice_type s = slice_type(*this).strip(chars);
+    if (s.data() == data() && s.size() == size()) {
+        return *this;
+    }
+    return this_type(s);
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::strip(const_pointer chars) const {
+    return strip(view_type(chars));
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::strip(value_type c) const {
+    return strip(view_type(&c, 1));
+}
+
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_istring<Ch>::this_type>
+basic_istring<Ch>::lstrip(const String& chars) const {
+    const slice_type s = slice_type(*this).lstrip(chars);
+    if (s.data() == data() && s.size() == size()) {
+        return *this;
+    }
+    return this_type(s);
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::lstrip(const_pointer chars) const {
+    return lstrip(view_type(chars));
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::lstrip(value_type c) const {
+    return lstrip(view_type(&c, 1));
+}
+
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_istring<Ch>::this_type>
+basic_istring<Ch>::rstrip(const String& chars) const {
+    const slice_type s = slice_type(*this).rstrip(chars);
+    if (s.data() == data() && s.size() == size()) {
+        return *this;
+    }
+    return this_type(s);
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::rstrip(const_pointer chars) const {
+    return rstrip(view_type(chars));
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::rstrip(value_type c) const {
+    return rstrip(view_type(&c, 1));
+}
+
+//
+// removeprefix / removesuffix
+//
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_istring<Ch>::this_type>
+basic_istring<Ch>::removeprefix(const String& prefix) const {
+    if (!starts_with(prefix)) {
+        return *this;
+    }
+    return this_type(data() + prefix.size(), size() - prefix.size());
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::removeprefix(const_pointer prefix) const {
+    return removeprefix(view_type(prefix));
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::removeprefix(value_type c) const {
+    return removeprefix(view_type(&c, 1));
+}
+
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_istring<Ch>::this_type>
+basic_istring<Ch>::removesuffix(const String& suffix) const {
+    if (!ends_with(suffix)) {
+        return *this;
+    }
+    return this_type(data(), size() - suffix.size());
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::removesuffix(const_pointer suffix) const {
+    return removesuffix(view_type(suffix));
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::removesuffix(value_type c) const {
+    return removesuffix(view_type(&c, 1));
+}
+
+//
+// replace
+//
+template <typename Ch>
+template <typename Old, typename New>
+inline std::enable_if_t<is_string_class_v<Old> && is_string_class_v<New>,
+                        typename basic_istring<Ch>::this_type>
+basic_istring<Ch>::replace(const Old& old_str, const New& new_str,
+                           size_type max_count) const {
+    const view_type old_v(old_str.data(), old_str.size());
+    if (max_count == 0) {
+        return *this;
+    }
+    if (!old_v.empty() && find(old_v) == npos) {
+        return *this;
+    }
+    auto built = detail::replace_to_std<Ch>(
+        view(), old_v, view_type(new_str.data(), new_str.size()), max_count);
+    return this_type(built.data(), built.size());
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::replace(const_pointer old_str, const_pointer new_str,
+                           size_type max_count) const {
+    return replace(view_type(old_str), view_type(new_str), max_count);
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::replace(value_type old_ch, value_type new_ch,
+                           size_type max_count) const {
+    return replace(view_type(&old_ch, 1), view_type(&new_ch, 1), max_count);
+}
+
+//
+// join
+//
+template <typename Ch>
+template <typename Range>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::join(const Range& range) const {
+    auto built = detail::join_to_std<Ch>(view(), range);
+    return this_type(built.data(), built.size());
+}
+
+//
+// split
+//
+template <typename Ch>
+inline std::vector<typename basic_istring<Ch>::slice_type>
+basic_istring<Ch>::split(value_type ch, size_type maxsplit) const {
+    return slice_type(*this).split(ch, maxsplit);
+}
+
+template <typename Ch>
+inline std::vector<typename basic_istring<Ch>::slice_type>
+basic_istring<Ch>::split(const_pointer s, size_type maxsplit) const {
+    return slice_type(*this).split(s, maxsplit);
+}
+
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>,
+                        std::vector<typename basic_istring<Ch>::slice_type>>
+basic_istring<Ch>::split(const String& str, size_type maxsplit) const {
+    return slice_type(*this).split(str, maxsplit);
 }
 
 //
