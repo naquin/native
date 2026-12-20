@@ -296,15 +296,25 @@ public:
     [[nodiscard]] this_type join(const Range& range) const;
 
     // Split into non-owning slices of *this. maxsplit = npos means unlimited;
-    // 0 returns a single slice covering the whole string.
+    // 0 returns a single slice covering the whole string. Lvalue-only: the
+    // returned slices borrow from *this, so split on a temporary istring is
+    // deleted to avoid dangling views.
     [[nodiscard]] std::vector<slice_type>
-    split(value_type ch, size_type maxsplit = npos) const;
+    split(value_type ch, size_type maxsplit = npos) const&;
     [[nodiscard]] std::vector<slice_type>
-    split(const_pointer s, size_type maxsplit = npos) const;
+    split(value_type ch, size_type maxsplit = npos) const&& = delete;
+    [[nodiscard]] std::vector<slice_type>
+    split(const_pointer s, size_type maxsplit = npos) const&;
+    [[nodiscard]] std::vector<slice_type>
+    split(const_pointer s, size_type maxsplit = npos) const&& = delete;
     template <typename String>
     [[nodiscard]] std::enable_if_t<is_string_class_v<String>,
                                    std::vector<slice_type>>
-    split(const String& str, size_type maxsplit = npos) const;
+    split(const String& str, size_type maxsplit = npos) const&;
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>,
+                                   std::vector<slice_type>>
+    split(const String& str, size_type maxsplit = npos) const&& = delete;
 
     // 1) Finds the first substring equal to str. If str.size() is zero, returns
     // pos.
@@ -1239,13 +1249,13 @@ basic_istring<Ch>::join(const Range& range) const {
 //
 template <typename Ch>
 inline std::vector<typename basic_istring<Ch>::slice_type>
-basic_istring<Ch>::split(value_type ch, size_type maxsplit) const {
+basic_istring<Ch>::split(value_type ch, size_type maxsplit) const& {
     return slice_type(*this).split(ch, maxsplit);
 }
 
 template <typename Ch>
 inline std::vector<typename basic_istring<Ch>::slice_type>
-basic_istring<Ch>::split(const_pointer s, size_type maxsplit) const {
+basic_istring<Ch>::split(const_pointer s, size_type maxsplit) const& {
     return slice_type(*this).split(s, maxsplit);
 }
 
@@ -1253,7 +1263,7 @@ template <typename Ch>
 template <typename String>
 inline std::enable_if_t<is_string_class_v<String>,
                         std::vector<typename basic_istring<Ch>::slice_type>>
-basic_istring<Ch>::split(const String& str, size_type maxsplit) const {
+basic_istring<Ch>::split(const String& str, size_type maxsplit) const& {
     return slice_type(*this).split(str, maxsplit);
 }
 

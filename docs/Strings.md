@@ -107,11 +107,22 @@ join(std::string_view("|"), std::vector<istring>{...});
 
 auto parts = s.strip().split("::", /*maxsplit=*/1); // {"foo", "bar::baz"}
 // maxsplit = npos → unlimited; 0 → whole string as one element
+// Trailing separators and empty inputs yield empty remainders (no throw):
+// "a,".split(',') → {"a", ""};  "".split(',') → {""}
 ```
 
 On `string_slice`, trim / affix removal return a non-owning sub-slice.
 `replace` and `join` always allocate an `istring`. `istring::split` returns
 `vector<string_slice>` views into the owned string (same as `string_slice::split`).
+Those views borrow from `*this`, so `istring::split` is **lvalue-only**
+(`const &`); calling `split` on a temporary `istring` is deleted to prevent
+dangling slices. Bind a local first:
+
+```
+istring owned = istring("a,b");
+auto parts = owned.split(',');   // OK
+// istring("a,b").split(',');    // ill-formed
+```
 
 ASCII case conversion and UTF-8 codepoint views
 -----------------------------------------------
@@ -142,9 +153,11 @@ ascii_to_lower('Z');                 // 'z' (unsigned-safe; high bytes unchanged
 `string_view` conversion) yields a zero-allocation `utf8_codepoint_view` that
 iterates decoded `char32_t` values. Ill-formed / truncated / overlong /
 surrogate sequences produce `U+FFFD` and advance by one byte (always terminates;
-never reads past `end()`). Works with C++17 range-based `for`. Under C++20/23
-(`__cpp_lib_ranges`), the view is a `std::ranges::view`, `forward_range`, and
-`borrowed_range`, and composes with `std::views::*` adaptors.
+never reads past `end()`). Works with C++17 range-based `for`. The iterator's
+legacy `iterator_category` is `input_iterator_tag` (because `operator*` returns
+a prvalue); under C++20/23 (`__cpp_lib_ranges`) `iterator_concept` is
+`forward_iterator_tag`, so the view is a `std::ranges::view`, `forward_range`,
+and `borrowed_range`, and composes with `std::views::*` adaptors.
 
 ```
 for (char32_t cp : utf8_codepoints("a\xE6\x97\xA5")) { // a + 日

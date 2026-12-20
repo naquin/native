@@ -17,6 +17,7 @@
 #pragma once
 
 #include "native/config.h"
+#include "native/detail/ascii_case.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -44,27 +45,18 @@ namespace native {
 // Use these for ASCII identifiers, protocols, and mixed UTF-8 text where only
 // the ASCII subset should change case.
 //
-// Cast through make_unsigned_t so signed char values outside 0..127 are
-// never treated with <cctype>-style classifiers (those are UB on negative
-// char). High bytes (UTF-8) fall outside A-Z/a-z and are preserved.
+// Implementation is the shared detail::ascii_case_map helper (also used by
+// istring / string_slice to_lower / to_upper). Cast through make_unsigned_t
+// so signed char values outside 0..127 are never treated with <cctype>-style
+// classifiers (those are UB on negative char).
 template <typename Ch>
 [[nodiscard]] constexpr Ch ascii_to_lower(Ch c) noexcept {
-    using U = std::make_unsigned_t<Ch>;
-    const U u = static_cast<U>(c);
-    if (u >= static_cast<U>('A') && u <= static_cast<U>('Z')) {
-        return static_cast<Ch>(u + (static_cast<U>('a') - static_cast<U>('A')));
-    }
-    return c;
+    return detail::ascii_case_map(c, detail::ascii_case::lower);
 }
 
 template <typename Ch>
 [[nodiscard]] constexpr Ch ascii_to_upper(Ch c) noexcept {
-    using U = std::make_unsigned_t<Ch>;
-    const U u = static_cast<U>(c);
-    if (u >= static_cast<U>('a') && u <= static_cast<U>('z')) {
-        return static_cast<Ch>(u - (static_cast<U>('a') - static_cast<U>('A')));
-    }
-    return c;
+    return detail::ascii_case_map(c, detail::ascii_case::upper);
 }
 
 // ---------------------------------------------------------------------------
@@ -167,9 +159,13 @@ public:
     class iterator {
     public:
 #if defined(__cpp_lib_ranges) && __cpp_lib_ranges >= 201911L
+        // C++20 concepts: multipass + cached codepoint → forward_range.
         using iterator_concept = std::forward_iterator_tag;
 #endif
-        using iterator_category = std::forward_iterator_tag;
+        // C++17 legacy traits: operator*() returns a prvalue, so this is an
+        // input iterator under the classic requirements (forward requires a
+        // real reference). Prefer iterator_concept under C++20+.
+        using iterator_category = std::input_iterator_tag;
         using value_type = char32_t;
         using difference_type = std::ptrdiff_t;
         using pointer = const char32_t*;
