@@ -283,6 +283,12 @@ public:
     [[nodiscard]] this_type replace(value_type old_ch, value_type new_ch,
                                     size_type max_count = npos) const;
 
+    // Locale-independent ASCII case conversion (A-Z / a-z only). Non-ASCII /
+    // UTF-8 multi-byte units are preserved unchanged. Returns *this without
+    // reallocating when no code unit needs to change.
+    [[nodiscard]] this_type to_lower() const;
+    [[nodiscard]] this_type to_upper() const;
+
     // Join the string representations of elements in range, using *this as
     // the separator. Accepts ranges of istring, string_slice, string_view,
     // std::string, and const CharT*.
@@ -502,6 +508,49 @@ template <typename Ch, typename Range>
 template <typename Ch, typename Range>
 [[nodiscard]] inline basic_istring<Ch> join(const Ch* sep, const Range& range) {
     return join(std::basic_string_view<Ch>(sep), range);
+}
+
+// ASCII-only case conversion. Prefer basic_istring::to_lower/to_upper when
+// starting from an istring — those return *this without reallocating when
+// nothing changes. Free helpers always build a new istring from the view.
+template <typename Ch>
+[[nodiscard]] inline basic_istring<Ch> to_lower(std::basic_string_view<Ch> s) {
+    if (!detail::ascii_case_needs_change(s, detail::ascii_case::lower)) {
+        return basic_istring<Ch>(s);
+    }
+    auto built = detail::ascii_case_convert(s, detail::ascii_case::lower);
+    return basic_istring<Ch>(built.data(), built.size());
+}
+
+template <typename Ch>
+[[nodiscard]] inline basic_istring<Ch> to_upper(std::basic_string_view<Ch> s) {
+    if (!detail::ascii_case_needs_change(s, detail::ascii_case::upper)) {
+        return basic_istring<Ch>(s);
+    }
+    auto built = detail::ascii_case_convert(s, detail::ascii_case::upper);
+    return basic_istring<Ch>(built.data(), built.size());
+}
+
+template <typename Ch>
+[[nodiscard]] inline basic_istring<Ch> to_lower(const basic_istring<Ch>& s) {
+    return s.to_lower();
+}
+
+template <typename Ch>
+[[nodiscard]] inline basic_istring<Ch> to_upper(const basic_istring<Ch>& s) {
+    return s.to_upper();
+}
+
+template <typename Ch>
+[[nodiscard]] inline basic_istring<Ch>
+to_lower(const basic_string_slice<Ch>& s) {
+    return to_lower(s.view());
+}
+
+template <typename Ch>
+[[nodiscard]] inline basic_istring<Ch>
+to_upper(const basic_string_slice<Ch>& s) {
+    return to_upper(s.view());
 }
 
 template <typename Ch>
@@ -1149,6 +1198,29 @@ inline typename basic_istring<Ch>::this_type
 basic_istring<Ch>::replace(value_type old_ch, value_type new_ch,
                            size_type max_count) const {
     return replace(view_type(&old_ch, 1), view_type(&new_ch, 1), max_count);
+}
+
+//
+// to_lower / to_upper (ASCII-only; UTF-8-safe)
+//
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::to_lower() const {
+    if (!detail::ascii_case_needs_change(view(), detail::ascii_case::lower)) {
+        return *this;
+    }
+    auto built = detail::ascii_case_convert(view(), detail::ascii_case::lower);
+    return this_type(built.data(), built.size());
+}
+
+template <typename Ch>
+inline typename basic_istring<Ch>::this_type
+basic_istring<Ch>::to_upper() const {
+    if (!detail::ascii_case_needs_change(view(), detail::ascii_case::upper)) {
+        return *this;
+    }
+    auto built = detail::ascii_case_convert(view(), detail::ascii_case::upper);
+    return this_type(built.data(), built.size());
 }
 
 //

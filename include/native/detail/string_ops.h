@@ -245,5 +245,50 @@ std::basic_string<Ch> join_to_std(std::basic_string_view<Ch> sep,
     return out;
 }
 
+// Locale-independent ASCII case mapping for string transforms.
+// Only Basic Latin A-Z / a-z are remapped; all other code units (including
+// UTF-8 lead/continuation bytes) are preserved unchanged. Never uses
+// <cctype> (avoids UB on signed char / non-ASCII bytes).
+enum class ascii_case { lower, upper };
+
+template <typename Ch>
+constexpr Ch ascii_case_map(Ch c, ascii_case which) noexcept {
+    using U = std::make_unsigned_t<Ch>;
+    const U u = static_cast<U>(c);
+    if (which == ascii_case::lower) {
+        if (u >= static_cast<U>('A') && u <= static_cast<U>('Z')) {
+            return static_cast<Ch>(u +
+                                   (static_cast<U>('a') - static_cast<U>('A')));
+        }
+    } else {
+        if (u >= static_cast<U>('a') && u <= static_cast<U>('z')) {
+            return static_cast<Ch>(u -
+                                   (static_cast<U>('a') - static_cast<U>('A')));
+        }
+    }
+    return c;
+}
+
+template <typename Ch>
+inline bool ascii_case_needs_change(std::basic_string_view<Ch> s,
+                                    ascii_case which) noexcept {
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (ascii_case_map(s[i], which) != s[i]) {
+            return true;
+        }
+    }
+    return false;
+}
+
+template <typename Ch>
+inline std::basic_string<Ch> ascii_case_convert(std::basic_string_view<Ch> s,
+                                                ascii_case which) {
+    std::basic_string<Ch> out(s.size(), Ch{});
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        out[i] = ascii_case_map(s[i], which);
+    }
+    return out;
+}
+
 } // namespace detail
 } // namespace native

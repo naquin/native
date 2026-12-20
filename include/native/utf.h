@@ -18,10 +18,247 @@
 
 #include "native/config.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <stdexcept>
+#include <string_view>
+#include <type_traits>
+
+#if defined(__cpp_lib_ranges) && __cpp_lib_ranges >= 201911L
+#include <ranges>
+#endif
 
 namespace native {
+
+// ---------------------------------------------------------------------------
+// Locale-independent ASCII case helpers
+// ---------------------------------------------------------------------------
+//
+// Scope: Basic Latin A-Z / a-z only. Bytes with the high bit set (UTF-8 lead
+// and continuation units) and all non-ASCII wide code units are left unchanged,
+// so valid multi-byte UTF-8 sequences are never corrupted.
+//
+// This is NOT a Unicode case fold / titlecase / locale-aware mapping — there
+// are no ICU tables and no special cases (e.g. Turkish İ, German ß, Greek Σ).
+// Use these for ASCII identifiers, protocols, and mixed UTF-8 text where only
+// the ASCII subset should change case.
+//
+// Cast through make_unsigned_t so signed char values outside 0..127 are
+// never treated with <cctype>-style classifiers (those are UB on negative
+// char). High bytes (UTF-8) fall outside A-Z/a-z and are preserved.
+template <typename Ch>
+[[nodiscard]] constexpr Ch ascii_to_lower(Ch c) noexcept {
+    using U = std::make_unsigned_t<Ch>;
+    const U u = static_cast<U>(c);
+    if (u >= static_cast<U>('A') && u <= static_cast<U>('Z')) {
+        return static_cast<Ch>(u + (static_cast<U>('a') - static_cast<U>('A')));
+    }
+    return c;
+}
+
+template <typename Ch>
+[[nodiscard]] constexpr Ch ascii_to_upper(Ch c) noexcept {
+    using U = std::make_unsigned_t<Ch>;
+    const U u = static_cast<U>(c);
+    if (u >= static_cast<U>('a') && u <= static_cast<U>('z')) {
+        return static_cast<Ch>(u - (static_cast<U>('a') - static_cast<U>('A')));
+    }
+    return c;
+}
+
+// ---------------------------------------------------------------------------
+// Bounded UTF-8 decode (replacement character on error)
+// ---------------------------------------------------------------------------
+
+struct utf8_decode_result {
+    char32_t codepoint;
+    std::size_t size; // bytes consumed; always >= 1 for a non-empty range
+};
+
+// Decode one UTF-8 codepoint from [first, last). Never reads past last.
+// Ill-formed sequences yield U+FFFD. Truncated / bad-continuation cases
+// advance by one byte; well-shaped but invalid codepoints (overlong lead
+// constraints, surrogates, > U+10FFFF) consume the full subsequence so
+// iteration always terminates without reading past last.
+[[nodiscard]] inline utf8_decode_result
+utf8_decode_next(const char* first, const char* last) noexcept {
+    const auto avail = static_cast<std::size_t>(last - first);
+    if (avail == 0) {
+        return {0, 0};
+    }
+
+    const auto b0 = static_cast<unsigned char>(first[0]);
+    if (b0 <= 0x7Fu) {
+        return {static_cast<char32_t>(b0), 1};
+    }
+
+    const auto is_cont = [](unsigned char b) noexcept {
+        return (b & 0xC0u) == 0x80u;
+    };
+
+    // Lone continuation, overlong lead C0-C1, or lead past F4.
+    if (b0 < 0xC2u || b0 > 0xF4u) {
+        return {0xFFFDu, 1};
+    }
+
+    if (b0 <= 0xDFu) {
+        if (avail < 2 || !is_cont(static_cast<unsigned char>(first[1]))) {
+            return {0xFFFDu, 1};
+        }
+        const char32_t cp =
+            (static_cast<char32_t>(b0 & 0x1Fu) << 6) |
+            static_cast<char32_t>(static_cast<unsigned char>(first[1]) & 0x3Fu);
+        return {cp, 2};
+    }
+
+    if (b0 <= 0xEFu) {
+        if (avail < 3 || !is_cont(static_cast<unsigned char>(first[1])) ||
+            !is_cont(static_cast<unsigned char>(first[2]))) {
+            return {0xFFFDu, 1};
+        }
+        const auto b1 = static_cast<unsigned char>(first[1]);
+        // Well-formed byte shape but overlong (E0) or surrogate (ED): one
+        // U+FFFD consuming the full 3-byte subsequence.
+        if ((b0 == 0xE0u && b1 < 0xA0u) || (b0 == 0xEDu && b1 > 0x9Fu)) {
+            return {0xFFFDu, 3};
+        }
+        const char32_t cp =
+            (static_cast<char32_t>(b0 & 0x0Fu) << 12) |
+            (static_cast<char32_t>(b1 & 0x3Fu) << 6) |
+            static_cast<char32_t>(static_cast<unsigned char>(first[2]) & 0x3Fu);
+        return {cp, 3};
+    }
+
+    // 4-byte: F0-F4
+    if (avail < 4 || !is_cont(static_cast<unsigned char>(first[1])) ||
+        !is_cont(static_cast<unsigned char>(first[2])) ||
+        !is_cont(static_cast<unsigned char>(first[3]))) {
+        return {0xFFFDu, 1};
+    }
+    const auto b1 = static_cast<unsigned char>(first[1]);
+    // Overlong (F0) or above U+10FFFF (F4): one U+FFFD for the 4-byte shape.
+    if ((b0 == 0xF0u && b1 < 0x90u) || (b0 == 0xF4u && b1 > 0x8Fu)) {
+        return {0xFFFDu, 4};
+    }
+    const char32_t cp =
+        (static_cast<char32_t>(b0 & 0x07u) << 18) |
+        (static_cast<char32_t>(b1 & 0x3Fu) << 12) |
+        (static_cast<char32_t>(static_cast<unsigned char>(first[2]) & 0x3Fu)
+         << 6) |
+        static_cast<char32_t>(static_cast<unsigned char>(first[3]) & 0x3Fu);
+    return {cp, 4};
+}
+
+// ---------------------------------------------------------------------------
+// Zero-allocation UTF-8 codepoint view (C++17 range-for + C++20 ranges)
+// ---------------------------------------------------------------------------
+//
+// Iterates decoded char32_t codepoints over any UTF-8 byte sequence, including
+// non-NUL-terminated std::string_view sub-slices. The view is non-owning
+// (borrowed): the underlying bytes must outlive iteration.
+//
+class utf8_codepoint_view
+#if defined(__cpp_lib_ranges) && __cpp_lib_ranges >= 201911L
+    : public std::ranges::view_interface<utf8_codepoint_view>
+#endif
+{
+public:
+    class iterator {
+    public:
+#if defined(__cpp_lib_ranges) && __cpp_lib_ranges >= 201911L
+        using iterator_concept = std::forward_iterator_tag;
+#endif
+        using iterator_category = std::forward_iterator_tag;
+        using value_type = char32_t;
+        using difference_type = std::ptrdiff_t;
+        using pointer = const char32_t*;
+        using reference = char32_t;
+
+        iterator() noexcept = default;
+
+        reference operator*() const noexcept { return codepoint_; }
+        pointer operator->() const noexcept { return &codepoint_; }
+
+        iterator& operator++() noexcept {
+            pos_ += size_;
+            decode();
+            return *this;
+        }
+
+        iterator operator++(int) noexcept {
+            iterator tmp = *this;
+            ++(*this);
+            return tmp;
+        }
+
+        friend bool operator==(const iterator& a, const iterator& b) noexcept {
+            return a.pos_ == b.pos_;
+        }
+
+        friend bool operator!=(const iterator& a, const iterator& b) noexcept {
+            return !(a == b);
+        }
+
+    private:
+        friend class utf8_codepoint_view;
+
+        iterator(const char* pos, const char* end) noexcept
+            : pos_(pos)
+            , end_(end) {
+            decode();
+        }
+
+        void decode() noexcept {
+            if (pos_ >= end_) {
+                pos_ = end_;
+                codepoint_ = 0;
+                size_ = 0;
+                return;
+            }
+            const utf8_decode_result r = utf8_decode_next(pos_, end_);
+            codepoint_ = r.codepoint;
+            size_ = r.size;
+        }
+
+        const char* pos_ = nullptr;
+        const char* end_ = nullptr;
+        char32_t codepoint_ = 0;
+        std::size_t size_ = 0;
+    };
+
+    using const_iterator = iterator;
+
+    constexpr utf8_codepoint_view() noexcept = default;
+
+    constexpr explicit utf8_codepoint_view(std::string_view bytes) noexcept
+        : data_(bytes) {}
+
+    [[nodiscard]] iterator begin() const noexcept {
+        return iterator(data_.data(), data_.data() + data_.size());
+    }
+
+    [[nodiscard]] iterator end() const noexcept {
+        const char* e = data_.data() + data_.size();
+        return iterator(e, e);
+    }
+
+    [[nodiscard]] constexpr bool empty() const noexcept {
+        return data_.empty();
+    }
+
+    [[nodiscard]] constexpr std::string_view data() const noexcept {
+        return data_;
+    }
+
+private:
+    std::string_view data_{};
+};
+
+[[nodiscard]] inline utf8_codepoint_view
+utf8_codepoints(std::string_view bytes) noexcept {
+    return utf8_codepoint_view(bytes);
+}
 
 // UTF-8 encoding
 // http://en.wikipedia.org/wiki/UTF-8
@@ -217,3 +454,9 @@ struct encoding<char32_t> {
 };
 
 } // namespace native
+
+#if defined(__cpp_lib_ranges) && __cpp_lib_ranges >= 201911L
+template <>
+inline constexpr bool
+    std::ranges::enable_borrowed_range<native::utf8_codepoint_view> = true;
+#endif

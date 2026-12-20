@@ -102,6 +102,7 @@ if(NATIVE_BUILD_TESTS)
     test/string_ops_test.cpp
     test/string_test.cpp
     test/string_view_test.cpp
+    test/utf_case_ranges_test.cpp
   )
 
   find_package(Threads REQUIRED)

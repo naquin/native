@@ -113,6 +113,48 @@ On `string_slice`, trim / affix removal return a non-owning sub-slice.
 `replace` and `join` always allocate an `istring`. `istring::split` returns
 `vector<string_slice>` views into the owned string (same as `string_slice::split`).
 
+ASCII case conversion and UTF-8 codepoint views
+-----------------------------------------------
+
+`to_lower` / `to_upper` are **locale-independent ASCII** helpers: only Basic
+Latin `A-Z` / `a-z` are remapped. Bytes with the high bit set (UTF-8 lead and
+continuation units) are left unchanged, so valid multi-byte sequences are never
+corrupted. This is **not** a Unicode case fold (no ICU, no special cases such
+as Turkish `İ`, German `ß`, or Greek final sigma).
+
+```
+#include "native/istring.h"
+#include "native/utf.h"
+
+istring s = "Caf\xC3\xA9";   // Café
+s.to_lower();                // "caf\xC3\xA9" — é bytes preserved
+s.to_upper();                // "CAF\xC3\xA9"
+
+// Fast path: already-lower/upper istring returns *this (no reallocation).
+istring lower = "already";
+EXPECT_EQ(lower.to_lower().data(), lower.data());
+
+to_lower(std::string_view("MiXeD")); // free helpers → istring
+ascii_to_lower('Z');                 // 'z' (unsigned-safe; high bytes unchanged)
+```
+
+`utf8_codepoints(std::string_view)` (also via `istring` / `string_slice`
+`string_view` conversion) yields a zero-allocation `utf8_codepoint_view` that
+iterates decoded `char32_t` values. Ill-formed / truncated / overlong /
+surrogate sequences produce `U+FFFD` and advance by one byte (always terminates;
+never reads past `end()`). Works with C++17 range-based `for`. Under C++20/23
+(`__cpp_lib_ranges`), the view is a `std::ranges::view`, `forward_range`, and
+`borrowed_range`, and composes with `std::views::*` adaptors.
+
+```
+for (char32_t cp : utf8_codepoints("a\xE6\x97\xA5")) { // a + 日
+    // ...
+}
+#if defined(__cpp_lib_ranges) && __cpp_lib_ranges >= 201911L
+auto v = utf8_codepoints(s.view()) | std::views::take(3);
+#endif
+```
+
 std::string_view interop
 ------------------------
 
