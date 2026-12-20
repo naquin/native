@@ -19,9 +19,11 @@
 #include "native/string_base.h"
 #include "native/string_common.h"
 
+#include "native/detail/filesystem_path.h"
 #include "native/detail/string_core.h"
 
 #include <limits>
+#include <type_traits>
 #include <vector>
 
 namespace native {
@@ -159,6 +161,14 @@ public:
     // std::basic_string_view interop (views may be non-null-terminated).
     [[nodiscard]] view_type view() const noexcept;
     operator view_type() const noexcept;
+
+#if defined(NATIVE_HAS_FILESYSTEM)
+    // std::filesystem::path interop (char / wchar_t). No path constructor:
+    // slices are non-owning and path.string() would be a temporary. Conversion
+    // is explicit to avoid ambiguity with string_view overloads.
+    [[nodiscard]] std::filesystem::path to_path() const;
+    explicit operator std::filesystem::path() const;
+#endif
 
     // 1) Split a string by ch.
     [[nodiscard]] std::vector<basic_string_slice> split(value_type ch) const;
@@ -731,6 +741,18 @@ inline basic_string_slice<Ch>::operator view_type() const noexcept {
     return view();
 }
 
+#if defined(NATIVE_HAS_FILESYSTEM)
+template <typename Ch>
+inline std::filesystem::path basic_string_slice<Ch>::to_path() const {
+    return detail::view_to_path(view());
+}
+
+template <typename Ch>
+inline basic_string_slice<Ch>::operator std::filesystem::path() const {
+    return to_path();
+}
+#endif
+
 //
 // find
 //
@@ -981,5 +1003,20 @@ inline std::basic_ostream<Ch>& operator<<(std::basic_ostream<Ch>& ostr,
 
 // basic_string_slice is a non-owning view and cannot safely store stream
 // extraction results, so no operator>> is provided.
+
+#if defined(NATIVE_HAS_FILESYSTEM)
+// path / string_slice concatenation (length-aware; works for non-NUL slices).
+template <typename Ch>
+inline std::enable_if_t<detail::is_path_char_v<Ch>, std::filesystem::path>
+operator/(const std::filesystem::path& lhs, const basic_string_slice<Ch>& rhs) {
+    return lhs / rhs.to_path();
+}
+
+template <typename Ch>
+inline std::enable_if_t<detail::is_path_char_v<Ch>, std::filesystem::path>
+operator/(const basic_string_slice<Ch>& lhs, const std::filesystem::path& rhs) {
+    return lhs.to_path() / rhs;
+}
+#endif
 
 } // namespace native

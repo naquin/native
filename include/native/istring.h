@@ -22,9 +22,11 @@
 #include "native/string_operators.h"
 #include "native/string_slice.h"
 
+#include "native/detail/filesystem_path.h"
 #include "native/detail/string_core.h"
 
 #include <limits>
+#include <type_traits>
 #include <vector>
 
 namespace native {
@@ -116,6 +118,14 @@ public:
     // 9) Constructs the string with the contents of the initializer list init.
     explicit basic_istring(std::initializer_list<value_type>);
 
+#if defined(NATIVE_HAS_FILESYSTEM)
+    // 10) Constructs from std::filesystem::path using string()/wstring()
+    //     (never u8string() — char8_t breaks C++20/23). Instantiating for
+    //     char16_t/char32_t is a hard error. Explicit to avoid overload
+    //     ambiguity with string_view, std::string, and const CharT*.
+    explicit basic_istring(const std::filesystem::path& p);
+#endif
+
     // Destructor
     ~basic_istring();
 
@@ -186,6 +196,15 @@ public:
     // literal(); views are neither guaranteed static nor null-terminated.
     [[nodiscard]] view_type view() const noexcept;
     operator view_type() const noexcept;
+
+#if defined(NATIVE_HAS_FILESYSTEM)
+    // std::filesystem::path interop (char / wchar_t). Conversion is explicit
+    // so istring stays unambiguous against string_view overloads; use
+    // to_path() or path(istr) (direct-init). Prefer p / istr.to_path() or the
+    // free operator/ overloads for concatenation.
+    [[nodiscard]] std::filesystem::path to_path() const;
+    explicit operator std::filesystem::path() const;
+#endif
 
     // Return a hash for this string. Hashes are computed once and then cached
     // for strings that don't fit in the small string optimization.
@@ -503,6 +522,13 @@ template <typename Ch>
 basic_istring<Ch>::basic_istring(std::initializer_list<value_type> init)
     : _core(init.begin(), init.end()) {}
 
+#if defined(NATIVE_HAS_FILESYSTEM)
+// 10) Constructs from std::filesystem::path.
+template <typename Ch>
+basic_istring<Ch>::basic_istring(const std::filesystem::path& p)
+    : basic_istring(detail::path_to_std_string<Ch>(p)) {}
+#endif
+
 // Destructor
 template <typename Ch>
 basic_istring<Ch>::~basic_istring() {}
@@ -760,6 +786,18 @@ template <typename Ch>
 inline basic_istring<Ch>::operator view_type() const noexcept {
     return view();
 }
+
+#if defined(NATIVE_HAS_FILESYSTEM)
+template <typename Ch>
+inline std::filesystem::path basic_istring<Ch>::to_path() const {
+    return detail::view_to_path(view());
+}
+
+template <typename Ch>
+inline basic_istring<Ch>::operator std::filesystem::path() const {
+    return to_path();
+}
+#endif
 
 //
 // hash
@@ -1021,6 +1059,22 @@ inline std::basic_istream<Ch>& operator>>(std::basic_istream<Ch>& istr,
     s = tmp;
     return istr;
 }
+
+#if defined(NATIVE_HAS_FILESYSTEM)
+// path / istring concatenation (explicit path conversion does not participate
+// in operator/ overload resolution on its own).
+template <typename Ch>
+inline std::enable_if_t<detail::is_path_char_v<Ch>, std::filesystem::path>
+operator/(const std::filesystem::path& lhs, const basic_istring<Ch>& rhs) {
+    return lhs / rhs.to_path();
+}
+
+template <typename Ch>
+inline std::enable_if_t<detail::is_path_char_v<Ch>, std::filesystem::path>
+operator/(const basic_istring<Ch>& lhs, const std::filesystem::path& rhs) {
+    return lhs.to_path() / rhs;
+}
+#endif
 
 } // namespace native
 
