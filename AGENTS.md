@@ -11,7 +11,7 @@ JSON, hash, and UTF utilities under `include/native/`.
 - Library root: `include/native/`
 - Vendored dependency: `include/native/detail/double-conversion/` (Google double-conversion, vendored in-tree)
 - No runtime library to link — consumers only need the `include/` path (or the `native::native` CMake target)
-- Package version: **0.2.0** (`project(... VERSION 0.2.0)`); installable via `NATIVE_INSTALL` / `find_package(native CONFIG)`
+- Package version: **0.3.0** (`project(... VERSION 0.3.0)`); installable via `NATIVE_INSTALL` / `find_package(native CONFIG)`
 
 **Keep the library strictly header-only.** Do not add `.cpp` translation units, compiled library targets, or other non-header sources under `include/`. The only places that may contain compiled sources are `test/` and `benchmarks/`.
 
@@ -101,8 +101,8 @@ Only when a released version needs a fix:
 
 - Use [Semantic Versioning](https://semver.org/) tags: `vMAJOR.MINOR.PATCH`.
 - The original C++11 baseline is tagged **`v0.1.0`**.
-- Package/`project()` version in-tree is **0.2.0** (C++17 modernization complete).
-- **Do not create git tags or GitHub releases from feature branches** — tag `v0.2.0` on `main` after the packaging PR merges.
+- Package/`project()` version in-tree is **0.3.0**.
+- **Do not create git tags or GitHub releases from feature branches** — tag `v0.3.0` on `main` after the version-bump PR merges.
 
 ## Coding & PR guidelines
 
