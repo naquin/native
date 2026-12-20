@@ -99,6 +99,7 @@ if(NATIVE_BUILD_TESTS)
     test/json_writer_test.cpp
     test/slice_test.cpp
     test/string_builder_test.cpp
+    test/string_ops_test.cpp
     test/string_test.cpp
     test/string_view_test.cpp
   )

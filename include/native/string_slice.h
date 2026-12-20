@@ -21,6 +21,7 @@
 
 #include "native/detail/filesystem_path.h"
 #include "native/detail/string_core.h"
+#include "native/detail/string_ops.h"
 
 #include <limits>
 #include <type_traits>
@@ -170,17 +171,90 @@ public:
     explicit operator std::filesystem::path() const;
 #endif
 
-    // 1) Split a string by ch.
-    [[nodiscard]] std::vector<basic_string_slice> split(value_type ch) const;
+    // Predicates (C++20 string_view-style; also accept is_string_class types).
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, bool>
+    starts_with(const String& str) const noexcept;
+    [[nodiscard]] bool starts_with(const_pointer s) const noexcept;
+    [[nodiscard]] bool starts_with(value_type c) const noexcept;
 
-    // 2) Split a string by s.
-    [[nodiscard]] std::vector<basic_string_slice> split(const_pointer s) const;
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, bool>
+    ends_with(const String& str) const noexcept;
+    [[nodiscard]] bool ends_with(const_pointer s) const noexcept;
+    [[nodiscard]] bool ends_with(value_type c) const noexcept;
 
-    // 3) Split a string by str.
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, bool>
+    contains(const String& str) const noexcept;
+    [[nodiscard]] bool contains(const_pointer s) const noexcept;
+    [[nodiscard]] bool contains(value_type c) const noexcept;
+
+    // Trim ASCII whitespace by default, or a custom character set.
+    [[nodiscard]] this_type strip() const noexcept;
+    [[nodiscard]] this_type lstrip() const noexcept;
+    [[nodiscard]] this_type rstrip() const noexcept;
+
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, this_type>
+    strip(const String& chars) const noexcept;
+    [[nodiscard]] this_type strip(const_pointer chars) const noexcept;
+    [[nodiscard]] this_type strip(value_type c) const noexcept;
+
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, this_type>
+    lstrip(const String& chars) const noexcept;
+    [[nodiscard]] this_type lstrip(const_pointer chars) const noexcept;
+    [[nodiscard]] this_type lstrip(value_type c) const noexcept;
+
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, this_type>
+    rstrip(const String& chars) const noexcept;
+    [[nodiscard]] this_type rstrip(const_pointer chars) const noexcept;
+    [[nodiscard]] this_type rstrip(value_type c) const noexcept;
+
+    // Python-style prefix/suffix removal (non-mutating; returns a new slice).
+    // Named removeprefix/removesuffix to avoid clashing with a future
+    // std::string_view-style remove_prefix(size_type) mutator.
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, this_type>
+    removeprefix(const String& prefix) const noexcept;
+    [[nodiscard]] this_type removeprefix(const_pointer prefix) const noexcept;
+    [[nodiscard]] this_type removeprefix(value_type c) const noexcept;
+
+    template <typename String>
+    [[nodiscard]] std::enable_if_t<is_string_class_v<String>, this_type>
+    removesuffix(const String& suffix) const noexcept;
+    [[nodiscard]] this_type removesuffix(const_pointer suffix) const noexcept;
+    [[nodiscard]] this_type removesuffix(value_type c) const noexcept;
+
+    // Replace occurrences of old_str with new_str (allocating). max_count =
+    // npos means unlimited. Empty old_str inserts new_str between characters
+    // (Python-compatible). Non-overlapping, left-to-right.
+    template <typename Old, typename New>
+    [[nodiscard]] std::enable_if_t<
+        is_string_class_v<Old> && is_string_class_v<New>, string_type>
+    replace(const Old& old_str, const New& new_str,
+            size_type max_count = npos) const;
+    [[nodiscard]] string_type replace(const_pointer old_str,
+                                      const_pointer new_str,
+                                      size_type max_count = npos) const;
+    [[nodiscard]] string_type replace(value_type old_ch, value_type new_ch,
+                                      size_type max_count = npos) const;
+
+    // 1) Split by ch. maxsplit = npos means unlimited; 0 returns {*this}.
+    [[nodiscard]] std::vector<basic_string_slice>
+    split(value_type ch, size_type maxsplit = npos) const;
+
+    // 2) Split by s. maxsplit = npos means unlimited; 0 returns {*this}.
+    [[nodiscard]] std::vector<basic_string_slice>
+    split(const_pointer s, size_type maxsplit = npos) const;
+
+    // 3) Split by str. maxsplit = npos means unlimited; 0 returns {*this}.
     template <typename String>
     [[nodiscard]] std::enable_if_t<is_string_class_v<String>,
                                    std::vector<basic_string_slice>>
-    split(const String& str) const;
+    split(const String& str, size_type maxsplit = npos) const;
 
     // 1) Finds the first substring equal to str. If str.size() is zero, returns
     // pos.
@@ -517,74 +591,275 @@ basic_string_slice<Ch>& basic_string_slice<Ch>::operator=(const value_type* s) {
     return *this;
 }
 
+//
+// Predicates
+//
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>, bool>
+basic_string_slice<Ch>::starts_with(const String& str) const noexcept {
+    return detail::starts_with_data<traits_type>(data(), size(), str.data(),
+                                                 str.size());
+}
+
+template <typename Ch>
+inline bool
+basic_string_slice<Ch>::starts_with(const_pointer s) const noexcept {
+    return detail::starts_with_data<traits_type>(data(), size(), s,
+                                                 traits_type::length(s));
+}
+
+template <typename Ch>
+inline bool basic_string_slice<Ch>::starts_with(value_type c) const noexcept {
+    return !empty() && traits_type::eq(front(), c);
+}
+
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>, bool>
+basic_string_slice<Ch>::ends_with(const String& str) const noexcept {
+    return detail::ends_with_data<traits_type>(data(), size(), str.data(),
+                                               str.size());
+}
+
+template <typename Ch>
+inline bool basic_string_slice<Ch>::ends_with(const_pointer s) const noexcept {
+    return detail::ends_with_data<traits_type>(data(), size(), s,
+                                               traits_type::length(s));
+}
+
+template <typename Ch>
+inline bool basic_string_slice<Ch>::ends_with(value_type c) const noexcept {
+    return !empty() && traits_type::eq(back(), c);
+}
+
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>, bool>
+basic_string_slice<Ch>::contains(const String& str) const noexcept {
+    return detail::contains_data<traits_type>(data(), size(), str.data(),
+                                              str.size());
+}
+
+template <typename Ch>
+inline bool basic_string_slice<Ch>::contains(const_pointer s) const noexcept {
+    return detail::contains_data<traits_type>(data(), size(), s,
+                                              traits_type::length(s));
+}
+
+template <typename Ch>
+inline bool basic_string_slice<Ch>::contains(value_type c) const noexcept {
+    return detail::contains_char<traits_type>(data(), size(), c);
+}
+
+//
+// Trim
+//
+template <typename Ch>
+inline typename basic_string_slice<Ch>::this_type
+basic_string_slice<Ch>::strip() const noexcept {
+    const auto ws = detail::ascii_whitespace_view<Ch>();
+    return strip(ws);
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::this_type
+basic_string_slice<Ch>::lstrip() const noexcept {
+    const auto ws = detail::ascii_whitespace_view<Ch>();
+    return lstrip(ws);
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::this_type
+basic_string_slice<Ch>::rstrip() const noexcept {
+    const auto ws = detail::ascii_whitespace_view<Ch>();
+    return rstrip(ws);
+}
+
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_string_slice<Ch>::this_type>
+basic_string_slice<Ch>::strip(const String& chars) const noexcept {
+    size_type first = 0, last = 0;
+    detail::strip_bounds<traits_type>(data(), size(), chars.data(),
+                                      chars.size(), first, last);
+    return this_type(data() + first, last - first);
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::this_type
+basic_string_slice<Ch>::strip(const_pointer chars) const noexcept {
+    return strip(view_type(chars));
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::this_type
+basic_string_slice<Ch>::strip(value_type c) const noexcept {
+    return strip(view_type(&c, 1));
+}
+
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_string_slice<Ch>::this_type>
+basic_string_slice<Ch>::lstrip(const String& chars) const noexcept {
+    size_type first = 0;
+    detail::lstrip_bound<traits_type>(data(), size(), chars.data(),
+                                      chars.size(), first);
+    return this_type(data() + first, size() - first);
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::this_type
+basic_string_slice<Ch>::lstrip(const_pointer chars) const noexcept {
+    return lstrip(view_type(chars));
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::this_type
+basic_string_slice<Ch>::lstrip(value_type c) const noexcept {
+    return lstrip(view_type(&c, 1));
+}
+
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_string_slice<Ch>::this_type>
+basic_string_slice<Ch>::rstrip(const String& chars) const noexcept {
+    size_type last = 0;
+    detail::rstrip_bound<traits_type>(data(), size(), chars.data(),
+                                      chars.size(), last);
+    return this_type(data(), last);
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::this_type
+basic_string_slice<Ch>::rstrip(const_pointer chars) const noexcept {
+    return rstrip(view_type(chars));
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::this_type
+basic_string_slice<Ch>::rstrip(value_type c) const noexcept {
+    return rstrip(view_type(&c, 1));
+}
+
+//
+// removeprefix / removesuffix
+//
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_string_slice<Ch>::this_type>
+basic_string_slice<Ch>::removeprefix(const String& prefix) const noexcept {
+    if (starts_with(prefix)) {
+        return this_type(data() + prefix.size(), size() - prefix.size());
+    }
+    return *this;
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::this_type
+basic_string_slice<Ch>::removeprefix(const_pointer prefix) const noexcept {
+    return removeprefix(view_type(prefix));
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::this_type
+basic_string_slice<Ch>::removeprefix(value_type c) const noexcept {
+    return removeprefix(view_type(&c, 1));
+}
+
+template <typename Ch>
+template <typename String>
+inline std::enable_if_t<is_string_class_v<String>,
+                        typename basic_string_slice<Ch>::this_type>
+basic_string_slice<Ch>::removesuffix(const String& suffix) const noexcept {
+    if (ends_with(suffix)) {
+        return this_type(data(), size() - suffix.size());
+    }
+    return *this;
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::this_type
+basic_string_slice<Ch>::removesuffix(const_pointer suffix) const noexcept {
+    return removesuffix(view_type(suffix));
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::this_type
+basic_string_slice<Ch>::removesuffix(value_type c) const noexcept {
+    return removesuffix(view_type(&c, 1));
+}
+
+//
+// replace
+//
+template <typename Ch>
+template <typename Old, typename New>
+inline std::enable_if_t<is_string_class_v<Old> && is_string_class_v<New>,
+                        typename basic_string_slice<Ch>::string_type>
+basic_string_slice<Ch>::replace(const Old& old_str, const New& new_str,
+                                size_type max_count) const {
+    auto built = detail::replace_to_std<Ch>(
+        view(), view_type(old_str.data(), old_str.size()),
+        view_type(new_str.data(), new_str.size()), max_count);
+    return string_type(built.data(), built.size());
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::string_type
+basic_string_slice<Ch>::replace(const_pointer old_str, const_pointer new_str,
+                                size_type max_count) const {
+    auto built = detail::replace_to_std<Ch>(view(), view_type(old_str),
+                                            view_type(new_str), max_count);
+    return string_type(built.data(), built.size());
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::string_type
+basic_string_slice<Ch>::replace(value_type old_ch, value_type new_ch,
+                                size_type max_count) const {
+    auto built = detail::replace_to_std<Ch>(view(), view_type(&old_ch, 1),
+                                            view_type(&new_ch, 1), max_count);
+    return string_type(built.data(), built.size());
+}
+
 // 1) Split a string by ch.
 template <typename Ch>
 std::vector<basic_string_slice<Ch>>
-basic_string_slice<Ch>::split(value_type ch) const {
-    std::vector<slice_type> result;
-    size_type start = 0, end = find(ch);
-    for (;;) {
-        if (end == npos) {
-            result.push_back(slice_type(*this, start, size() - start));
-            break;
-        }
-
-        result.push_back(slice_type(*this, start, end - start));
-        start = end + 1;
-        end = find(ch, start);
-    }
-
-    return std::move(result);
+basic_string_slice<Ch>::split(value_type ch, size_type maxsplit) const {
+    return detail::split_with_maxsplit(
+        *this, [this, ch](size_type pos) { return this->find(ch, pos); },
+        size_type{1}, maxsplit);
 }
 
 // 2) Split a string by s.
 template <typename Ch>
 std::vector<basic_string_slice<Ch>>
-basic_string_slice<Ch>::split(const_pointer s) const {
+basic_string_slice<Ch>::split(const_pointer s, size_type maxsplit) const {
     const size_type n = traits_type::length(s);
-    std::vector<slice_type> result;
-    if (n == 0) {
-        result.push_back(slice_type(*this));
-    } else {
-        size_type start = 0, end = find(s, 0, n);
-        for (;;) {
-            if (end == npos) {
-                result.push_back(slice_type(*this, start, size() - start));
-                break;
-            }
-
-            result.push_back(slice_type(*this, start, end - start));
-            start = end + n;
-            end = find(s, start, n);
-        }
-    }
-
-    return std::move(result);
+    return detail::split_with_maxsplit(
+        *this, [this, s, n](size_type pos) { return this->find(s, pos, n); }, n,
+        maxsplit);
 }
 
 // 3) Split a string by str.
 template <typename Ch>
 template <typename String>
 std::enable_if_t<is_string_class_v<String>, std::vector<basic_string_slice<Ch>>>
-basic_string_slice<Ch>::split(const String& str) const {
-    std::vector<slice_type> result;
+basic_string_slice<Ch>::split(const String& str, size_type maxsplit) const {
+    // Empty separator: preserve historical behavior (whole string as one
+    // element). Note: older code incorrectly constructed from `str` here.
     if (str.empty()) {
-        result.push_back(slice_type(str));
-    } else {
-        size_type start = 0, end = find(str);
-        for (;;) {
-            if (end == npos) {
-                result.push_back(slice_type(*this, start, size() - start));
-                break;
-            }
-
-            result.push_back(slice_type(*this, start, end - start));
-            start = end + str.size();
-            end = find(str, start);
-        }
+        return detail::split_with_maxsplit(
+            *this, [](size_type) { return npos; }, size_type{0}, maxsplit);
     }
-
-    return std::move(result);
+    return detail::split_with_maxsplit(
+        *this, [this, &str](size_type pos) { return this->find(str, pos); },
+        str.size(), maxsplit);
 }
 
 template <typename Ch>
