@@ -160,6 +160,39 @@ value2 = hash_table["some key"];
 value3 = hash_table["some key"];
 ```
 
+`std::hash<native::istring>` and `std::hash<native::string_slice>` are
+**transparent** (`is_transparent`): every heterogeneous overload hashes with
+the same length-aware FNV-1a path as `istring::hash()`, so C++20 containers
+can look up without allocating:
+
+```
+std::unordered_map<native::istring, int,
+                   std::hash<native::istring>, std::equal_to<>> map;
+map.emplace(native::istring::literal("key"), 1);
+auto it = map.find(std::string_view("key")); // zero-allocation lookup
+// native::string_hash is an alias for std::hash<native::istring>
+```
+
+C++20/23: `std::format` and `operator<=>`
+-----------------------------------------
+
+When the implementation provides them, feature-test macros enable:
+
+- `std::formatter` for `native::istring` and `native::basic_string_slice`
+  (inherits width / alignment / precision from `formatter<string_view>`).
+  `string_builder` is not specialized — format the built `istring` / slice.
+- `operator<=>` returning `std::strong_ordering` for `istring` /
+  `string_slice` with each other and with `string_view` / `string` /
+  `const CharT*` (existing `==` / relational operators remain for C++17;
+  under C++20 the relationals are synthesized from `<=>` to avoid overload
+  ambiguity).
+
+```
+#if defined(__cpp_lib_format) && __cpp_lib_format >= 201907L
+std::format("{:>8}", native::istring("hi")); // "      hi"
+#endif
+```
+
 String Builder
 --------------
 

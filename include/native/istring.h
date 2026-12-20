@@ -1080,11 +1080,67 @@ operator/(const basic_istring<Ch>& lhs, const std::filesystem::path& rhs) {
 
 namespace std {
 
+// Transparent hash for basic_istring: heterogeneous overloads must match
+// istring::hash() / native::hash(data, size * sizeof(Ch)) exactly so
+// unordered_map lookups with string_view / slice / string / const Ch* work.
 template <typename Ch>
 struct hash<native::basic_istring<Ch>> {
+    using is_transparent = void;
+
     std::size_t operator()(const native::basic_istring<Ch>& s) const noexcept {
         return s.hash();
+    }
+
+    std::size_t
+    operator()(const native::basic_string_slice<Ch>& s) const noexcept {
+        return native::hash(static_cast<const void*>(s.data()),
+                            s.size() * sizeof(Ch));
+    }
+
+    std::size_t operator()(std::basic_string_view<Ch> s) const noexcept {
+        return native::hash(static_cast<const void*>(s.data()),
+                            s.size() * sizeof(Ch));
+    }
+
+    std::size_t operator()(const std::basic_string<Ch>& s) const noexcept {
+        return native::hash(static_cast<const void*>(s.data()),
+                            s.size() * sizeof(Ch));
+    }
+
+    std::size_t operator()(const Ch* s) const noexcept {
+        return (*this)(std::basic_string_view<Ch>(s));
     }
 };
 
 } // namespace std
+
+namespace native {
+
+// Convenience alias for transparent unordered associative containers:
+//   std::unordered_map<istring, V, string_hash, std::equal_to<>>
+using string_hash = std::hash<istring>;
+
+} // namespace native
+
+#if defined(__has_include) && __has_include(<format>)
+#include <format>
+#if defined(__cpp_lib_format) && __cpp_lib_format >= 201907L
+
+namespace std {
+
+// Inherit parse/format options (width, alignment, fill, precision) from
+// formatter<string_view>. string_builder is intentionally omitted — format
+// support focuses on the immutable istring / string_slice views.
+template <>
+struct formatter<native::istring, char> : formatter<string_view, char> {
+    template <typename FormatContext>
+    auto format(const native::istring& s, FormatContext& ctx) const {
+        return formatter<string_view, char>::format(
+            string_view(s.data(), s.size()), ctx);
+    }
+};
+
+} // namespace std
+
+#endif // __cpp_lib_format
+#endif // __has_include(<format>)

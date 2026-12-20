@@ -323,7 +323,7 @@ struct string_common {
 
     template <typename RightString>
     static inline bool lt(const string_type& lhs, const RightString& rhs) {
-        return compare(lhs, rhs) <= 0;
+        return compare(lhs, rhs) < 0;
     }
 
     template <typename RightString>
