@@ -34,7 +34,7 @@ include(FetchContent)
 FetchContent_Declare(
   native
   GIT_REPOSITORY https://github.com/naquin/native.git
-  GIT_TAG        v0.2.0  # or main / a commit SHA
+  GIT_TAG        v0.3.0  # or main / a commit SHA
 )
 FetchContent_MakeAvailable(native)
 
@@ -159,7 +159,7 @@ Optional third-party comparison suites (default OFF):
 ## Versioning
 
 Semantic Versioning tags: `vMAJOR.MINOR.PATCH`. The C++11-era baseline is
-`v0.1.0`; this tree is **0.2.0** (C++17 modernization). Tagging and GitHub
+`v0.1.0`; this tree is **0.3.0**. Tagging and GitHub
 releases are cut from `main` after merge — not from feature branches.
 
 See [AGENTS.md](AGENTS.md) for AgileFlow branching, coding standards, and agent
