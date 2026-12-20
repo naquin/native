@@ -101,6 +101,34 @@ istring mid(std::string_view(buf + 2, 5));
 auto lit = istring::literal("compile-time");
 ```
 
+std::filesystem::path interop
+-----------------------------
+
+When `<filesystem>` is available (`NATIVE_HAS_FILESYSTEM`), `istring` /
+`wistring` and `string_slice` / `wstring_slice` interoperate with
+`std::filesystem::path` (C++17+). Conversion uses `path::string()` /
+`path::wstring()` — never `u8string()` (`char8_t` in C++20/23).
+
+```
+#include "native/istring.h"
+#include <filesystem>
+
+namespace fs = std::filesystem;
+
+fs::path p = fs::path("dir") / "file.txt";
+istring s(p);                    // explicit: path -> istring
+fs::path back = s.to_path();     // preferred
+fs::path also(s);                // direct-init via explicit conversion
+// fs::path copy = s;            // not allowed — keeps string_view overloads unambiguous
+
+string_slice leaf = s(4, s.size()); // "file.txt" (non-owning)
+fs::path joined = fs::path("root") / s;     // free operator/
+fs::path joined2 = fs::path("root") / leaf; // length-aware, incl. non-NUL slices
+```
+
+There is no `string_slice(path)` constructor: slices are non-owning and
+`path.string()` returns a temporary.
+
 Hashing
 -------
 

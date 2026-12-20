@@ -24,4 +24,9 @@
 #define NATIVE_UNREACHABLE() ((void)0)
 #endif
 
+// NATIVE_HAS_FILESYSTEM is defined by native/detail/filesystem_path.h when
+// <filesystem> is available and __cpp_lib_filesystem is set. Include
+// native/istring.h or native/string_slice.h (or the detail header) to use
+// std::filesystem::path interop.
+
 namespace native {} // namespace native
