@@ -18,9 +18,12 @@
 #include "test.h"
 
 #include "native/istring.h"
+#include "native/string_builder.h"
 #include "native/string_conversion.h"
 
+#include <cstddef>
 #include <sstream>
+#include <type_traits>
 #include <unordered_map>
 
 using namespace native;
@@ -128,6 +131,26 @@ TEST(string, IStream) {
         input >> s;
         EXPECT_EQ("tiny", s);
     }
+}
+
+TEST(string, builder_type_and_allocator_traits) {
+    // builder_type is the public alias (formerly misspelled builer_type).
+    static_assert(std::is_same_v<istring::builder_type, string_builder>, "");
+
+    // C++20 removed several std::allocator member typedefs; these must come
+    // from allocator_traits / value_type rather than allocator_type::*.
+    static_assert(std::is_same_v<istring::reference, char&>, "");
+    static_assert(std::is_same_v<istring::const_reference, const char&>, "");
+    static_assert(std::is_same_v<istring::pointer, char*>, "");
+    static_assert(std::is_same_v<istring::const_pointer, const char*>, "");
+    static_assert(std::is_same_v<istring::size_type, std::size_t>, "");
+    static_assert(std::is_same_v<istring::difference_type, std::ptrdiff_t>, "");
+
+    string_builder sb;
+    sb << "from-builder";
+    istring::builder_type&& moved = std::move(sb);
+    istring s(std::move(moved));
+    EXPECT_EQ("from-builder", s);
 }
 
 TEST(string, move_semantics) {

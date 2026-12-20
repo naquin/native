@@ -115,6 +115,47 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure --parallel 2
 
+  # C++23 dialect smoke (library baseline remains cxx_std_17). Builds tests and
+  # standalone header checks with -Wall -Wextra -Werror under GCC and Clang.
+  cxx23:
+    name: ubuntu-${{ matrix.compiler }}-cxx23
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Configure (C++23)
+        env:
+          CXX: ${{ matrix.compiler }}
+        run: |
+          cmake -S . -B build \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_STANDARD=23 \
+            -DCMAKE_CXX_STANDARD_REQUIRED=ON \
+            -DCMAKE_CXX_EXTENSIONS=OFF \
+            -DNATIVE_BUILD_TESTS=ON \
+            -DNATIVE_CHECK_HEADERS=ON \
+            -DNATIVE_BUILD_BENCHMARKS=OFF \
+            -DNATIVE_WERROR=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --parallel 2
+
+      - name: Standalone header checks
+        run: cmake --build build --target native_header_checks --parallel
+
   sanitizers:
     name: ${{ matrix.preset }}
     runs-on: ubuntu-latest
