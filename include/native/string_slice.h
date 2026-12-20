@@ -1020,3 +1020,60 @@ operator/(const basic_string_slice<Ch>& lhs, const std::filesystem::path& rhs) {
 #endif
 
 } // namespace native
+
+namespace std {
+
+// Transparent hash matching native::hash(data, size * sizeof(Ch)) — the same
+// algorithm used by basic_istring::hash() — so heterogeneous lookups agree.
+template <typename Ch>
+struct hash<native::basic_string_slice<Ch>> {
+    using is_transparent = void;
+
+    std::size_t
+    operator()(const native::basic_string_slice<Ch>& s) const noexcept {
+        return native::hash(static_cast<const void*>(s.data()),
+                            s.size() * sizeof(Ch));
+    }
+
+    std::size_t operator()(const native::basic_istring<Ch>& s) const noexcept {
+        return s.hash();
+    }
+
+    std::size_t operator()(std::basic_string_view<Ch> s) const noexcept {
+        return native::hash(static_cast<const void*>(s.data()),
+                            s.size() * sizeof(Ch));
+    }
+
+    std::size_t operator()(const std::basic_string<Ch>& s) const noexcept {
+        return native::hash(static_cast<const void*>(s.data()),
+                            s.size() * sizeof(Ch));
+    }
+
+    std::size_t operator()(const Ch* s) const noexcept {
+        return (*this)(std::basic_string_view<Ch>(s));
+    }
+};
+
+} // namespace std
+
+#if defined(__has_include) && __has_include(<format>)
+#include <format>
+#if defined(__cpp_lib_format) && __cpp_lib_format >= 201907L
+
+namespace std {
+
+template <typename CharT>
+struct formatter<native::basic_string_slice<CharT>, CharT>
+    : formatter<basic_string_view<CharT>, CharT> {
+    template <typename FormatContext>
+    auto format(const native::basic_string_slice<CharT>& s,
+                FormatContext& ctx) const {
+        return formatter<basic_string_view<CharT>, CharT>::format(
+            basic_string_view<CharT>(s.data(), s.size()), ctx);
+    }
+};
+
+} // namespace std
+
+#endif // __cpp_lib_format
+#endif // __has_include(<format>)

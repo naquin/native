@@ -91,6 +91,7 @@ if(NATIVE_BUILD_TESTS)
   set(NATIVE_TEST_SOURCES
     test/main.cpp
     test/concurrency_test.cpp
+    test/cxx20_features_test.cpp
     test/filesystem_test.cpp
     test/hash_test.cpp
     test/json_any_test.cpp
