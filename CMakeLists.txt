@@ -32,6 +32,8 @@ option(NATIVE_BENCHMARK_RAPIDJSON
   "Enable optional RapidJSON comparison benchmarks" OFF)
 option(NATIVE_CHECK_HEADERS
   "Build standalone compile checks for public headers" OFF)
+option(NATIVE_WERROR
+  "Treat warnings as errors for first-party compiled targets" OFF)
 option(NATIVE_INSTALL "Generate install/export package targets"
   ${_NATIVE_INSTALL_DEFAULT})
 
@@ -56,8 +58,14 @@ target_compile_features(native INTERFACE cxx_std_17)
 function(native_enable_warnings target)
   if(MSVC)
     target_compile_options(${target} PRIVATE /W4)
+    if(NATIVE_WERROR)
+      target_compile_options(${target} PRIVATE /WX)
+    endif()
   else()
     target_compile_options(${target} PRIVATE -Wall -Wextra)
+    if(NATIVE_WERROR)
+      target_compile_options(${target} PRIVATE -Werror)
+    endif()
   endif()
 endfunction()
 

@@ -51,12 +51,14 @@ public:
     using traits_type = std::char_traits<Ch>;
     using value_type = typename traits_type::char_type;
     using allocator_type = std::allocator<Ch>;
-    using size_type = typename allocator_type::size_type;
-    using difference_type = typename allocator_type::difference_type;
-    using reference = typename allocator_type::reference;
-    using const_reference = typename allocator_type::const_reference;
-    using pointer = typename allocator_type::pointer;
-    using const_pointer = typename allocator_type::const_pointer;
+    using size_type = typename std::allocator_traits<allocator_type>::size_type;
+    using difference_type =
+        typename std::allocator_traits<allocator_type>::difference_type;
+    using reference = value_type&;
+    using const_reference = const value_type&;
+    using pointer = typename std::allocator_traits<allocator_type>::pointer;
+    using const_pointer =
+        typename std::allocator_traits<allocator_type>::const_pointer;
     using const_iterator = const_pointer;
     using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
@@ -66,7 +68,7 @@ public:
     using core_type = string_core<Ch>;
     using slice_type = basic_string_slice<value_type>;
     using string_type = basic_istring<Ch>;
-    using builer_type = basic_string_builder<Ch>;
+    using builder_type = basic_string_builder<Ch>;
 
     static inline constexpr size_type npos = static_cast<size_type>(-1);
 
@@ -109,7 +111,7 @@ public:
     // 8) Move constructor. Constructs the string with the contents of other
     //    using move semantics.
     basic_istring(basic_istring&& str) noexcept;
-    basic_istring(builer_type&& builer) noexcept;
+    basic_istring(builder_type&& builder) noexcept;
 
     // 9) Constructs the string with the contents of the initializer list init.
     explicit basic_istring(std::initializer_list<value_type>);
@@ -493,7 +495,7 @@ basic_istring<Ch>::basic_istring(basic_istring&& str) noexcept
     : _core(std::move(str._core)) {}
 
 template <typename Ch>
-basic_istring<Ch>::basic_istring(builer_type&& builder) noexcept
+basic_istring<Ch>::basic_istring(builder_type&& builder) noexcept
     : _core(std::move(builder._core)) {}
 
 // 9) Constructs the string with the contents of the initializer list init.

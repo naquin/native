@@ -23,6 +23,7 @@
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <string>
 
 namespace native {
@@ -32,12 +33,14 @@ struct string_core_base {
     using traits_type = std::char_traits<Ch>;
     using value_type = typename traits_type::char_type;
     using allocator_type = std::allocator<Ch>;
-    using size_type = typename allocator_type::size_type;
-    using difference_type = typename allocator_type::difference_type;
-    using reference = typename allocator_type::reference;
-    using const_reference = typename allocator_type::const_reference;
-    using pointer = typename allocator_type::pointer;
-    using const_pointer = typename allocator_type::const_pointer;
+    using size_type = typename std::allocator_traits<allocator_type>::size_type;
+    using difference_type =
+        typename std::allocator_traits<allocator_type>::difference_type;
+    using reference = value_type&;
+    using const_reference = const value_type&;
+    using pointer = typename std::allocator_traits<allocator_type>::pointer;
+    using const_pointer =
+        typename std::allocator_traits<allocator_type>::const_pointer;
     using const_iterator = const_pointer;
     using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
@@ -346,12 +349,14 @@ struct string_core : string_core_base<Ch> {
     using traits_type = std::char_traits<Ch>;
     using value_type = typename traits_type::char_type;
     using allocator_type = std::allocator<Ch>;
-    using size_type = typename allocator_type::size_type;
-    using difference_type = typename allocator_type::difference_type;
-    using reference = typename allocator_type::reference;
-    using const_reference = typename allocator_type::const_reference;
-    using pointer = typename allocator_type::pointer;
-    using const_pointer = typename allocator_type::const_pointer;
+    using size_type = typename std::allocator_traits<allocator_type>::size_type;
+    using difference_type =
+        typename std::allocator_traits<allocator_type>::difference_type;
+    using reference = value_type&;
+    using const_reference = const value_type&;
+    using pointer = typename std::allocator_traits<allocator_type>::pointer;
+    using const_pointer =
+        typename std::allocator_traits<allocator_type>::const_pointer;
     using const_iterator = const_pointer;
     using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 

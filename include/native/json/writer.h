@@ -176,7 +176,7 @@ void writer<Stream>::_write(bool value) {
 template <typename Stream>
 void writer<Stream>::_encode(const unsigned char* first,
                              const unsigned char* last) {
-    auto write_utf = [=](uint32_t codepoint) {
+    auto write_utf = [this](uint32_t codepoint) {
         auto hex_digit = [](uint32_t ch) -> char {
             return ch < 10 ? ch + '0' : ch - 10 + 'a';
         };
