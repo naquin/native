@@ -19,8 +19,12 @@
 #include "native/istring.h"
 #include "native/string_slice.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <string>
 #include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 using namespace native;
@@ -280,4 +284,93 @@ TEST(string_ops_split, embedded_nul_and_no_match) {
     auto none = abc.split('-');
     ASSERT_EQ(none.size(), 1u);
     EXPECT_EQ(none[0], "abc");
+}
+
+TEST(string_ops_split, trailing_separator_and_empty) {
+    // Trailing separator → empty remainder (Python-compatible; no throw).
+    {
+        const istring s("a,");
+        auto parts = s.split(',');
+        ASSERT_EQ(parts.size(), 2u);
+        EXPECT_EQ(parts[0], "a");
+        EXPECT_EQ(parts[1], "");
+        EXPECT_TRUE(parts[1].empty());
+    }
+    {
+        const istring s(",a");
+        auto parts = s.split(',');
+        ASSERT_EQ(parts.size(), 2u);
+        EXPECT_EQ(parts[0], "");
+        EXPECT_EQ(parts[1], "a");
+    }
+    {
+        const istring s(",");
+        auto parts = s.split(',');
+        ASSERT_EQ(parts.size(), 2u);
+        EXPECT_EQ(parts[0], "");
+        EXPECT_EQ(parts[1], "");
+    }
+    {
+        const istring empty;
+        auto parts = empty.split(',');
+        ASSERT_EQ(parts.size(), 1u);
+        EXPECT_EQ(parts[0], "");
+        EXPECT_TRUE(parts[0].empty());
+    }
+
+    // maxsplit with trailing / empty remainders.
+    {
+        const istring s("a,b,");
+        auto one = s.split(',', 1);
+        ASSERT_EQ(one.size(), 2u);
+        EXPECT_EQ(one[0], "a");
+        EXPECT_EQ(one[1], "b,");
+
+        auto two = s.split(',', 2);
+        ASSERT_EQ(two.size(), 3u);
+        EXPECT_EQ(two[0], "a");
+        EXPECT_EQ(two[1], "b");
+        EXPECT_EQ(two[2], "");
+    }
+
+    // Same behavior on string_slice (non-NUL buffer).
+    {
+        const char buf[] = {'a', ',', 'b', ','};
+        const string_slice sl(buf, 4);
+        auto parts = sl.split(',');
+        ASSERT_EQ(parts.size(), 3u);
+        EXPECT_EQ(parts[0], "a");
+        EXPECT_EQ(parts[1], "b");
+        EXPECT_EQ(parts[2], "");
+    }
+}
+
+TEST(string_ops_replace, empty_old_huge_finite_max_count) {
+    // Finite but huge max_count must not overflow reserve(); still inserts at
+    // most size()+1 times.
+    constexpr std::size_t huge = SIZE_MAX - 1;
+    EXPECT_EQ(istring("ab").replace("", "x", huge), "xaxbx");
+    EXPECT_EQ(istring("").replace("", "x", huge), "x");
+    EXPECT_EQ(istring("abc").replace("", "-", huge), "-a-b-c-");
+}
+
+TEST(string_ops_split, rvalue_istring_split_deleted) {
+    // istring::split returns non-owning slices; rvalue overloads are deleted.
+    // Detect via SFINAE / is_invocable (cannot take the address of = delete).
+    auto call_split =
+        [](auto&& s) -> decltype(std::forward<decltype(s)>(s).split(',')) {
+        return std::forward<decltype(s)>(s).split(',');
+    };
+
+    static_assert(std::is_invocable_v<decltype(call_split), const istring&>);
+    static_assert(std::is_invocable_v<decltype(call_split), istring&>);
+    static_assert(!std::is_invocable_v<decltype(call_split), const istring&&>);
+    static_assert(!std::is_invocable_v<decltype(call_split), istring&&>);
+
+    // Lvalue call still works at runtime.
+    const istring owned("a,b");
+    auto parts = owned.split(',');
+    ASSERT_EQ(parts.size(), 2u);
+    EXPECT_EQ(parts[0], "a");
+    EXPECT_EQ(parts[1], "b");
 }

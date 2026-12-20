@@ -16,6 +16,7 @@
 
 #pragma once
 
+#include "native/detail/ascii_case.h"
 #include "native/string_base.h"
 
 #include <algorithm>
@@ -136,6 +137,9 @@ inline void rstrip_bound(const typename Traits::char_type* data,
 // Split `self` by separator of length `sep_n`, locating matches with `find_at`
 // (called as find_at(pos) -> index or npos). `maxsplit == npos` means
 // unlimited; `maxsplit == 0` or empty separator yields a single element.
+// Parts are built with the pointer+length slice constructor so a trailing
+// separator or empty input can yield an empty remainder without throwing
+// (the substring ctor rejects pos >= size()).
 template <typename Slice, typename FindAt>
 std::vector<Slice> split_with_maxsplit(const Slice& self, FindAt find_at,
                                        typename Slice::size_type sep_n,
@@ -147,19 +151,23 @@ std::vector<Slice> split_with_maxsplit(const Slice& self, FindAt find_at,
         return result;
     }
 
+    auto make_part = [&](size_type pos, size_type len) {
+        return Slice(self.data() + pos, len);
+    };
+
     size_type start = 0;
     size_type splits = 0;
     for (;;) {
         if (splits >= maxsplit) {
-            result.push_back(Slice(self, start, self.size() - start));
+            result.push_back(make_part(start, self.size() - start));
             break;
         }
         const size_type end = find_at(start);
         if (end == Slice::npos) {
-            result.push_back(Slice(self, start, self.size() - start));
+            result.push_back(make_part(start, self.size() - start));
             break;
         }
-        result.push_back(Slice(self, start, end - start));
+        result.push_back(make_part(start, end - start));
         start = end + sep_n;
         ++splits;
     }
@@ -186,11 +194,15 @@ replace_to_std(std::basic_string_view<Ch> self,
 
     if (old_str.empty()) {
         // Insert new_str at the start, after each character, and at the end,
-        // limited by max_count insertions.
+        // limited by max_count insertions. At most size()+1 insertions are
+        // possible, so clamp the reserve factor when max_count is a huge
+        // finite value (avoids overflow / over-allocation).
         size_type remaining = max_count;
-        out.reserve(self.size() + (remaining == npos
-                                       ? (self.size() + 1) * new_str.size()
-                                       : remaining * new_str.size()));
+        const size_type max_insertions = self.size() + 1;
+        const size_type reserve_insertions =
+            remaining == npos ? max_insertions
+                              : std::min(remaining, max_insertions);
+        out.reserve(self.size() + reserve_insertions * new_str.size());
         if (remaining > 0) {
             out.append(new_str.data(), new_str.size());
             --remaining;
@@ -245,30 +257,7 @@ std::basic_string<Ch> join_to_std(std::basic_string_view<Ch> sep,
     return out;
 }
 
-// Locale-independent ASCII case mapping for string transforms.
-// Only Basic Latin A-Z / a-z are remapped; all other code units (including
-// UTF-8 lead/continuation bytes) are preserved unchanged. Never uses
-// <cctype> (avoids UB on signed char / non-ASCII bytes).
-enum class ascii_case { lower, upper };
-
-template <typename Ch>
-constexpr Ch ascii_case_map(Ch c, ascii_case which) noexcept {
-    using U = std::make_unsigned_t<Ch>;
-    const U u = static_cast<U>(c);
-    if (which == ascii_case::lower) {
-        if (u >= static_cast<U>('A') && u <= static_cast<U>('Z')) {
-            return static_cast<Ch>(u +
-                                   (static_cast<U>('a') - static_cast<U>('A')));
-        }
-    } else {
-        if (u >= static_cast<U>('a') && u <= static_cast<U>('z')) {
-            return static_cast<Ch>(u -
-                                   (static_cast<U>('a') - static_cast<U>('A')));
-        }
-    }
-    return c;
-}
-
+// String-level ASCII case helpers (byte map lives in detail/ascii_case.h).
 template <typename Ch>
 inline bool ascii_case_needs_change(std::basic_string_view<Ch> s,
                                     ascii_case which) noexcept {

@@ -20,8 +20,10 @@
 #include "native/string_slice.h"
 #include "native/utf.h"
 
+#include <iterator>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 #if defined(__cpp_lib_ranges) && __cpp_lib_ranges >= 201911L
@@ -144,6 +146,25 @@ TEST(utf_case, free_helpers_match_members) {
 // -----------------------------------------------------------------------------
 // utf8_codepoints view
 // -----------------------------------------------------------------------------
+
+TEST(utf8_codepoints_view, iterator_traits_and_concepts) {
+    using It = utf8_codepoint_view::iterator;
+    using Traits = std::iterator_traits<It>;
+
+    // Legacy C++17 category: prvalue operator* → input_iterator_tag.
+    static_assert(
+        std::is_same_v<Traits::iterator_category, std::input_iterator_tag>);
+    static_assert(std::is_same_v<Traits::value_type, char32_t>);
+    static_assert(std::is_same_v<Traits::reference, char32_t>);
+    static_assert(std::is_same_v<Traits::difference_type, std::ptrdiff_t>);
+
+#if defined(__cpp_lib_ranges) && __cpp_lib_ranges >= 201911L
+    static_assert(
+        std::is_same_v<It::iterator_concept, std::forward_iterator_tag>);
+    static_assert(std::ranges::forward_range<utf8_codepoint_view>);
+    static_assert(std::forward_iterator<It>);
+#endif
+}
 
 TEST(utf8_codepoints_view, empty_and_ascii) {
     EXPECT_TRUE(utf8_codepoints("").empty());
