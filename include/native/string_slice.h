@@ -242,6 +242,11 @@ public:
     [[nodiscard]] string_type replace(value_type old_ch, value_type new_ch,
                                       size_type max_count = npos) const;
 
+    // Locale-independent ASCII case conversion (A-Z / a-z only). Non-ASCII /
+    // UTF-8 multi-byte units are preserved. Always allocates an istring.
+    [[nodiscard]] string_type to_lower() const;
+    [[nodiscard]] string_type to_upper() const;
+
     // 1) Split by ch. maxsplit = npos means unlimited; 0 returns {*this}.
     [[nodiscard]] std::vector<basic_string_slice>
     split(value_type ch, size_type maxsplit = npos) const;
@@ -824,6 +829,29 @@ basic_string_slice<Ch>::replace(value_type old_ch, value_type new_ch,
                                 size_type max_count) const {
     auto built = detail::replace_to_std<Ch>(view(), view_type(&old_ch, 1),
                                             view_type(&new_ch, 1), max_count);
+    return string_type(built.data(), built.size());
+}
+
+//
+// to_lower / to_upper (ASCII-only; UTF-8-safe)
+//
+template <typename Ch>
+inline typename basic_string_slice<Ch>::string_type
+basic_string_slice<Ch>::to_lower() const {
+    if (!detail::ascii_case_needs_change(view(), detail::ascii_case::lower)) {
+        return string_type(view());
+    }
+    auto built = detail::ascii_case_convert(view(), detail::ascii_case::lower);
+    return string_type(built.data(), built.size());
+}
+
+template <typename Ch>
+inline typename basic_string_slice<Ch>::string_type
+basic_string_slice<Ch>::to_upper() const {
+    if (!detail::ascii_case_needs_change(view(), detail::ascii_case::upper)) {
+        return string_type(view());
+    }
+    auto built = detail::ascii_case_convert(view(), detail::ascii_case::upper);
     return string_type(built.data(), built.size());
 }
 
