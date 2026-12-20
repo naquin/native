@@ -116,44 +116,44 @@ TEST(cxx20_spaceship, strong_ordering_combinations) {
     const char* cstr_a = "abc";
     const char* cstr_b = "abd";
 
-    EXPECT_EQ(std::strong_ordering::equal, a <= > same);
-    EXPECT_EQ(std::strong_ordering::less, a <= > b);
-    EXPECT_EQ(std::strong_ordering::greater, b <= > a);
+    EXPECT_EQ(std::strong_ordering::equal, a <=> same);
+    EXPECT_EQ(std::strong_ordering::less, a <=> b);
+    EXPECT_EQ(std::strong_ordering::greater, b <=> a);
 
-    EXPECT_EQ(std::strong_ordering::equal, a <= > slice_a);
-    EXPECT_EQ(std::strong_ordering::less, a <= > slice_b);
-    EXPECT_EQ(std::strong_ordering::equal, slice_a <= > a);
-    EXPECT_EQ(std::strong_ordering::greater, slice_b <= > a);
+    EXPECT_EQ(std::strong_ordering::equal, a <=> slice_a);
+    EXPECT_EQ(std::strong_ordering::less, a <=> slice_b);
+    EXPECT_EQ(std::strong_ordering::equal, slice_a <=> a);
+    EXPECT_EQ(std::strong_ordering::greater, slice_b <=> a);
 
-    EXPECT_EQ(std::strong_ordering::equal, a <= > std_a);
-    EXPECT_EQ(std::strong_ordering::less, a <= > std_b);
-    EXPECT_EQ(std::strong_ordering::equal, std_a <= > a);
-    EXPECT_EQ(std::strong_ordering::greater, std_b <= > a);
+    EXPECT_EQ(std::strong_ordering::equal, a <=> std_a);
+    EXPECT_EQ(std::strong_ordering::less, a <=> std_b);
+    EXPECT_EQ(std::strong_ordering::equal, std_a <=> a);
+    EXPECT_EQ(std::strong_ordering::greater, std_b <=> a);
 
-    EXPECT_EQ(std::strong_ordering::equal, a <= > view_a);
-    EXPECT_EQ(std::strong_ordering::less, a <= > view_b);
-    EXPECT_EQ(std::strong_ordering::equal, view_a <= > a);
-    EXPECT_EQ(std::strong_ordering::greater, view_b <= > a);
+    EXPECT_EQ(std::strong_ordering::equal, a <=> view_a);
+    EXPECT_EQ(std::strong_ordering::less, a <=> view_b);
+    EXPECT_EQ(std::strong_ordering::equal, view_a <=> a);
+    EXPECT_EQ(std::strong_ordering::greater, view_b <=> a);
 
-    EXPECT_EQ(std::strong_ordering::equal, a <= > cstr_a);
-    EXPECT_EQ(std::strong_ordering::less, a <= > cstr_b);
-    EXPECT_EQ(std::strong_ordering::equal, cstr_a <= > a);
-    EXPECT_EQ(std::strong_ordering::greater, cstr_b <= > a);
+    EXPECT_EQ(std::strong_ordering::equal, a <=> cstr_a);
+    EXPECT_EQ(std::strong_ordering::less, a <=> cstr_b);
+    EXPECT_EQ(std::strong_ordering::equal, cstr_a <=> a);
+    EXPECT_EQ(std::strong_ordering::greater, cstr_b <=> a);
 
-    EXPECT_EQ(std::strong_ordering::equal, slice_a <= > slice_a);
-    EXPECT_EQ(std::strong_ordering::less, slice_a <= > slice_b);
-    EXPECT_EQ(std::strong_ordering::equal, slice_a <= > std_a);
-    EXPECT_EQ(std::strong_ordering::equal, slice_a <= > view_a);
-    EXPECT_EQ(std::strong_ordering::equal, slice_a <= > cstr_a);
-    EXPECT_EQ(std::strong_ordering::equal, std_a <= > slice_a);
-    EXPECT_EQ(std::strong_ordering::equal, view_a <= > slice_a);
-    EXPECT_EQ(std::strong_ordering::equal, cstr_a <= > slice_a);
+    EXPECT_EQ(std::strong_ordering::equal, slice_a <=> slice_a);
+    EXPECT_EQ(std::strong_ordering::less, slice_a <=> slice_b);
+    EXPECT_EQ(std::strong_ordering::equal, slice_a <=> std_a);
+    EXPECT_EQ(std::strong_ordering::equal, slice_a <=> view_a);
+    EXPECT_EQ(std::strong_ordering::equal, slice_a <=> cstr_a);
+    EXPECT_EQ(std::strong_ordering::equal, std_a <=> slice_a);
+    EXPECT_EQ(std::strong_ordering::equal, view_a <=> slice_a);
+    EXPECT_EQ(std::strong_ordering::equal, cstr_a <=> slice_a);
 
     // Empty vs non-empty
     const istring empty;
-    EXPECT_EQ(std::strong_ordering::less, empty <= > a);
-    EXPECT_EQ(std::strong_ordering::greater, a <= > empty);
-    EXPECT_EQ(std::strong_ordering::equal, empty <= > std::string_view());
+    EXPECT_EQ(std::strong_ordering::less, empty <=> a);
+    EXPECT_EQ(std::strong_ordering::greater, a <=> empty);
+    EXPECT_EQ(std::strong_ordering::equal, empty <=> std::string_view());
 }
 
 #endif // three-way comparison
